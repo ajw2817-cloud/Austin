@@ -1,0 +1,221 @@
+import { useEffect, useState } from 'react';
+import { getService, VEHICLE_SIZES } from '@/data/catalog';
+import { EMPTY_DRAFT, type BookingDraft, type ContactPreference } from '@/lib/booking';
+import { useSession } from '@/lib/auth';
+import { supabase } from '@/lib/supabase';
+
+export interface CustomerProfile {
+  full_name: string;
+  phone: string;
+  email: string;
+  contact_preference: ContactPreference;
+  address_line: string;
+  city: string;
+  zip: string;
+  access_notes: string;
+  vehicle_year: string;
+  vehicle_make: string;
+  vehicle_model: string;
+  vehicle_size: string;
+}
+
+export interface PastRequest {
+  reference: string;
+  status: string;
+  created_at: string;
+  preferred_date: string;
+  preferred_window: string;
+  scheduled_at: string | null;
+  package_id: string;
+  addon_ids: string[];
+  vehicle_year: string;
+  vehicle_make: string;
+  vehicle_model: string;
+  vehicle_size: string;
+  condition: string;
+  address_line: string;
+  city: string;
+  zip: string;
+  access_notes: string;
+  estimate_total: number;
+  quoted_total: number | null;
+}
+
+export interface RemoteDraft {
+  draft: BookingDraft;
+  step: number;
+  updatedAt: string;
+}
+
+const PROFILE_COLUMNS = 'full_name, phone, email, contact_preference, address_line, city, zip, access_notes, vehicle_year, vehicle_make, vehicle_model, vehicle_size';
+const GENERIC = 'Something went wrong. Please try again.';
+
+export function useCustomer() {
+  const { session, loading } = useSession();
+  return { user: session?.user ?? null, loading };
+}
+
+export async function signInCustomer(email: string, password: string): Promise<string | null> {
+  const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+  if (error) {
+    console.error('customer sign in failed', error);
+    return 'That email and password did not match.';
+  }
+  return null;
+}
+
+export async function signUpCustomer(email: string, password: string): Promise<string | null> {
+  const { error } = await supabase.auth.signUp({ email: email.trim().toLowerCase(), password });
+  if (error) {
+    console.error('customer sign up failed', error);
+    return /registered|exists/i.test(error.message) ? 'An account with that email already exists. Try signing in.' : 'We could not create your account. Please try again.';
+  }
+  return null;
+}
+
+export async function signOutCustomer() {
+  await supabase.auth.signOut();
+}
+
+export async function fetchProfile(): Promise<CustomerProfile | null> {
+  const { data, error } = await supabase.from('customer_profiles').select(PROFILE_COLUMNS).maybeSingle();
+  if (error) console.error('profile fetch failed', error);
+  return (data as CustomerProfile | null) ?? null;
+}
+
+export async function saveProfile(p: CustomerProfile): Promise<string | null> {
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return 'Please sign in again.';
+  const { error } = await supabase.from('customer_profiles').upsert({
+    user_id: data.user.id,
+    full_name: p.full_name.trim().slice(0, 120),
+    phone: p.phone.trim().slice(0, 30),
+    email: p.email.trim().slice(0, 200),
+    contact_preference: p.contact_preference,
+    address_line: p.address_line.trim().slice(0, 200),
+    city: p.city.trim().slice(0, 80),
+    zip: p.zip.trim().slice(0, 10),
+    access_notes: p.access_notes.trim().slice(0, 600),
+    vehicle_year: p.vehicle_year.trim().slice(0, 4),
+    vehicle_make: p.vehicle_make.trim().slice(0, 60),
+    vehicle_model: p.vehicle_model.trim().slice(0, 60),
+    vehicle_size: VEHICLE_SIZES.some((s) => s.id === p.vehicle_size) ? p.vehicle_size : 'sedan',
+    updated_at: new Date().toISOString(),
+  });
+  if (error) {
+    console.error('profile save failed', error);
+    return GENERIC;
+  }
+  return null;
+}
+
+export function profileFromDraft(d: BookingDraft): CustomerProfile {
+  return {
+    full_name: d.name,
+    phone: d.phone,
+    email: d.email,
+    contact_preference: d.contactPreference,
+    address_line: d.addressLine,
+    city: d.city,
+    zip: d.zip,
+    access_notes: d.accessNotes,
+    vehicle_year: d.vehicleYear,
+    vehicle_make: d.vehicleMake,
+    vehicle_model: d.vehicleModel,
+    vehicle_size: d.sizeId,
+  };
+}
+
+export function fillFromProfile(d: BookingDraft, p: CustomerProfile): BookingDraft {
+  const pick = (current: string, saved: string) => current.trim() || saved;
+  const hasVehicle = Boolean(d.vehicleMake.trim() || d.vehicleModel.trim());
+  return {
+    ...d,
+    name: pick(d.name, p.full_name),
+    phone: pick(d.phone, p.phone),
+    email: pick(d.email, p.email),
+    contactPreference: d.name.trim() ? d.contactPreference : p.contact_preference,
+    addressLine: pick(d.addressLine, p.address_line),
+    city: pick(d.city, p.city),
+    zip: pick(d.zip, p.zip),
+    accessNotes: pick(d.accessNotes, p.access_notes),
+    vehicleYear: hasVehicle ? d.vehicleYear : p.vehicle_year,
+    vehicleMake: hasVehicle ? d.vehicleMake : p.vehicle_make,
+    vehicleModel: hasVehicle ? d.vehicleModel : p.vehicle_model,
+  };
+}
+
+function sanitizeDraft(raw: unknown): BookingDraft | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const d = { ...EMPTY_DRAFT, ...(raw as Partial<BookingDraft>) };
+  if (!Array.isArray(d.addonIds)) d.addonIds = [];
+  if (!Array.isArray(d.conditionFlags)) d.conditionFlags = [];
+  if (!VEHICLE_SIZES.some((s) => s.id === d.sizeId)) d.sizeId = 'sedan';
+  if (d.packageId && !getService(d.packageId)) d.packageId = '';
+  return d;
+}
+
+export async function fetchRemoteDraft(): Promise<RemoteDraft | null> {
+  const { data, error } = await supabase.from('booking_drafts').select('draft, step, updated_at').maybeSingle();
+  if (error) console.error('draft fetch failed', error);
+  const draft = sanitizeDraft(data?.draft);
+  if (!data || !draft) return null;
+  return { draft, step: typeof data.step === 'number' ? Math.min(Math.max(data.step, 0), 4) : 0, updatedAt: data.updated_at };
+}
+
+export async function saveRemoteDraft(userId: string, draft: BookingDraft, step: number) {
+  const { error } = await supabase.from('booking_drafts').upsert({ user_id: userId, draft, step, updated_at: new Date().toISOString() });
+  if (error) console.error('draft save failed', error);
+}
+
+export async function clearRemoteDraft() {
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return;
+  const { error } = await supabase.from('booking_drafts').delete().eq('user_id', data.user.id);
+  if (error) console.error('draft clear failed', error);
+}
+
+export async function fetchMyRequests(): Promise<PastRequest[] | null> {
+  const { data, error } = await supabase.rpc('my_booking_requests');
+  if (error) {
+    console.error('history fetch failed', error);
+    return null;
+  }
+  return Array.isArray(data) ? (data as PastRequest[]) : [];
+}
+
+export function draftFromRequest(r: PastRequest, profile: CustomerProfile | null): BookingDraft {
+  const base: BookingDraft = {
+    ...EMPTY_DRAFT,
+    vehicleYear: r.vehicle_year,
+    vehicleMake: r.vehicle_make,
+    vehicleModel: r.vehicle_model,
+    sizeId: VEHICLE_SIZES.some((s) => s.id === r.vehicle_size) ? r.vehicle_size : 'sedan',
+    condition: r.condition === 'light' || r.condition === 'moderate' || r.condition === 'heavy' ? r.condition : '',
+    packageId: getService(r.package_id) ? r.package_id : '',
+    addonIds: Array.isArray(r.addon_ids) ? r.addon_ids : [],
+    addressLine: r.address_line,
+    city: r.city,
+    zip: r.zip,
+    accessNotes: r.access_notes,
+  };
+  return profile ? fillFromProfile(base, profile) : base;
+}
+
+export function useProfile(userId: string | undefined) {
+  const [profile, setProfile] = useState<CustomerProfile | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    if (!userId) {
+      setProfile(null);
+      setLoaded(true);
+      return;
+    }
+    setLoaded(false);
+    fetchProfile().then((p) => {
+      setProfile(p);
+      setLoaded(true);
+    });
+  }, [userId]);
+  return { profile, setProfile, loaded };
+}

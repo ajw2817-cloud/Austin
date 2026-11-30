@@ -1,0 +1,80 @@
+import { Camera, MessageSquareQuote } from 'lucide-react';
+import { Reveal, SectionHeading } from '@/components/ui/Reveal';
+import { useTestimonials } from '@/lib/siteContent';
+import TestimonialCarousel from '@/components/home/TestimonialCarousel';
+import ExperienceInvite from '@/components/home/ExperienceInvite';
+
+const STEPS = [
+  { n: '01', title: 'We finish together', text: 'Both of us walk around the vehicle with you before we pack up.' },
+  { n: '02', title: 'Everyone gets the same invitation', text: 'Every customer receives the same link to share an honest review, whatever their experience. No rewards attached.' },
+  { n: '03', title: 'We read every word', text: 'Public or private, praise or criticism, both of us read it. If anything fell short, we will make it right.' },
+];
+
+function HowWeEarn() {
+  return (
+    <>
+      <span aria-hidden className="flex h-14 w-14 items-center justify-center rounded-full border border-champagne-300/40 bg-champagne-300/10">
+        <MessageSquareQuote className="h-6 w-6 text-champagne-200" />
+      </span>
+      <h3 className="mt-6 text-[28px] font-medium text-ivory">How we ask for feedback</h3>
+      <ol className="mt-8 space-y-6">
+        {STEPS.map((s) => (
+          <li key={s.n} className="flex gap-5">
+            <span className="font-display text-[22px] italic text-champagne-300">{s.n}</span>
+            <div>
+              <p className="font-label text-[18px] text-ivory">{s.title}</p>
+              <p className="mt-1 text-[16px] text-mist">{s.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}
+
+export default function Proof() {
+  const reviews = useTestimonials();
+  const hasReviews = !!reviews && reviews.length > 0;
+
+  return (
+    <section className="px-5 py-24 sm:px-8 sm:py-32">
+      <div className="mx-auto max-w-site">
+        {hasReviews ? (
+          <SectionHeading
+            eyebrow="Customer reviews"
+            title="What Polk County drivers say"
+            intro="Real words from real driveways. Every review here comes from a customer we have detailed, shared word for word with their permission."
+          />
+        ) : (
+          <SectionHeading
+            eyebrow="Reviews & results"
+            title="Our reputation starts with you"
+            intro="We are a new business, established in 2026, so we will not show reviews or photos that are not ours. Real customer reviews and before-and-after work will appear here as we earn them."
+          />
+        )}
+        <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+          {hasReviews ? (
+            <Reveal>
+              <TestimonialCarousel reviews={reviews} />
+            </Reveal>
+          ) : (
+            <Reveal className="surface p-8 sm:p-10">
+              <HowWeEarn />
+            </Reveal>
+          )}
+          <Reveal delay={120} className="surface flex flex-col items-center justify-center p-8 text-center sm:p-10">
+            <span className="flex h-16 w-16 items-center justify-center rounded-full border border-champagne-300/40 bg-champagne-300/10">
+              <Camera className="h-7 w-7 text-champagne-200" />
+            </span>
+            <h3 className="mt-6 text-[26px] font-medium text-ivory">Before & after gallery</h3>
+            <p className="mt-3 max-w-sm text-[16px] text-mist">
+              Coming soon. With your permission, we will share real results from Lakeland driveways here.
+            </p>
+            <p className="mt-6 font-label text-[13px] uppercase tracking-[0.24em] text-champagne-300">Coming soon</p>
+          </Reveal>
+        </div>
+        <ExperienceInvite />
+      </div>
+    </section>
+  );
+}

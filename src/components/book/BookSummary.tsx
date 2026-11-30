@@ -1,0 +1,205 @@
+import { useId, useState } from 'react';
+import { CheckCircle2, ChevronDown, MessageSquare, Pencil, Phone } from 'lucide-react';
+import { getAddon, getService, getSize, PHONE_DISPLAY, PHONE_SMS, PHONE_TEL } from '@/data/catalog';
+import { buildEstimate, money, type PriceBook } from '@/lib/pricing';
+import { usePrices } from '@/lib/prices';
+import { CONDITION_FLAGS, needsAssessment, TIME_WINDOWS, type BookingDraft } from '@/lib/booking';
+import { PLANS } from '@/data/club';
+import { Link } from '@/lib/router';
+
+function draftEstimate(d: BookingDraft, book: PriceBook) {
+  return buildEstimate({ serviceId: d.packageId, sizeId: d.sizeId, addonIds: d.addonIds }, book);
+}
+
+const draftPlan = (d: BookingDraft) => PLANS.find((p) => p.id === d.planId);
+
+function Row({ label, value, tone = 'text-ivory', sub }: { label: string; value: string; tone?: string; sub?: string }) {
+  return (
+    <li className="flex justify-between gap-4">
+      <span className="text-mist">
+        {label}
+        {sub && <span className="block text-[12px] text-mist/70">{sub}</span>}
+      </span>
+      <span className={`shrink-0 tabular-nums ${tone}`}>{value}</span>
+    </li>
+  );
+}
+
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="mt-5">
+      <p className="mb-2 font-label text-[11px] uppercase tracking-[0.2em] text-champagne-300/80">{title}</p>
+      <ul className="space-y-2 text-[15px]">{children}</ul>
+    </div>
+  );
+}
+
+function EstimateBreakdown({ draft }: { draft: BookingDraft }) {
+  const prices = usePrices();
+  const service = getService(draft.packageId);
+  const est = draftEstimate(draft, prices);
+  const assess = needsAssessment(draft);
+  const plan = draftPlan(draft);
+  const size = getSize(draft.sizeId);
+
+  if (!service) {
+    return <p className="mt-4 text-[15px] text-mist">Choose a detail to see your itemized price. Every price is confirmed with you before work begins.</p>;
+  }
+
+  return (
+    <div aria-live="polite">
+      <p className="mt-3 font-display text-[22px] text-ivory">{service.name.replace('TWOFOLD ', '')}</p>
+      <p className="text-[14px] text-mist">{size.label}</p>
+
+      <Group title="Service">
+        <Row label="Package starting price" sub={`${size.label} rate`} value={money(est.base)} />
+      </Group>
+
+      {est.includedAddons.length > 0 && (
+        <Group title="Already in your package">
+          {est.includedAddons.map((id) => (
+            <Row key={id} label={getAddon(id)?.name ?? id} value="Included" tone="text-success-300" />
+          ))}
+        </Group>
+      )}
+
+      <Group title="Enhancements">
+        {est.paidAddonIds.length + est.quoteAddonIds.length === 0 ? (
+          <li className="text-mist/80">No enhancements added</li>
+        ) : (
+          <>
+            {est.paidAddonIds.map((id) => (
+              <Row key={id} label={getAddon(id)?.name ?? id} sub="Starting price" value={`+${money(prices.addon(id) ?? 0)}`} />
+            ))}
+            {est.quoteAddonIds.map((id) => (
+              <Row key={id} label={getAddon(id)?.name ?? id} sub="Quoted after assessment" value="Quote" tone="text-champagne-200" />
+            ))}
+          </>
+        )}
+      </Group>
+
+      <div className="hairline my-5" />
+      <div className="mt-4 flex items-end justify-between">
+        <span className="font-label text-[15px] text-mist">Estimated total<span className="block text-[12px] text-mist/70">before tax</span></span>
+        <span className="font-display text-[34px] leading-none text-ivory">{money(est.total)}</span>
+      </div>
+      <p className="mt-2 text-right text-[14px] text-mist">+ about {money(est.taxEstimate)} Florida sales tax (7%) = {money(est.totalWithTax)}</p>
+      {est.deposit > 0 && (
+        <p className="mt-4 rounded-xl bg-champagne-300/10 p-3 text-[14px] text-champagne-100">Visits of $350 or more: a {money(est.deposit)} deposit (10%) holds the date once we confirm. It comes off your total. Nothing is charged today.</p>
+      )}
+      {assess && <p className="mt-4 rounded-xl bg-warning-500/10 p-3 text-[14px] text-warning-300"><span className="font-label text-ivory">Additional assessment required.</span> We send an itemized quote for your approval before confirming.</p>}
+      {plan && (
+        <p className="mt-4 rounded-xl border border-champagne-300/30 p-3 text-[14px] text-champagne-100">
+          Routine Care interest: {plan.short.toLowerCase()}, {money(prices.member(draft.sizeId))} per scheduled Maintenance Detail. Not part of this estimate.
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function EstimatePanel({ draft }: { draft: BookingDraft }) {
+  return (
+    <aside aria-label="Your estimate" className="surface surface-solid p-6 sm:p-7">
+      <p className="eyebrow">Your estimate</p>
+      <EstimateBreakdown draft={draft} />
+      <p className="mt-5 text-[13px] text-mist/80">Nothing is charged when you send a request.</p>
+    </aside>
+  );
+}
+
+export function MobileEstimate({ draft }: { draft: BookingDraft }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const prices = usePrices();
+  const service = getService(draft.packageId);
+  const est = draftEstimate(draft, prices);
+
+  return (
+    <div className="sticky top-[84px] z-30 lg:hidden">
+      <div className="surface surface-solid overflow-hidden shadow-[0_20px_40px_-20px_rgba(0,0,0,0.8)]">
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls={id} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left">
+          <span className="min-w-0">
+            <span className="block font-label text-[11px] uppercase tracking-[0.2em] text-champagne-300">Your estimate</span>
+            <span className="block truncate text-[15px] text-ivory">{service ? service.name.replace('TWOFOLD ', '') : 'Choose a detail'}</span>
+          </span>
+          <span className="flex shrink-0 items-center gap-3">
+            {service && <span className="font-display text-[24px] text-ivory">{money(est.total)}</span>}
+            <ChevronDown className={`h-5 w-5 text-champagne-200 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
+          </span>
+        </button>
+        <div id={id} className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+          <div className="min-h-0 max-h-[60vh] overflow-y-auto">
+            <div className="border-t border-champagne-300/15 px-5 pb-5">
+              <EstimateBreakdown draft={draft} />
+              <p className="mt-5 text-[13px] text-mist/80">Nothing is charged when you send a request.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function ReviewStep({ draft, goTo }: { draft: BookingDraft; goTo: (step: number) => void }) {
+  const service = getService(draft.packageId);
+  const slot = TIME_WINDOWS.find((w) => w.id === draft.preferredWindow);
+  const date = draft.preferredDate ? new Date(`${draft.preferredDate}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '';
+  const prices = usePrices();
+  const est = draftEstimate(draft, prices);
+  const extras = [...est.paidAddonIds, ...est.quoteAddonIds].map((id) => getAddon(id)?.name).filter(Boolean);
+  const flags = CONDITION_FLAGS.filter((f) => draft.conditionFlags.includes(f.id)).map((f) => f.label.toLowerCase());
+  const plan = draftPlan(draft);
+
+  const sections = [
+    { title: 'Vehicle', step: 0, lines: [`${draft.vehicleYear} ${draft.vehicleMake} ${draft.vehicleModel}`, `${getSize(draft.sizeId).label}, ${draft.condition} condition${draft.specialMaterials ? ', delicate finishes noted' : ''}`, flags.length ? `Noted: ${flags.join(', ')}` : ''] },
+    { title: 'Detail', step: 1, lines: [service?.name ?? '', extras.length ? `Enhancements: ${extras.join(', ')}` : 'No enhancements', plan ? `Routine Care interest: ${plan.short.toLowerCase()}, planned together after this visit` : '', draft.concerns ? `Notes: ${draft.concerns}` : ''] },
+    { title: 'When & where', step: 2, lines: [`${date}, ${slot?.label.toLowerCase()} (${slot?.time})`, `${draft.addressLine}, ${draft.city} ${draft.zip}`, draft.accessNotes ? `Access: ${draft.accessNotes}` : ''] },
+    { title: 'Contact', step: 3, lines: [draft.name, draft.phone, draft.email, `Prefers: ${draft.contactPreference}`, draft.referredBy ? `Referred by: ${draft.referredBy}` : ''] },
+  ];
+
+  return (
+    <div>
+      <h2 className="mb-2 text-[30px] font-medium text-ivory sm:text-[34px]">Review your request</h2>
+      <p className="mb-8 text-[16px] text-mist">Check the details below. This is a booking request, not a confirmed appointment. We confirm your price and exact time before anything is booked.</p>
+      <div className="grid gap-4">
+        {sections.map((s) => (
+          <div key={s.title} className="rounded-2xl border border-champagne-300/15 bg-ink/40 p-5">
+            <div className="flex items-center justify-between">
+              <p className="eyebrow">{s.title}</p>
+              <button type="button" onClick={() => goTo(s.step)} className="inline-flex items-center gap-1.5 font-label text-[14px] text-champagne-200 hover:text-ivory">
+                <Pencil className="h-3.5 w-3.5" /> Edit
+              </button>
+            </div>
+            <div className="mt-3 space-y-1 text-[16px] text-ivory">
+              {s.lines.filter(Boolean).map((l) => (
+                <p key={l} className="break-words">{l}</p>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function Confirmation({ reference, name, assessment }: { reference: string; name: string; assessment: boolean }) {
+  return (
+    <div className="anim-fade-up surface surface-solid mx-auto max-w-2xl p-8 text-center sm:p-12">
+      <CheckCircle2 className="mx-auto h-14 w-14 text-champagne-300" />
+      <h1 className="mt-6 text-[36px] font-medium text-ivory sm:text-[44px]">Request received</h1>
+      <p className="mt-4 text-mist">
+        Thank you{name ? `, ${name.split(' ')[0]}` : ''}. Your appointment is not confirmed yet. One of us will review your vehicle details and reach out to confirm your price and start time{assessment ? ', including an itemized quote for your approval' : ''}.
+      </p>
+      <div className="mx-auto mt-8 inline-block rounded-2xl border border-champagne-300/40 bg-champagne-300/10 px-8 py-5">
+        <p className="font-label text-[13px] uppercase tracking-[0.24em] text-mist">Your reference</p>
+        <p className="mt-1 font-display text-[32px] tracking-[0.08em] text-champagne-100">{reference}</p>
+      </div>
+      <p className="mt-8 text-[15px] text-mist">Need to change something? Call or text {PHONE_DISPLAY} and mention your reference.</p>
+      <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+        <a href={PHONE_SMS} className="btn-ghost"><MessageSquare className="h-4 w-4" /> Text us</a>
+        <a href={PHONE_TEL} className="btn-ghost"><Phone className="h-4 w-4" /> Call us</a>
+        <Link to="/" className="btn-primary">Back to home</Link>
+      </div>
+    </div>
+  );
+}

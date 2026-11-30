@@ -1,0 +1,49 @@
+import { ArrowRight, MapPin, ShieldCheck } from 'lucide-react';
+import { Link } from '@/lib/router';
+
+
+const PROMISES = ['Price confirmed before we start', 'Our own water & power', 'Open daily, 7 AM to 7 PM'];
+
+export default function Hero() {
+  return (
+    <section className="relative flex min-h-[100svh] items-center overflow-hidden px-5 pb-28 pt-32 sm:px-8">
+      <div className="mx-auto w-full max-w-site">
+        <div className="max-w-3xl">
+          <p className="anim-fade-up inline-flex items-center gap-2 rounded-full border border-champagne-300/30 bg-ink/60 px-4 py-2 font-label text-[13px] uppercase tracking-[0.22em] text-champagne-200 backdrop-blur" style={{ animationDelay: '0.3s' }}>
+            <MapPin className="h-4 w-4 shrink-0" strokeWidth={1.5} /> Mobile detailing &middot; Lakeland & Polk County
+          </p>
+          <h1 className="anim-fade-up mt-8 text-[46px] font-medium leading-[1.06] text-ivory sm:text-[68px] lg:text-[88px]" style={{ animationDelay: '0.5s' }}>
+            Two sets of eyes.
+            <br />
+            <span className="gilded italic">One standard.</span>
+          </h1>
+          <span aria-hidden className="anim-fade-up mt-8 block h-px w-24 bg-gradient-to-r from-champagne-300 to-transparent" style={{ animationDelay: '0.65s' }} />
+          <p className="anim-fade-up mt-8 max-w-xl text-[19px] text-mist" style={{ animationDelay: '0.75s' }}>
+            Showroom-level care, inside and out, brought to your driveway. Both owners work on every vehicle, then check each
+            other&rsquo;s work before we call it finished.
+          </p>
+          <div className="anim-fade-up mt-10 flex flex-col gap-3 sm:flex-row sm:items-center" style={{ animationDelay: '0.95s' }}>
+            <Link to="/book" className="btn-primary group !min-h-[60px] !px-9 !text-[16px]">
+              Book Your Detail <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
+            <Link to="/services" className="btn-ghost">Explore services & prices</Link>
+          </div>
+          <ul className="anim-fade-up mt-12 flex flex-wrap gap-x-8 gap-y-3 font-label text-[14px] tracking-[0.06em] text-mist" style={{ animationDelay: '1.15s' }}>
+            {PROMISES.map((p) => (
+              <li key={p} className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-champagne-300" /> {p}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <a
+        href="#garage"
+        className="group absolute bottom-24 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 rounded-full px-4 py-2 font-label text-[12px] uppercase tracking-[0.3em] text-mist/80 transition-colors hover:text-champagne-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne-300 sm:bottom-8"
+      >
+        Enter the garage
+        <span className="h-10 w-px overflow-hidden bg-champagne-300/20" aria-hidden>
+          <span className="block h-1/2 w-px animate-[scroll-cue_2.2s_ease-in-out_infinite] bg-champagne-300" />
+        </span>
+      </a>
+    </section>
+  );
+}

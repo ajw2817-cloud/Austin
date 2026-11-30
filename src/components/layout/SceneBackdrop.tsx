@@ -1,0 +1,102 @@
+import { useEffect, useRef, useState } from 'react';
+import { SCENE_IMAGE as SCENE_SRC, type SceneId } from '@/data/scenes';
+import GarageEntrance from './GarageEntrance';
+
+function usePrefersMotion() {
+  const [ok, setOk] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const on = () => setOk(!mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return ok;
+}
+
+interface Props {
+  scenes: SceneId[];
+  videos: Partial<Record<SceneId, string>>;
+  entrance?: boolean;
+
+}
+
+export default function SceneBackdrop({ scenes, videos, entrance }: Props) {
+  const layers = useRef<(HTMLDivElement | null)[]>([]);
+  const veil = useRef<HTMLDivElement>(null);
+  const motion = usePrefersMotion();
+
+  useEffect(() => {
+    const ease = (t: number) => t * t * (3 - 2 * t);
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const progress = Math.min(1, window.scrollY / max);
+      const span = scenes.length - 1;
+      const pos = progress * span;
+      let dip = 0;
+      layers.current.forEach((el, i) => {
+        if (!el) return;
+        if (span === 0 || i === 0) {
+          el.style.opacity = '1';
+          return;
+        }
+        const enter = ease(Math.min(1, Math.max(0, (pos - (i - 1) - 0.42) / 0.16)));
+        el.style.opacity = enter.toFixed(3);
+        el.style.transform = 'none';
+        dip = Math.max(dip, Math.sin(Math.PI * enter));
+      });
+      if (veil.current) veil.current.style.opacity = (dip * 0.4).toFixed(3);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [scenes]);
+
+  return (
+    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-ink">
+      <div className="absolute inset-0">
+        {scenes.map((id, i) => {
+          const image = SCENE_SRC[id];
+          return (
+          <div
+            key={id}
+            ref={(el) => (layers.current[i] = el)}
+            className="absolute inset-0 origin-[60%_55%] will-change-[opacity,transform]"
+            style={{ opacity: i === 0 ? 1 : 0 }}
+          >
+            <div
+              className="absolute inset-0 bg-cover bg-[center_65%]"
+              style={{ backgroundImage: `url(${image})` }}
+            />
+            {motion && videos[id] && (
+              <video
+                className="absolute inset-0 h-full w-full object-cover object-[center_65%]"
+                src={videos[id]}
+                poster={image}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload={i === 0 ? 'auto' : 'metadata'}
+              />
+            )}
+          </div>
+          );
+        })}
+        <div ref={veil} className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(10,10,11,0.55),rgba(10,10,11,0.95))]" style={{ opacity: 0 }} />
+        {entrance && <GarageEntrance />}
+      </div>
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(10,10,11,0.45)_70%,rgba(10,10,11,0.85)_100%)]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-ink/25 via-ink/10 to-ink/65" />
+    </div>
+  );
+}

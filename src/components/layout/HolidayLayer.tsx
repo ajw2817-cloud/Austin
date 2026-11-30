@@ -1,0 +1,206 @@
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { ChevronDown, ChevronUp, Leaf } from 'lucide-react';
+import { Link, navigate } from '@/lib/router';
+import { HOLIDAYS, type Holiday, type Particle } from '@/data/holidays';
+import { playSoft, playThemeSwitch } from '@/lib/sound';
+import HolidayCountdown from '@/components/layout/HolidayCountdown';
+import HolidaySilhouette from '@/components/ui/HolidaySilhouette';
+
+const COUNT: Record<Particle, number> = { snow: 28, leaves: 12, embers: 18, petals: 14 };
+const LEAF_TONES = ['#C98A4A', '#D8B272', '#A8683C', '#C9AE80'];
+const PETAL_TONES = ['#E9C3C6', '#B9D9C4', '#EADBBE', '#F1E0D6'];
+const COLLAPSE_KEY = 'twofold:holiday-collapsed';
+
+function seeded(i: number, salt: number) {
+  const x = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+function Particles({ kind }: { kind: Particle }) {
+  const items = useMemo(
+    () =>
+      Array.from({ length: COUNT[kind] }, (_, i) => {
+        const r = (s: number) => seeded(i, s);
+        const duration = kind === 'embers' ? 10 + r(2) * 10 : kind === 'snow' ? 14 + r(2) * 14 : 16 + r(2) * 14;
+        return {
+          left: `${r(1) * 100}%`,
+          size: kind === 'snow' ? 2 + r(3) * 5 : kind === 'embers' ? 2 + r(3) * 3 : 12 + r(3) * 10,
+          style: {
+            '--drift': `${(r(4) - 0.5) * 160}px`,
+            '--spin': `${(r(5) - 0.5) * 720}deg`,
+            animationDuration: `${duration}s`,
+            animationDelay: `${-r(6) * duration}s`,
+            opacity: kind === 'snow' ? 0.25 + r(7) * 0.4 : 0.35 + r(7) * 0.3,
+          } as CSSProperties,
+          tone: (kind === 'leaves' ? LEAF_TONES : PETAL_TONES)[i % 4],
+        };
+      }),
+    [kind],
+  );
+
+  const motion = kind === 'embers' ? 'holiday-rise' : 'holiday-fall';
+
+  return (
+    <div aria-hidden className="holiday-particles pointer-events-none fixed inset-0 z-0 overflow-hidden">
+      {items.map((p, i) => (
+        <span key={i} className={`absolute top-0 ${motion}`} style={{ ...p.style, left: p.left }}>
+          {kind === 'leaves' ? (
+            <Leaf style={{ width: p.size, height: p.size, color: p.tone }} strokeWidth={1.5} />
+          ) : kind === 'petals' ? (
+            <span className="block rounded-[60%_40%_60%_40%]" style={{ width: p.size * 0.7, height: p.size, background: p.tone }} />
+          ) : kind === 'embers' ? (
+            <span className="block rounded-full bg-[var(--holiday-accent)] shadow-[0_0_8px_2px_var(--holiday-accent-soft)]" style={{ width: p.size, height: p.size }} />
+          ) : (
+            <span className="block rounded-full bg-[#F4ECDC] blur-[0.5px]" style={{ width: p.size, height: p.size }} />
+          )}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function PreviewSwitcher({ current }: { current: Holiday | null }) {
+  const go = (theme: string) => {
+    playThemeSwitch();
+    navigate(`${window.location.pathname}?theme=${theme}`);
+  };
+  return (
+    <div className="mt-4 border-t border-[var(--holiday-accent-soft,rgba(255,255,255,0.1))] pt-4">
+      <p className="font-label text-[11px] uppercase tracking-[0.2em] text-mist">Owner preview</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {HOLIDAYS.map((h) => (
+          <button
+            key={h.id}
+            type="button"
+            onClick={() => go(h.id)}
+            className={`rounded-full border px-3 py-1.5 font-label text-[12px] transition-all duration-300 ${
+              current?.id === h.id ? 'btn-holiday !min-h-0 !px-3 !py-1.5 !text-[12px] border-transparent' : 'border-white/15 bg-white/[0.03] text-ivory hover:border-[var(--holiday-accent-soft,rgba(255,255,255,0.4))]'
+            }`}
+          >
+            {h.name}
+          </button>
+        ))}
+        <button type="button" onClick={() => go('auto')} className="rounded-full border border-white/15 px-3 py-1.5 font-label text-[12px] text-mist hover:border-white/40 hover:text-ivory">
+          Exit preview
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default function HolidayLayer({ holiday, previewing }: { holiday: Holiday | null; previewing: boolean }) {
+  const [shown, setShown] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => sessionStorage.getItem(COLLAPSE_KEY) !== '0');
+  const userChose = useRef(sessionStorage.getItem(COLLAPSE_KEY) !== null);
+  const holidayId = holiday?.id;
+
+  useEffect(() => {
+    if (!holidayId) return setShown(false);
+    const t = window.setTimeout(() => setShown(true), previewing ? 200 : 1400);
+    return () => window.clearTimeout(t);
+  }, [holidayId, previewing]);
+
+  const setCollapse = (next: boolean) => {
+    userChose.current = true;
+    sessionStorage.setItem(COLLAPSE_KEY, next ? '1' : '0');
+    setCollapsed(next);
+    playSoft();
+  };
+
+  // On phones the card covers the page, so tuck it away the first time package cards come into view.
+  useEffect(() => {
+    if (!shown || collapsed || userChose.current || !window.matchMedia('(max-width: 639px)').matches) return;
+    const cards = document.querySelectorAll('.pkg-card');
+    if (!cards.length) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setCollapsed(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.25 },
+    );
+    cards.forEach((c) => io.observe(c));
+    return () => io.disconnect();
+  }, [shown, collapsed, holidayId]);
+
+  if (!holiday && !previewing) return null;
+  const Icon = holiday?.icon;
+
+  return (
+    <>
+      {holiday && previewing && <Particles kind={holiday.particle} />}
+
+      {holiday && shown && Icon && (
+        <aside
+          key={holiday.id}
+          aria-label={`${holiday.name} message`}
+          className={`holiday-glass holiday-unfold fixed bottom-[76px] left-3 z-40 overflow-hidden sm:bottom-6 sm:left-6 ${
+            collapsed ? 'rounded-full' : 'right-3 rounded-[22px] sm:right-auto sm:w-[372px]'
+          }`}
+        >
+          {collapsed ? (
+            <button
+              type="button"
+              onClick={() => setCollapse(false)}
+              aria-expanded={false}
+              aria-label={`Show ${holiday.name} message`}
+              className="holiday-expand group flex items-center gap-2.5 py-2 pl-2.5 pr-3 text-[var(--holiday-accent)]"
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--holiday-accent-soft)] bg-[var(--holiday-glow)]">
+                <Icon className="h-3.5 w-3.5" strokeWidth={1.5} />
+              </span>
+              <HolidayCountdown id={holiday.id} name={holiday.name} compact />
+              <ChevronUp className="h-4 w-4 text-mist transition-all duration-300 group-hover:-translate-y-0.5 group-hover:text-ivory" />
+            </button>
+          ) : (
+            <div className="holiday-expand relative p-5 sm:p-6">
+              <HolidaySilhouette
+                holiday={holiday.id}
+                className="pointer-events-none absolute -right-6 -top-4 h-32 w-32 text-[var(--holiday-accent)] opacity-[0.1]"
+              />
+              <div aria-hidden className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[var(--holiday-accent)] to-transparent opacity-80" />
+              <div className="relative flex items-start gap-4">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--holiday-accent-soft)] bg-[var(--holiday-glow)] text-[var(--holiday-accent)] shadow-[0_0_24px_-6px_var(--holiday-accent-soft)]">
+                  <Icon className="h-5 w-5" strokeWidth={1.5} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-label text-[11px] uppercase tracking-[0.28em] text-[var(--holiday-accent)]">{holiday.name} at Twofold</p>
+                  <p className="mt-1.5 font-display text-[21px] leading-[1.2] text-ivory">{holiday.headline}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCollapse(true)}
+                  aria-expanded
+                  aria-label="Minimize message"
+                  title="Minimize"
+                  className="-mr-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-mist transition-colors hover:bg-white/5 hover:text-ivory"
+                >
+                  <ChevronDown className="h-4 w-4" />
+                </button>
+              </div>
+              <p className="relative mt-3 text-[14px] leading-[1.55] text-ivory/75">{holiday.message}</p>
+              <HolidayCountdown id={holiday.id} name={holiday.name} />
+              <Link
+                to={holiday.cta.to}
+                onClick={() => !previewing && setCollapse(true)}
+                className="btn-holiday group relative mt-5 w-full !min-h-[48px] !text-[14px]"
+              >
+                {holiday.cta.label} <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
+              </Link>
+              {previewing && <PreviewSwitcher current={holiday} />}
+            </div>
+          )}
+        </aside>
+      )}
+
+      {previewing && !holiday && (
+        <aside className="holiday-glass holiday-unfold fixed inset-x-3 bottom-[76px] z-40 rounded-[22px] p-5 sm:inset-x-auto sm:bottom-6 sm:left-6 sm:w-[372px]">
+          <p className="text-[14px] text-mist">Holiday themes are off for this preview.</p>
+          <PreviewSwitcher current={null} />
+        </aside>
+      )}
+    </>
+  );
+}

@@ -1,0 +1,265 @@
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, CornerDownLeft, Loader2, Phone } from 'lucide-react';
+import { getService, PHONE_DISPLAY, PHONE_TEL, VEHICLE_SIZES } from '@/data/catalog';
+import { PLANS } from '@/data/club';
+import { usePrices } from '@/lib/prices';
+import { clearDraft, EMPTY_DRAFT, hasProgress, needsAssessment, loadDraft, loadStep, resumeStep, saveDraft, saveStep, stepErrors, submitBooking, type BookingDraft } from '@/lib/booking';
+import { clearRemoteDraft, fetchRemoteDraft, fillFromProfile, profileFromDraft, saveProfile, saveRemoteDraft, useCustomer, useProfile, type RemoteDraft } from '@/lib/customer';
+import { Link } from '@/lib/router';
+import { VehicleStep, DetailStep } from '@/components/book/VehicleDetailSteps';
+import { ScheduleStep, ContactStep } from '@/components/book/ScheduleContactSteps';
+import { Confirmation, EstimatePanel, MobileEstimate, ReviewStep } from '@/components/book/BookSummary';
+import WelcomeBack, { type Greeting } from '@/components/book/WelcomeBack';
+
+const STEPS = ['Vehicle', 'Detail', 'When & where', 'Contact', 'Review'];
+
+function applyParams(draft: BookingDraft, search: string): BookingDraft {
+  const next = { ...draft };
+  const params = new URLSearchParams(search);
+  const pkg = params.get('package');
+  const size = params.get('size');
+  const plan = params.get('plan');
+  if (pkg && getService(pkg)) next.packageId = pkg;
+  if (size && VEHICLE_SIZES.some((s) => s.id === size)) next.sizeId = size;
+  if (plan && PLANS.some((p) => p.id === plan)) {
+    next.planId = plan;
+    if (!next.packageId) next.packageId = 'precision';
+  }
+  return next;
+}
+
+export default function BookPage({ search }: { search: string }) {
+  const params = new URLSearchParams(search);
+  const again = params.get('again') === '1';
+  const fromLink = Boolean(params.get('package') || params.get('plan'));
+
+  const [draft, setDraft] = useState(() => applyParams(loadDraft(), search));
+  const [step, setStep] = useState(() => (again || fromLink ? 0 : resumeStep(loadDraft(), loadStep())));
+  const [returnToReview, setReturnToReview] = useState(false);
+  const [showErrors, setShowErrors] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
+  const prices = usePrices();
+  const [submitError, setSubmitError] = useState('');
+  const [done, setDone] = useState<{ reference: string; name: string; assessment: boolean } | null>(null);
+  const [greeting, setGreeting] = useState<Greeting | null>(null);
+  const [remote, setRemote] = useState<RemoteDraft | null>(null);
+  const [syncedUser, setSyncedUser] = useState<string | null>(null);
+  const [rememberDetails, setRememberDetails] = useState(true);
+  const topRef = useRef<HTMLDivElement>(null);
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+
+  const { user, loading: authLoading } = useCustomer();
+  const { profile, loaded: profileLoaded } = useProfile(user?.id);
+  const firstName = (profile?.full_name ?? '').trim().split(/\s+/)[0] ?? '';
+
+  useEffect(() => {
+    if (done) return;
+    saveDraft(draft);
+    saveStep(step);
+  }, [draft, step, done]);
+
+  useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+      setSyncedUser(null);
+      setGreeting(hasProgress(draftRef.current) && !again && !fromLink ? { kind: 'local' } : { kind: 'guest' });
+      return;
+    }
+    if (!profileLoaded || syncedUser === user.id) return;
+    let active = true;
+    fetchRemoteDraft().then((r) => {
+      if (!active) return;
+      setSyncedUser(user.id);
+      const local = draftRef.current;
+      if (!again && !fromLink && r && hasProgress(r.draft) && JSON.stringify(r.draft) !== JSON.stringify(local)) {
+        setRemote(r);
+        setGreeting({ kind: 'resume', firstName, packageName: getService(r.draft.packageId)?.name ?? '', updatedAt: r.updatedAt });
+        return;
+      }
+      if (profile) setDraft((d) => fillFromProfile(d, profile));
+      setGreeting(again ? { kind: 'again', firstName } : profile ? { kind: 'filled', firstName } : hasProgress(local) ? { kind: 'local' } : null);
+    });
+    return () => {
+      active = false;
+    };
+  }, [authLoading, user, profileLoaded, profile, syncedUser, again, fromLink, firstName]);
+
+  useEffect(() => {
+    if (!user || done || syncedUser !== user.id || greeting?.kind === 'resume' || !hasProgress(draft)) return;
+    const t = window.setTimeout(() => saveRemoteDraft(user.id, draft, step), 1200);
+    return () => window.clearTimeout(t);
+  }, [user, draft, step, done, syncedUser, greeting]);
+
+  const errors = showErrors ? stepErrors(step, draft) : {};
+  const update = (patch: Partial<BookingDraft>) => setDraft((d) => ({ ...d, ...patch }));
+
+  const goTo = (n: number, fromReview = false) => {
+    setStep(n);
+    setReturnToReview(fromReview);
+    setShowErrors(false);
+    topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const advance = (target: number) => {
+    if (Object.keys(stepErrors(step, draft)).length > 0) {
+      setShowErrors(true);
+      return;
+    }
+    goTo(target);
+  };
+
+  const resume = () => {
+    if (!remote) return;
+    setDraft(remote.draft);
+    goTo(resumeStep(remote.draft, remote.step));
+    setGreeting(null);
+  };
+
+  const startFresh = () => {
+    clearDraft();
+    const fresh = applyParams(EMPTY_DRAFT, search);
+    setDraft(profile ? fillFromProfile(fresh, profile) : fresh);
+    goTo(0);
+    if (user) clearRemoteDraft();
+    setGreeting(profile ? { kind: 'filled', firstName } : null);
+  };
+
+  const submit = async () => {
+    if (submittingRef.current) return;
+    for (let s = 0; s < 4; s++) {
+      if (Object.keys(stepErrors(s, draft)).length > 0) {
+        goTo(s, true);
+        setShowErrors(true);
+        return;
+      }
+    }
+    submittingRef.current = true;
+    setSubmitting(true);
+    setSubmitError('');
+    let result: Awaited<ReturnType<typeof submitBooking>>;
+    try {
+      result = await submitBooking(draft, prices);
+    } catch (cause) {
+      console.error('Booking request failed', cause);
+      setSubmitError('We could not send your request. Please try again, or call or text us.');
+      return;
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
+    }
+    if ('error' in result) {
+      setSubmitError(result.error);
+      return;
+    }
+    clearDraft();
+    setDone({ reference: result.reference, name: draft.name, assessment: needsAssessment(draft) });
+    window.scrollTo({ top: 0 });
+    if (user) {
+      if (rememberDetails) saveProfile(profileFromDraft(draft));
+      clearRemoteDraft();
+    }
+  };
+
+  if (done) {
+    return (
+      <section className="px-5 pb-24 pt-36 sm:px-8 sm:pt-44">
+        <Confirmation reference={done.reference} name={done.name} assessment={done.assessment} />
+        {user && (
+          <p className="mx-auto mt-6 max-w-2xl text-center text-[15px] text-mist">
+            You can follow this request any time in <Link to="/account" className="text-champagne-200 hover:underline">your account</Link>.
+          </p>
+        )}
+      </section>
+    );
+  }
+
+  return (
+    <section className="px-5 pb-24 pt-32 sm:px-8 sm:pt-40">
+      <div ref={topRef} className="mx-auto max-w-site scroll-mt-28">
+        <div className="anim-fade-up text-center">
+          <p className="eyebrow">Book your detail</p>
+          <h1 className="mt-4 text-[38px] font-medium text-ivory sm:text-[52px]">Request an appointment</h1>
+          <p className="mx-auto mt-4 max-w-xl text-mist">
+            A few quick steps. {user ? 'Your progress is saved to your account.' : 'Your progress is saved on this device.'}
+          </p>
+        </div>
+
+        {greeting && <WelcomeBack greeting={greeting} onResume={resume} onFresh={startFresh} onDismiss={() => setGreeting(null)} />}
+
+        <ol className="mx-auto mt-10 flex max-w-3xl items-center gap-2" aria-label="Booking steps">
+          {STEPS.map((label, i) => (
+            <li key={label} className="flex flex-1 flex-col items-center gap-2">
+              <button
+                type="button"
+                onClick={() => i < step && goTo(i)}
+                disabled={i > step}
+                aria-current={i === step ? 'step' : undefined}
+                className={`h-1.5 w-full rounded-full transition-colors duration-500 ${i < step ? 'bg-champagne-300 hover:bg-champagne-200' : i === step ? 'bg-champagne-300/60' : 'bg-champagne-300/15'}`}
+                aria-label={`Step ${i + 1}: ${label}`}
+              />
+              <span className={`hidden font-label text-[13px] sm:block ${i === step ? 'text-ivory' : 'text-mist/70'}`}>{label}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-3 text-center font-label text-[14px] text-mist sm:hidden">Step {step + 1} of {STEPS.length}: {STEPS[step]}</p>
+
+        <div className="mt-10 grid items-start gap-8 lg:grid-cols-[1fr_360px]">
+          <div className="space-y-4">
+            <MobileEstimate draft={draft} />
+            <div className="surface surface-solid p-6 sm:p-10">
+              <div key={step} className="anim-fade-up">
+                {step === 0 && <VehicleStep draft={draft} update={update} errors={errors} />}
+                {step === 1 && <DetailStep draft={draft} update={update} errors={errors} />}
+                {step === 2 && <ScheduleStep draft={draft} update={update} errors={errors} />}
+                {step === 3 && <ContactStep draft={draft} update={update} errors={errors} />}
+                {step === 4 && <ReviewStep draft={draft} goTo={(n) => goTo(n, true)} />}
+              </div>
+
+              {step === 4 && user && (
+                <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-2xl border border-champagne-300/15 bg-ink/40 p-4 text-[15px] text-ivory">
+                  <input type="checkbox" checked={rememberDetails} onChange={(e) => setRememberDetails(e.target.checked)} className="mt-1 h-4 w-4 accent-champagne-300" />
+                  <span>
+                    Save my vehicle, address and contact details to my account
+                    <span className="block text-[14px] text-mist">Next time they are filled in for you.</span>
+                  </span>
+                </label>
+              )}
+
+              {submitError && (
+                <div role="alert" className="mt-8 rounded-xl border border-danger-500/40 bg-danger-500/10 p-4 text-[15px] text-danger-300">
+                  {submitError}{' '}
+                  <a href={PHONE_TEL} className="inline-flex items-center gap-1 underline"><Phone className="h-3.5 w-3.5" /> {PHONE_DISPLAY}</a>
+                </div>
+              )}
+
+              <div className="mt-10 flex flex-col-reverse gap-3 border-t border-champagne-300/15 pt-6 sm:flex-row sm:justify-between">
+                {step > 0 ? (
+                  <button type="button" onClick={() => goTo(step - 1)} className="btn-ghost"><ArrowLeft className="h-4 w-4" /> Back</button>
+                ) : (
+                  <span />
+                )}
+                {step < STEPS.length - 1 ? (
+                  <div className="flex flex-col-reverse gap-3 sm:flex-row">
+                    {returnToReview && (
+                      <button type="button" onClick={() => advance(4)} className="btn-ghost"><CornerDownLeft className="h-4 w-4" /> Back to review</button>
+                    )}
+                    <button type="button" onClick={() => advance(step + 1)} className="btn-primary">Continue <ArrowRight className="h-4 w-4" /></button>
+                  </div>
+                ) : (
+                  <button type="button" onClick={submit} disabled={submitting} className="btn-primary">
+                    {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Sending</> : <>Send My Request <ArrowRight className="h-4 w-4" /></>}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+          <div className="hidden lg:sticky lg:top-28 lg:block">
+            <EstimatePanel draft={draft} />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

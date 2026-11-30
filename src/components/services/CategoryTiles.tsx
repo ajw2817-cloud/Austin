@@ -1,0 +1,88 @@
+import { ArrowRight } from 'lucide-react';
+import { CATEGORIES, categoryHref, servicesIn } from '@/data/categories';
+import { PLANS } from '@/data/club';
+import { usePrices } from '@/lib/prices';
+import { Link } from '@/lib/router';
+import { Reveal, SectionHeading } from '@/components/ui/Reveal';
+
+export default function CategoryTiles() {
+  const prices = usePrices();
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {CATEGORIES.map((c, i) => {
+        const list = servicesIn(c.id);
+        const from = Math.min(...list.map((s) => prices.from(s.id)));
+        return (
+          <Reveal key={c.id} delay={i * 70}>
+            <Link to={categoryHref(c.id)} className="surface surface-hover group flex h-full flex-col p-6">
+              <div className="flex items-center justify-between">
+                <span className="grid h-12 w-12 place-items-center rounded-full border border-champagne-300/35 bg-champagne-300/10 transition-colors group-hover:bg-champagne-300/20">
+                  <c.icon className="h-5 w-5 text-champagne-200" strokeWidth={1.6} />
+                </span>
+                <span className="font-display text-[15px] text-mist/60">0{i + 1}</span>
+              </div>
+              <p className="mt-6 eyebrow">{c.tagline}</p>
+              <h3 className="mt-2 text-[24px] font-medium text-ivory">{c.label}</h3>
+              <p className="mt-3 text-[15px] text-mist">{c.pickIf}.</p>
+              <div className="mt-auto pt-6">
+                <div className="hairline mb-4" />
+                <p className="flex items-center justify-between text-[14px] text-mist">
+                  <span>
+                    {list.length} {list.length === 1 ? 'option' : 'options'}
+                    {c.id === 'maintenance' ? ' + plans' : ''} &middot; from <span className="font-label text-champagne-200">${from}</span>
+                  </span>
+                  <ArrowRight className="h-4 w-4 text-champagne-300 transition-transform group-hover:translate-x-1" />
+                </p>
+              </div>
+            </Link>
+          </Reveal>
+        );
+      })}
+    </div>
+  );
+}
+
+export function PriceIndex() {
+  const prices = usePrices();
+  return (
+    <section className="px-5 py-24 sm:px-8">
+      <div className="mx-auto max-w-5xl">
+        <SectionHeading eyebrow="The full menu" title="Every package at a glance" intro="Sedan prices before tax. Tap any package for its full details." />
+        <Reveal className="surface p-6 sm:p-10">
+          <div className="grid gap-x-12 gap-y-10 md:grid-cols-2">
+            {CATEGORIES.map((c) => (
+              <div key={c.id}>
+                <Link to={categoryHref(c.id)} className="group flex items-center gap-3">
+                  <c.icon className="h-4 w-4 text-champagne-300" />
+                  <span className="font-label text-[13px] uppercase tracking-[0.22em] text-champagne-200 group-hover:text-ivory">{c.label}</span>
+                </Link>
+                <div className="hairline mt-3" />
+                <ul className="mt-2">
+                  {servicesIn(c.id).map((s) => (
+                    <li key={s.id}>
+                      <Link to={`${categoryHref(c.id)}#${s.id}`} className="group flex items-baseline gap-3 py-2.5">
+                        <span className="text-[16px] text-ivory transition-colors group-hover:text-champagne-100">{s.name.replace('TWOFOLD ', '')}</span>
+                        <span aria-hidden className="flex-1 translate-y-[-4px] border-b border-dotted border-champagne-300/25" />
+                        <span className="font-display text-[19px] text-champagne-200">${prices.from(s.id)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                  {c.id === 'maintenance' &&
+                    PLANS.map((p) => (
+                      <li key={p.id}>
+                        <Link to="/memberships" className="group flex items-baseline gap-3 py-2.5">
+                          <span className="text-[16px] text-ivory transition-colors group-hover:text-champagne-100">{p.name}</span>
+                          <span aria-hidden className="flex-1 translate-y-[-4px] border-b border-dotted border-champagne-300/25" />
+                          <span className="font-display text-[19px] text-champagne-200">${prices.member('sedan')}<span className="font-body text-[13px] text-mist">/visit</span></span>
+                        </Link>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
