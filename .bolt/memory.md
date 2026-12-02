@@ -2,35 +2,37 @@
 
 ## Product intent & audience
 
-- Booking-focused application with owner/management capabilities and a customer-facing booking flow
-- Includes referral program (Refer & Gift page, "referred by" field on booking form) aimed at user growth
+- Premium car detailing booking application (Twofold), customer-facing booking flow plus owner/management capabilities
+- Referral program ("Twofold Club", Refer & Gift page, "referred by" field on booking form) aimed at growth
 - Owner dashboard exists for managing bookings/accounts behind the scenes
 - Version History feature available to users (restore prior versions)
 
 ## Brand personality & voice
 
-- Premium, high-end visual presentation (project titled "Premium Design Upgrade")
+- High-end, luxurious presentation; "premium look" is an explicit recurring user priority
 - Tone is helpful, transparent, and reassuring when explaining state changes/rollbacks
 
 ## Visual design & UX direction
 
 - Tech stack: Vite + React, JSX, Tailwind CSS, Lucide React icons, `@/` path alias to `src/`
-- Production-quality, non-templated UI expected
-- Key UI surfaces: booking form, owner dashboard, Refer & Gift page, menu, footer with links
+- Home page "original high-end look" (user-approved): dark gold-lit garage/studio opening with a car; scrolling opens a glowing doorway into an emerald showroom; layered background photos (studio, platform, sunset) cross-fading on scroll
+- Header has three buttons: "Book Your Detail", "Join the Twofold Club", phone number
+- User disliked a slow-zoom/swiping background effect — avoid zoom/parallax-swipe background animations
+- Sections include Florida seasons and a value comparison; a bright sunset garage photo was rejected and removed
+- Holiday styling kept toned-down (not loud)
+- Club and Maintenance pages reorganized into a structure the user accepted
 - No extra UI/icon packages beyond Lucide React unless explicitly requested
-- Prefer `@/` imports over deep relative paths
 
 ## Decisions, constraints & rationale
 
 - Referral system stores "referred by" data backend-side even when UI is rolled back
 - Owner-only booking details are protected by a security fix that persists across rollbacks
-- Backend storage (owner account space, referral field) survives UI rollbacks; only rendered pages/features are removed
-- Rollback to earlier versions can remove UI pages without deleting underlying data/structure
+- Backend storage survives UI rollbacks; only rendered pages/features are removed
+- Home page restored to original version per user request; prior home page changes treated as rejected direction
 
 ## Open questions & assumptions
 
-- Project state appears to have rolled back; unclear if intentional or accidental
-- User intent behind "H" is unknown — may be incomplete input or new request
-- If rollback was accidental, "rebuild it" is offered as a recovery path
+- User should verify pages on mobile; assistant cannot visually inspect rendered pages
+- If restored version isn't the exact one remembered, Version History restore is the fallback
 - Assumes booking form remains functional across versions
 - Assumes owner dashboard and referral features are desired product features (not experimental)
