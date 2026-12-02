@@ -41,7 +41,7 @@ export default function SceneBackdrop({ scenes, videos, entrance }: Props) {
           el.style.opacity = '1';
           return;
         }
-        const enter = ease(Math.min(1, Math.max(0, (pos - (i - 1) - 0.42) / 0.16)));
+        const enter = ease(Math.min(1, Math.max(0, (pos - (i - 1) - 0.05) / 0.9)));
         el.style.opacity = enter.toFixed(3);
         el.style.transform = 'none';
         dip = Math.max(dip, Math.sin(Math.PI * enter));
@@ -96,7 +96,7 @@ export default function SceneBackdrop({ scenes, videos, entrance }: Props) {
         {entrance && <GarageEntrance />}
       </div>
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(10,10,11,0.45)_70%,rgba(10,10,11,0.85)_100%)]" />
-      <div className="absolute inset-0 bg-gradient-to-b from-ink/25 via-ink/10 to-ink/65" />
+      <div className="absolute inset-0 bg-gradient-to-b from-ink/55 via-ink/15 to-ink/80" />
     </div>
   );
 }

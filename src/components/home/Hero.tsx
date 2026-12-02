@@ -1,8 +1,8 @@
-import { ArrowRight, MapPin, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Crown, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import { Link } from '@/lib/router';
+import { PHONE_DISPLAY, PHONE_TEL } from '@/data/catalog';
 
-
-const PROMISES = ['Price confirmed before we start', 'Our own water & power', 'Open daily, 7 AM to 7 PM'];
+const PROMISES = ['Price confirmed before we start', 'Own water & power', 'Open daily, 7 AM to 7 PM'];
 
 export default function Hero() {
   return (
@@ -26,7 +26,12 @@ export default function Hero() {
             <Link to="/book" className="btn-primary group !min-h-[60px] !px-9 !text-[16px]">
               Book Your Detail <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
-            <Link to="/services" className="btn-ghost">Explore services & prices</Link>
+            <Link to="/memberships" className="btn-ghost">
+              <Crown className="h-4 w-4 text-champagne-300" /> Join the Twofold Club
+            </Link>
+            <a href={PHONE_TEL} className="btn-ghost">
+              <Phone className="h-4 w-4 text-champagne-300" /> {PHONE_DISPLAY}
+            </a>
           </div>
           <ul className="anim-fade-up mt-12 flex flex-wrap gap-x-8 gap-y-3 font-label text-[14px] tracking-[0.06em] text-mist" style={{ animationDelay: '1.15s' }}>
             {PROMISES.map((p) => (

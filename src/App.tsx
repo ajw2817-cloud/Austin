@@ -32,7 +32,7 @@ interface Route {
 }
 
 const ROUTES: Record<string, Route> = {
-  '/': { title: 'Mobile Auto Detailing in Lakeland, FL', scenes: ['showroom'], render: () => <HomePage /> },
+  '/': { title: 'Mobile Auto Detailing in Lakeland, FL', scenes: ['showroom', 'platform', 'sunset'], render: () => <HomePage /> },
   '/services': { title: 'Services & Prices', scenes: ['platform', 'atelier', 'lakeside'], render: () => <ServicesPage /> },
   ...Object.fromEntries(
     CATEGORIES.map((c): [string, Route] => [

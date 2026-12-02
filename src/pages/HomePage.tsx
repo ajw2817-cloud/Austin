@@ -3,8 +3,11 @@ import RecentlyDetailed from '@/components/home/RecentlyDetailed';
 import Difference from '@/components/home/Difference';
 import DetailFinder from '@/components/home/DetailFinder';
 import Collections from '@/components/home/Collections';
+import ValueCompare from '@/components/home/ValueCompare';
+import FloridaSeasons from '@/components/home/FloridaSeasons';
 import HolidayGallery from '@/components/home/HolidayGallery';
 import ClubPreview from '@/components/home/ClubPreview';
+import MembershipSpotlight from '@/components/club/MembershipSpotlight';
 import Proof from '@/components/home/Proof';
 import StoryAreaFaq from '@/components/home/StoryAreaFaq';
 import FinalCta from '@/components/ui/FinalCta';
@@ -18,7 +21,10 @@ export default function HomePage() {
         <Difference />
         <DetailFinder />
         <Collections />
+        <FloridaSeasons />
         <HolidayGallery />
+        <ValueCompare />
+        <MembershipSpotlight />
         <ClubPreview />
         <Proof />
         <StoryAreaFaq />
