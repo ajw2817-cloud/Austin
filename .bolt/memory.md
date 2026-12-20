@@ -2,37 +2,37 @@
 
 ## Product intent & audience
 
-- Premium car detailing booking application (Twofold), customer-facing booking flow plus owner/management capabilities
-- Referral program ("Twofold Club", Refer & Gift page, "referred by" field on booking form) aimed at growth
-- Owner dashboard exists for managing bookings/accounts behind the scenes
-- Version History feature available to users (restore prior versions)
+- Premium car detailing booking app (Twofold): customer booking flow, owner/HQ management, referral program ("Twofold Club", Refer & Gift, "referred by" field)
+- Dec 20 direction (Austin): earlier Bolt craftsmanship is the minimum standard; the final private Claude website/app must exceed it. Claude is the sole implementation — no edits, builds, publishes, merges, data access, or spending in this Bolt project; coordination only.
 
 ## Brand personality & voice
 
-- High-end, luxurious presentation; "premium look" is an explicit recurring user priority
-- Tone is helpful, transparent, and reassuring when explaining state changes/rollbacks
+- High-end, luxurious presentation; "premium look" is an explicit recurring priority
+- Tone: helpful, transparent, reassuring (especially around state changes/rollbacks)
 
 ## Visual design & UX direction
 
-- Tech stack: Vite + React, JSX, Tailwind CSS, Lucide React icons, `@/` path alias to `src/`
-- Home page "original high-end look" (user-approved): dark gold-lit garage/studio opening with a car; scrolling opens a glowing doorway into an emerald showroom; layered background photos (studio, platform, sunset) cross-fading on scroll
-- Header has three buttons: "Book Your Detail", "Join the Twofold Club", phone number
-- User disliked a slow-zoom/swiping background effect — avoid zoom/parallax-swipe background animations
-- Sections include Florida seasons and a value comparison; a bright sunset garage photo was rejected and removed
-- Holiday styling kept toned-down (not loud)
-- Club and Maintenance pages reorganized into a structure the user accepted
-- No extra UI/icon packages beyond Lucide React unless explicitly requested
+- Stack: Vite + React, JSX, Tailwind, Lucide React only; `@/` alias to `src/`
+- Approved home look: dark gold-lit garage/studio opening, scroll into emerald showroom, layered cross-fading photos; avoid zoom/parallax-swipe backgrounds; bright sunset garage photo rejected; holiday styling toned down
+- Header: "Book Your Detail", "Join the Twofold Club", phone number
+- v44/v42 craftsmanship (verified in source, the standard to carry forward):
+  - `PackageCard`: hierarchy of price/vehicle size → "Best for" → coverage chips → noticeable results → expandable scope by area; separate "Not included" and "What your price covers" sections
+  - `PrecisionCompare`: aligned side-by-side inclusion rows (known gaps: horizontal scroll on narrow screens, uses starting prices rather than selected vehicle price)
+  - `Header`: grouped menu (Services & Prices, Maintenance/Club, About & Help, Garage/booking), three slim lines, smoked glass, faint edge reflection, active location, Escape/expanded-state announcements; focus return and mobile active-location treatment not established
+- Refinements proposed (Claude to implement): warm photograph behind localized smoked-glass surfaces with quiet champagne rules, not page-wide dark veil; full-detail inclusions shown once with aligned differences (desktop columns, wrapping compact rows on mobile); no scroller, competing cards, automatic movement, or extra Quick screen; matched 320/390/1440 EN/ES capture checks incl. expanded menus, reduced motion, visibility between fixed bars
+- Carry same hierarchy/restraint into Garage, Club (earned finishes), booking, receipt, and HQ
 
 ## Decisions, constraints & rationale
 
-- Referral system stores "referred by" data backend-side even when UI is rolled back
-- Owner-only booking details are protected by a security fix that persists across rollbacks
-- Backend storage survives UI rollbacks; only rendered pages/features are removed
-- Home page restored to original version per user request; prior home page changes treated as rejected direction
+- Approved catalog is authoritative: **$249 two-row SUV Full Detail before extras**; do not import historical prices or protection claims
+- Backend storage survives UI rollbacks (referral data, owner-booking security fix persist); only rendered features are removed
+- Home page restored to user-approved original; prior home changes are rejected direction
+- Claude's booking correction is already running — do not duplicate it
+- Reference links provided (Bolt v44/v42/v43, GitHub evidence, Lovable threads, ChatGPT checklist) were not opened/verified in-session
 
 ## Open questions & assumptions
 
-- User should verify pages on mobile; assistant cannot visually inspect rendered pages
-- If restored version isn't the exact one remembered, Version History restore is the fallback
-- Assumes booking form remains functional across versions
-- Assumes owner dashboard and referral features are desired product features (not experimental)
+- Mobile rendering unverified; owner should check pages (and EN/ES captures at 320/390/1440)
+- Version History restore is the fallback if a restored version isn't the remembered one
+- Assumes booking form stays functional across versions; owner dashboard and referral features are desired, not experimental
+- Access to private sessions/links unconfirmed; some cited evidence may be inaccessible
