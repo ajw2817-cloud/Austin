@@ -1,4 +1,4 @@
-import { ArrowRight, Crown, MapPin, Phone, ShieldCheck } from 'lucide-react';
+import { ArrowRight, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import { Link } from '@/lib/router';
 import { PHONE_DISPLAY, PHONE_TEL } from '@/data/catalog';
 
@@ -9,10 +9,10 @@ export default function Hero() {
     <section className="relative flex min-h-[100svh] items-center overflow-hidden px-5 pb-28 pt-32 sm:px-8">
       <div className="mx-auto w-full max-w-site">
         <div className="max-w-3xl">
-          <p className="anim-fade-up inline-flex items-center gap-2 rounded-full border border-champagne-300/30 bg-ink/60 px-4 py-2 font-label text-[13px] uppercase tracking-[0.22em] text-champagne-200 backdrop-blur" style={{ animationDelay: '0.3s' }}>
+          <p className="anim-fade-up inline-flex items-center gap-2 border-l border-champagne-300/60 bg-ink/60 px-4 py-2 font-label text-[13px] uppercase tracking-[0.22em] text-champagne-200 backdrop-blur" style={{ animationDelay: '0.3s' }}>
             <MapPin className="h-4 w-4 shrink-0" strokeWidth={1.5} /> Mobile detailing &middot; Lakeland & Polk County
           </p>
-          <h1 className="anim-fade-up mt-8 text-[46px] font-medium leading-[1.06] text-ivory sm:text-[68px] lg:text-[88px]" style={{ animationDelay: '0.5s' }}>
+          <h1 className="anim-fade-up mt-8 text-[40px] font-medium leading-[1.2] text-ivory sm:text-[64px] lg:text-[80px]" style={{ animationDelay: '0.5s' }}>
             Two sets of eyes.
             <br />
             <span className="gilded italic">One standard.</span>
@@ -22,14 +22,14 @@ export default function Hero() {
             Showroom-level care, inside and out, brought to your driveway. Both owners work on every vehicle, then check each
             other&rsquo;s work before we call it finished.
           </p>
-          <div className="anim-fade-up mt-10 flex flex-col gap-3 sm:flex-row sm:items-center" style={{ animationDelay: '0.95s' }}>
+          <div className="anim-fade-up mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center" style={{ animationDelay: '0.95s' }}>
             <Link to="/book" className="btn-primary group !min-h-[60px] !px-9 !text-[16px]">
               Book Your Detail <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
-            <Link to="/memberships" className="btn-ghost">
-              <Crown className="h-4 w-4 text-champagne-300" /> Join the Twofold Club
+            <Link to="/services" className="btn-ghost">
+              Explore packages <ArrowRight className="h-4 w-4 text-champagne-300" />
             </Link>
-            <a href={PHONE_TEL} className="btn-ghost">
+            <a href={PHONE_TEL} className="inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm text-ivory underline decoration-champagne-300/40 underline-offset-4">
               <Phone className="h-4 w-4 text-champagne-300" /> {PHONE_DISPLAY}
             </a>
           </div>

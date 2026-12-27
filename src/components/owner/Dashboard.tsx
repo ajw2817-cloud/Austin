@@ -6,9 +6,9 @@ import { bookingPrice, fetchBookings, fetchSettings, STATUS_META, type BookingRe
 import { formatSchedule } from '@/lib/ownerMessages';
 import { money } from '@/lib/pricing';
 import { Link } from '@/lib/router';
-import RequestDrawer from './RequestDrawer';
-import SettingsPanel from './SettingsPanel';
-import SiteLookPanel from './SiteLookPanel';
+import RequestDrawer from '@/components/owner/RequestDrawer';
+import SettingsPanel from '@/components/owner/SettingsPanel';
+import SiteLookPanel from '@/components/owner/SiteLookPanel';
 
 const YEAR_GOAL = 100000;
 const ACTIVE: BookingStatus[] = ['requested', 'quoted', 'approved', 'scheduled'];
@@ -94,7 +94,7 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
     { icon: Inbox, label: 'New requests', value: String(stats.fresh), hint: 'Waiting for a reply' },
     { icon: CalendarClock, label: 'Next 7 days', value: String(stats.upcoming), hint: 'Scheduled appointments' },
     { icon: TrendingUp, label: 'In the pipeline', value: money(stats.pipeline), hint: 'Quoted through scheduled' },
-    { icon: Target, label: 'This month', value: money(stats.month), hint: 'Completed, before tax' },
+    { icon: Target, label: 'This month', value: money(stats.month), hint: 'Completed service value, not verified payments' },
   ];
 
   return (
@@ -103,7 +103,7 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
         <div className="mx-auto flex h-[72px] max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-8">
           <div className="flex items-center gap-4">
             <Link to="/"><img src="/logo.png" alt="TWOFOLD home" className="h-9 w-auto" /></Link>
-            <span className="hidden font-label text-[13px] uppercase tracking-[0.24em] text-champagne-300 sm:block">Owner dashboard</span>
+            <span className="hidden font-label text-[13px] uppercase tracking-[0.24em] text-champagne-300 sm:block">Headquarters</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="hidden text-[14px] text-mist md:block">{email}</span>
@@ -122,7 +122,18 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
       </header>
 
       <main className="mx-auto max-w-[1320px] px-5 py-10 sm:px-8">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="mb-8 border-b border-champagne-300/20 pb-8">
+          <p className="eyebrow">TWOFOLD · Owner Headquarters</p>
+          <h1 className="mt-3 font-display text-[32px] leading-[1.2] text-ivory sm:text-[44px]">One standard. A clearer day.</h1>
+          <p className="mt-4 max-w-2xl text-mist">Review requests, prepare for upcoming visits, and open the exact customer and vehicle record from one place.</p>
+          <nav aria-label="Headquarters workspace" className="mt-6 flex flex-wrap gap-3">
+            <a href="#hq-overview" className="btn-ghost">Business overview</a>
+            <a href="#hq-schedule" className="btn-ghost">Upcoming visits</a>
+            <a href="#hq-records" className="btn-ghost">Customers & requests</a>
+            <button type="button" onClick={() => setLookOpen(true)} className="btn-ghost">Site studio</button>
+          </nav>
+        </section>
+        <div id="hq-overview" className="grid scroll-mt-24 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {cards.map((s, i) => (
             <div key={s.label} className="surface anim-fade-up p-6" style={{ animationDelay: `${i * 70}ms` }}>
               <div className="flex items-center justify-between">
@@ -139,7 +150,7 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
           <div className="surface p-6">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className="font-label text-[14px] text-mist">{new Date().getFullYear()} completed revenue</p>
+                <p className="font-label text-[14px] text-mist">{new Date().getFullYear()} completed service value</p>
                 <p className="mt-2 font-display text-[30px] text-ivory">{money(stats.year)} <span className="text-[18px] text-mist">of {money(YEAR_GOAL)} goal</span></p>
               </div>
               <p className="font-label text-[15px] text-champagne-200">{yearPct.toFixed(1)}%</p>
@@ -153,8 +164,8 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
               </button>
             )}
           </div>
-          <div className="surface p-6">
-            <p className="font-label text-[14px] text-mist">Coming up</p>
+          <div id="hq-schedule" className="surface scroll-mt-24 p-6">
+            <h2 className="font-display text-[24px] text-ivory">Upcoming visits</h2>
             {upcoming.length === 0 ? (
               <p className="mt-3 text-[15px] text-mist/80">No scheduled appointments yet.</p>
             ) : (
@@ -172,7 +183,9 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <h2 id="hq-records" className="mt-10 scroll-mt-24 font-display text-[28px] text-ivory">Customers & booking requests</h2>
+        <p className="mt-2 text-mist">Search your existing booking records, then select a visit to review its details.</p>
+        <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div role="tablist" aria-label="Filter requests" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
             {FILTERS.map((f) => (
               <button key={f.id} type="button" role="tab" aria-selected={filter === f.id} onClick={() => setFilter(f.id)} className="chip shrink-0">

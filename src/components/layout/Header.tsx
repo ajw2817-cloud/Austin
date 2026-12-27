@@ -38,6 +38,7 @@ const MENU_GROUPS = [
       { to: '/faq', label: 'FAQ' },
       { to: '/contact', label: 'Contact' },
       { to: '/account', label: 'Your account' },
+      { to: '/owner', label: 'Owner Headquarters · sign in' },
     ],
   },
 ];
@@ -69,7 +70,7 @@ export default function Header({ path }: { path: string }) {
       }`}
     >
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[var(--holiday-accent-soft,rgba(221,187,110,0.35))] to-transparent" />
-      <div className="mx-auto flex h-[76px] max-w-site items-center justify-between gap-6 px-5 sm:px-8">
+      <div className="mx-auto flex h-[76px] max-w-site items-center justify-between gap-3 px-5 sm:px-8">
         <Link to="/" aria-label="TWOFOLD Precision Auto Detailing, home" className="relative shrink-0">
           <img src="/logo.png" alt="TWOFOLD Precision Auto Detailing" width={1491} height={470} className="h-10 w-auto sm:h-11" />
         </Link>
@@ -126,9 +127,10 @@ export default function Header({ path }: { path: string }) {
             aria-expanded={open}
             aria-controls="site-menu"
             aria-label={open ? 'Close menu' : 'Open menu'}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-champagne-300/30 text-ivory lg:hidden"
+            className="flex h-11 items-center justify-center gap-2 rounded-full border border-champagne-300/50 px-4 text-champagne-200 lg:hidden"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            <span className="font-label text-sm">{open ? 'Close' : 'Menu'}</span>
           </button>
         </div>
       </div>
