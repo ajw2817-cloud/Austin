@@ -79,6 +79,6 @@ for (const size of VEHICLE_SIZES) {
 const app=fs.readFileSync('src/App.tsx','utf8');
 assert.match(app,/CATEGORIES\.map/);
 const serviceSource=fs.readFileSync('src/pages/ServicesPage.tsx','utf8');
-assert.match(serviceSource,/disclosure\.open = true/);
-assert.match(serviceSource,/hashchange/);
+assert.doesNotMatch(serviceSource,/scrollIntoView|hashchange/);
+assert.match(fs.readFileSync('src/lib/navigationScroll.ts','utf8'),/parent\.open = true/);
 console.log(`PASS: ${assertions+3} isolated presentation assertions; all four categories, every size/package price and booking link, retained scope and anchors, native closed disclosures, size controls, exact Porsche image. No browser or provider calls.`);

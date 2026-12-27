@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import FinalCta from '@/components/ui/FinalCta';
 import CategoryTiles, { PriceIndex } from '@/components/services/CategoryTiles';
 import AddonsAndPolicies from '@/components/services/AddonsAndPolicies';
@@ -9,16 +8,6 @@ import { DEPOSIT_RATE, DEPOSIT_THRESHOLD, getSize } from '@/data/catalog';
 
 export default function ServicesPage() {
   const [size, setSize] = useSizePreference();
-  useEffect(() => {
-    const revealAnchor = () => {
-      const target = document.getElementById(window.location.hash.slice(1));
-      const disclosure = target?.closest('details');
-      if (disclosure) { disclosure.open = true; target?.scrollIntoView(); }
-    };
-    revealAnchor();
-    window.addEventListener('hashchange', revealAnchor);
-    return () => window.removeEventListener('hashchange', revealAnchor);
-  }, []);
   return (
     <>
       <section className="px-5 pb-8 pt-28 sm:px-8 sm:pt-32">

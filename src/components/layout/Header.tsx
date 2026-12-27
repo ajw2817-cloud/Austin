@@ -70,7 +70,7 @@ export default function Header({ path }: { path: string }) {
       }`}
     >
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[var(--holiday-accent-soft,rgba(221,187,110,0.35))] to-transparent" />
-      <div className="mx-auto flex h-[76px] max-w-site items-center justify-between gap-3 px-5 sm:px-8">
+      <div data-navigation-bar className="mx-auto flex h-[76px] max-w-site items-center justify-between gap-3 px-5 sm:px-8">
         <Link to="/" aria-label="TWOFOLD Precision Auto Detailing, home" className="relative shrink-0">
           <img src="/logo.png" alt="TWOFOLD Precision Auto Detailing" width={1491} height={470} className="h-10 w-auto sm:h-11" />
         </Link>

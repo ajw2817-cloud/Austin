@@ -2,39 +2,56 @@ import { useEffect, useState, type AnchorHTMLAttributes, type MouseEvent } from 
 
 const NAV_EVENT = 'twofold:navigate';
 
+export interface Location {
+  path: string;
+  search: string;
+  hash: string;
+  restore: boolean;
+}
+
 export function navigate(to: string) {
-  if (to === window.location.pathname + window.location.search) return;
-  window.history.pushState({}, '', to);
+  const destination = new URL(to, window.location.href);
+  if (destination.origin !== window.location.origin) return;
+  const fullPath = destination.pathname + destination.search + destination.hash;
+  window.history.replaceState({ ...window.history.state, twofoldScroll: { x: window.scrollX, y: window.scrollY } }, '', window.location.href);
+  if (fullPath !== window.location.pathname + window.location.search + window.location.hash) {
+    window.history.pushState({ twofoldScroll: null }, '', fullPath);
+  }
   window.dispatchEvent(new Event(NAV_EVENT));
-  window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
 export function useLocation() {
-  const read = () => ({ path: window.location.pathname.replace(/\/+$/, '') || '/', search: window.location.search });
-  const [loc, setLoc] = useState(read);
+  const read = (restore = false): Location => ({ path: window.location.pathname.replace(/\/+$/, '') || '/', search: window.location.search, hash: window.location.hash, restore });
+  const [loc, setLoc] = useState(() => read());
   useEffect(() => {
-    const update = () => setLoc(read());
-    window.addEventListener('popstate', update);
-    window.addEventListener(NAV_EVENT, update);
+    const pushed = () => setLoc(read());
+    const restored = () => setLoc(read(true));
+    window.addEventListener('popstate', restored);
+    window.addEventListener('hashchange', restored);
+    window.addEventListener(NAV_EVENT, pushed);
     return () => {
-      window.removeEventListener('popstate', update);
-      window.removeEventListener(NAV_EVENT, update);
+      window.removeEventListener('popstate', restored);
+      window.removeEventListener('hashchange', restored);
+      window.removeEventListener(NAV_EVENT, pushed);
     };
   }, []);
   return loc;
 }
 
+export function isPlainClick(event: Pick<MouseEvent, 'defaultPrevented' | 'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey' | 'button'>) {
+  return !event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0;
+}
+
 type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & { to: string };
 
 export function Link({ to, onClick, ...rest }: LinkProps) {
-  const handle = (e: MouseEvent<HTMLAnchorElement>) => {
-    onClick?.(e);
-    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-    const [pathAndSearch, hash] = to.split('#');
-    if (pathAndSearch === '' && hash) return;
-    e.preventDefault();
-    navigate(pathAndSearch || '/');
-    if (hash) window.setTimeout(() => document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' }), 80);
+  const handle = (event: MouseEvent<HTMLAnchorElement>) => {
+    onClick?.(event);
+    if (!isPlainClick(event) || (rest.target && rest.target !== '_self') || rest.download !== undefined) return;
+    const destination = new URL(to, window.location.href);
+    if (destination.origin !== window.location.origin) return;
+    event.preventDefault();
+    navigate(to);
   };
   return <a href={to} onClick={handle} {...rest} />;
 }

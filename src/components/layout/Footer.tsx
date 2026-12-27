@@ -22,8 +22,7 @@ const COLUMNS = [
     links: [
       { to: '/memberships', label: 'Routine Care' },
       { to: '/memberships#tiers', label: 'Twofold Club' },
-      { to: '/memberships#preview', label: 'Club preview' },
-      { to: '/memberships#referrals', label: 'Refer a friend' },
+      { to: '/garage', label: 'Club preview' },
       { to: '/garage', label: 'Private Garage' },
     ],
   },

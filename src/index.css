@@ -456,6 +456,11 @@ a:hover > .logo-hat { transform: rotate(-14deg) translateY(-2px); }
   .marquee-mask { overflow-x: auto; }
 }
 
+.navigation-focus:focus {
+  outline: 2px solid #DDBB6E;
+  outline-offset: 4px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {

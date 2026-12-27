@@ -9,6 +9,7 @@ import Spotlight from '@/components/layout/Spotlight';
 import HolidayLayer from '@/components/layout/HolidayLayer';
 import { ActiveHolidayContext, useHolidayTheme } from '@/lib/holidayTheme';
 import { useLocation } from '@/lib/router';
+import { useNavigationScroll } from '@/lib/navigationScroll';
 import HomePage from '@/pages/HomePage';
 import ServicesPage from '@/pages/ServicesPage';
 import ServiceCategoryPage from '@/pages/ServiceCategoryPage';
@@ -55,7 +56,9 @@ const ROUTES: Record<string, Route> = {
 const NOT_FOUND: Route = { title: 'Page Not Found', scenes: ['showroom'], render: () => <NotFoundPage /> };
 
 export default function App() {
-  const { path, search } = useLocation();
+  const location = useLocation();
+  const { path, search } = location;
+  useNavigationScroll(location);
   const isOwner = path === '/owner';
   const route = ROUTES[path] ?? NOT_FOUND;
   const title = isOwner ? 'Owner Dashboard' : route.title;
@@ -65,13 +68,6 @@ export default function App() {
   useEffect(() => {
     document.title = `${title} | TWOFOLD Precision Auto Detailing`;
   }, [title]);
-
-  useEffect(() => {
-    const hash = window.location.hash.slice(1);
-    if (!hash) return;
-    const t = window.setTimeout(() => document.getElementById(hash)?.scrollIntoView(), 120);
-    return () => window.clearTimeout(t);
-  }, [path]);
 
   if (isOwner) {
     return (
