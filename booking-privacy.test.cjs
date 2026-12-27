@@ -30,6 +30,35 @@ function load(id) {
 const booking = load('@/lib/booking'); const customer = load('@/lib/customer');
 customer.useCustomer = () => ({ user: actor ? { id: actor } : null, loading });
 const Book = load('@/pages/BookPage').default;
+const profileCar = { full_name: 'Fictional Customer', phone: '', email: '', contact_preference: 'text', address_line: '', city: '', zip: '', access_notes: '', vehicle_year: '2024', vehicle_make: 'Toyota', vehicle_model: 'Highlander', vehicle_size: 'suv3' };
+const pricing = load('@/lib/pricing');
+for (const savedSize of ['sedan', 'suv2', 'suv3', 'truck']) {
+  const profile = { ...profileCar, vehicle_size: savedSize };
+  const filled = customer.fillFromProfile({ ...booking.EMPTY_DRAFT, packageId: 'precision' }, profile);
+  assert.equal(filled.sizeId, savedSize);
+  assert.equal(filled.vehicleModel, 'Highlander');
+  assert.equal(pricing.DEFAULT_PRICE_BOOK.pkg(filled.packageId, filled.sizeId), pricing.DEFAULT_PRICE_BOOK.pkg('precision', savedSize));
+  for (const chosen of ['sedan', 'suv2', 'suv3', 'truck']) {
+    const deliberate = customer.fillFromProfile({ ...booking.EMPTY_DRAFT, sizeId: chosen }, profile, true);
+    assert.equal(deliberate.sizeId, chosen);
+    assert.equal(deliberate.vehicleModel, '');
+    const progress = { ...booking.EMPTY_DRAFT, vehicleYear: '2023', vehicleMake: 'Kia', vehicleModel: 'K5', sizeId: chosen };
+    assert.deepEqual(customer.fillFromProfile(progress, profile).vehicleModel, 'K5');
+    assert.equal(customer.fillFromProfile(progress, profile).sizeId, chosen);
+    const again = customer.draftFromRequest({ vehicle_year: '2023', vehicle_make: 'Kia', vehicle_model: 'K5', vehicle_size: chosen, package_id: 'precision', addon_ids: [], condition: 'light', address_line: '', city: '', zip: '', access_notes: '' }, profile);
+    assert.equal(again.sizeId, chosen);
+    assert.equal(again.vehicleModel, 'K5');
+  }
+}
+for (const invalid of ['', 'invalid']) {
+  assert.equal(customer.fillFromProfile(booking.EMPTY_DRAFT, { ...profileCar, vehicle_size: invalid }).vehicleModel, '');
+  assert.equal(booking.stepErrors(0, { ...booking.EMPTY_DRAFT, sizeId: invalid }).sizeId, 'Confirm your vehicle size');
+}
+assert.equal(customer.fillFromProfile({ ...booking.EMPTY_DRAFT, vehicleYear: '2020' }, profileCar).vehicleMake, '');
+const pageSource = fs.readFileSync('src/pages/BookPage.tsx', 'utf8');
+assert.match(pageSource, /!draft\.vehicleYear\.trim\(\) && !draft\.vehicleMake\.trim\(\) && !draft\.vehicleModel\.trim\(\)/);
+assert.match(pageSource, /fillFromProfile\(fresh, profile, sizeChosen\.current\)/);
+assert.match(pageSource, /Your saved vehicle has not been applied/);
 const A = { ...booking.EMPTY_DRAFT, name: 'PERSON_A_ONLY', phone: 'PHONE_A_ONLY', email: 'EMAIL_A_ONLY', addressLine: 'ADDRESS_A_ONLY', vehicleMake: 'MAKE_A_ONLY', vehicleModel: 'MODEL_A_ONLY', concerns: 'NOTES_A_ONLY', packageId: 'precision', sizeId: 'suv2' };
 const privateKeys = ['name', 'phone', 'email', 'addressLine', 'vehicleMake', 'vehicleModel', 'concerns'];
 const assertClean = (draft) => privateKeys.forEach((key) => assert.notEqual(draft[key], A[key]));
@@ -47,7 +76,7 @@ const render = () => renderToStaticMarkup(React.createElement(Book, { search: '?
   actor = 'B'; assertClean(booking.loadDraft('B')); assert.notEqual(booking.loadDraft('B').name, G.name);
   loading = true; html = render(); assert.ok(html.includes('aria-busy')); assert.ok(!html.includes('GUEST_MAKE')); assert.ok(!html.includes('MAKE_A_ONLY')); loading = false;
   const BProfile = { full_name: 'PERSON_B', phone: 'PHONE_B', email: 'EMAIL_B', address_line: 'ADDRESS_B', city: '', zip: '', access_notes: '', vehicle_year: '', vehicle_make: 'MAKE_B', vehicle_model: 'MODEL_B', contact_preference: 'text', vehicle_size: 'suv2' };
-  const filled = customer.fillFromProfile(booking.loadDraft('B'), BProfile); assert.equal(filled.name, BProfile.full_name); assert.equal(filled.vehicleMake, BProfile.vehicle_make);
+  const filled = customer.fillFromProfile(booking.loadDraft('B'), BProfile); assert.equal(filled.name, BProfile.full_name); assert.equal(filled.vehicleMake, ''); assert.equal(filled.sizeId, 'suv2');
   await customer.saveRemoteDraft('A', A, 4); await customer.clearRemoteDraft('A'); await customer.saveProfile(BProfile, 'A'); assert.equal(writes.length, 0);
   actor = 'A'; token = 'token-A'; let release;
   waitRead = new Promise((resolve) => { release = resolve; });

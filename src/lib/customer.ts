@@ -144,9 +144,12 @@ export function profileFromDraft(d: BookingDraft): CustomerProfile {
   };
 }
 
-export function fillFromProfile(d: BookingDraft, p: CustomerProfile): BookingDraft {
+export function fillFromProfile(d: BookingDraft, p: CustomerProfile, sizeChosen = false): BookingDraft {
   const pick = (current: string, saved: string) => current.trim() || saved;
-  const hasVehicle = Boolean(d.vehicleMake.trim() || d.vehicleModel.trim());
+  const hasVehicle = Boolean(d.vehicleYear.trim() || d.vehicleMake.trim() || d.vehicleModel.trim());
+  const useSavedVehicle = !hasVehicle && !sizeChosen && !d.vehicleSizeChosen && d.sizeId === EMPTY_DRAFT.sizeId
+    && /^\d{4}$/.test(p.vehicle_year.trim()) && Boolean(p.vehicle_make.trim() && p.vehicle_model.trim())
+    && VEHICLE_SIZES.some((s) => s.id === p.vehicle_size);
   return {
     ...d,
     name: pick(d.name, p.full_name),
@@ -157,9 +160,10 @@ export function fillFromProfile(d: BookingDraft, p: CustomerProfile): BookingDra
     city: pick(d.city, p.city),
     zip: pick(d.zip, p.zip),
     accessNotes: pick(d.accessNotes, p.access_notes),
-    vehicleYear: hasVehicle ? d.vehicleYear : p.vehicle_year,
-    vehicleMake: hasVehicle ? d.vehicleMake : p.vehicle_make,
-    vehicleModel: hasVehicle ? d.vehicleModel : p.vehicle_model,
+    vehicleYear: useSavedVehicle ? p.vehicle_year : d.vehicleYear,
+    vehicleMake: useSavedVehicle ? p.vehicle_make : d.vehicleMake,
+    vehicleModel: useSavedVehicle ? p.vehicle_model : d.vehicleModel,
+    sizeId: useSavedVehicle ? p.vehicle_size : d.sizeId,
   };
 }
 
@@ -168,7 +172,7 @@ function sanitizeDraft(raw: unknown): BookingDraft | null {
   const d = { ...EMPTY_DRAFT, ...(raw as Partial<BookingDraft>) };
   if (!Array.isArray(d.addonIds)) d.addonIds = [];
   if (!Array.isArray(d.conditionFlags)) d.conditionFlags = [];
-  if (!VEHICLE_SIZES.some((s) => s.id === d.sizeId)) d.sizeId = 'sedan';
+  if (!VEHICLE_SIZES.some((s) => s.id === d.sizeId)) d.sizeId = '';
   if (d.packageId && !getService(d.packageId)) d.packageId = '';
   return d;
 }
@@ -214,7 +218,7 @@ export function draftFromRequest(r: PastRequest, profile: CustomerProfile | null
     vehicleYear: r.vehicle_year,
     vehicleMake: r.vehicle_make,
     vehicleModel: r.vehicle_model,
-    sizeId: VEHICLE_SIZES.some((s) => s.id === r.vehicle_size) ? r.vehicle_size : 'sedan',
+    sizeId: VEHICLE_SIZES.some((s) => s.id === r.vehicle_size) ? r.vehicle_size : '',
     condition: r.condition === 'light' || r.condition === 'moderate' || r.condition === 'heavy' ? r.condition : '',
     packageId: getService(r.package_id) ? r.package_id : '',
     addonIds: Array.isArray(r.addon_ids) ? r.addon_ids : [],

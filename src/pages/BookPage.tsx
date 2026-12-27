@@ -21,7 +21,11 @@ function applyParams(draft: BookingDraft, search: string): BookingDraft {
   const size = params.get('size');
   const plan = params.get('plan');
   if (pkg && getService(pkg)) next.packageId = pkg;
-  if (size && VEHICLE_SIZES.some((s) => s.id === size)) next.sizeId = size;
+  if (size && VEHICLE_SIZES.some((s) => s.id === size)
+    && !draft.vehicleYear.trim() && !draft.vehicleMake.trim() && !draft.vehicleModel.trim()) {
+    next.sizeId = size;
+    next.vehicleSizeChosen = true;
+  }
   if (plan && PLANS.some((p) => p.id === plan)) {
     next.planId = plan;
     if (!next.packageId) next.packageId = 'precision';
@@ -41,6 +45,17 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
   const again = params.get('again') === '1';
   const fromLink = Boolean(params.get('package') || params.get('plan'));
 
+  const sizeChosen = useRef((() => {
+    if (VEHICLE_SIZES.some((s) => s.id === params.get('size'))) return true;
+    try {
+      const stored = sessionStorage.getItem(`twofold-draft:${scope}`);
+      const selection = JSON.parse(sessionStorage.getItem('twofold-booking-selection') ?? '{}');
+      const local = stored ? JSON.parse(stored) : null;
+      return local?.vehicleSizeChosen === true
+        || Boolean(local && local.sizeId !== 'sedan' && VEHICLE_SIZES.some((s) => s.id === local.sizeId))
+        || Boolean(!local && selection.sizeId !== 'sedan' && VEHICLE_SIZES.some((s) => s.id === selection.sizeId));
+    } catch { return false; }
+  })());
   const [draft, setDraft] = useState(() => applyParams(loadDraft(scope), search));
   const [step, setStep] = useState(() => (again || fromLink ? 0 : resumeStep(loadDraft(scope), loadStep(scope))));
   const [returnToReview, setReturnToReview] = useState(false);
@@ -88,7 +103,7 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
         setGreeting({ kind: 'resume', firstName, packageName: getService(r.draft.packageId)?.name ?? '', updatedAt: r.updatedAt });
         return;
       }
-      if (profile) setDraft((d) => fillFromProfile(d, profile));
+      if (profile) setDraft((d) => fillFromProfile(d, profile, sizeChosen.current));
       setGreeting(again ? { kind: 'again', firstName } : profile ? { kind: 'filled', firstName } : hasProgress(local) ? { kind: 'local' } : null);
     });
     return () => {
@@ -103,7 +118,10 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
   }, [user, draft, step, done, syncedUser, greeting]);
 
   const errors = showErrors ? stepErrors(step, draft) : {};
-  const update = (patch: Partial<BookingDraft>) => setDraft((d) => ({ ...d, ...patch }));
+  const update = (patch: Partial<BookingDraft>) => {
+    if (patch.sizeId !== undefined) sizeChosen.current = true;
+    setDraft((d) => ({ ...d, ...patch, ...(patch.sizeId !== undefined ? { vehicleSizeChosen: true } : {}) }));
+  };
 
   const goTo = (n: number, fromReview = false) => {
     setStep(n);
@@ -130,7 +148,8 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
   const startFresh = () => {
     clearDraft(scope);
     const fresh = applyParams(EMPTY_DRAFT, search);
-    setDraft(profile ? fillFromProfile(fresh, profile) : fresh);
+    sizeChosen.current = VEHICLE_SIZES.some((s) => s.id === params.get('size'));
+    setDraft(profile ? fillFromProfile(fresh, profile, sizeChosen.current) : fresh);
     goTo(0);
     if (user) clearRemoteDraft(user.id);
     setGreeting(profile ? { kind: 'filled', firstName } : null);
@@ -206,6 +225,14 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
           </p>
         </div>
 
+        {!VEHICLE_SIZES.some((s) => s.id === draft.sizeId) && (
+          <p role="alert" className="mx-auto mt-4 max-w-2xl text-center text-[15px] text-mist">Confirm your vehicle size below before continuing.</p>
+        )}
+        {profile && !draft.vehicleMake.trim() && !draft.vehicleModel.trim() && (
+          <p role="status" className="mx-auto mt-4 max-w-2xl text-center text-[15px] text-mist">
+            Your saved vehicle has not been applied. Complete the vehicle details below and confirm its size before continuing.
+          </p>
+        )}
         {greeting && <WelcomeBack greeting={greeting} onResume={resume} onFresh={startFresh} onDismiss={() => setGreeting(null)} />}
 
         <ol className="mx-auto mt-6 flex max-w-3xl items-center gap-2" aria-label="Booking steps">

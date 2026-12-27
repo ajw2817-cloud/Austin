@@ -14,6 +14,7 @@ export interface BookingDraft {
   vehicleMake: string;
   vehicleModel: string;
   sizeId: string;
+  vehicleSizeChosen?: boolean;
   specialMaterials: boolean;
   condition: Condition | '';
   conditionFlags: string[];
@@ -180,6 +181,7 @@ const digits = (s: string) => s.replace(/\D/g, '');
 export function stepErrors(step: number, d: BookingDraft): Record<string, string> {
   const e: Record<string, string> = {};
   if (step === 0) {
+    if (!VEHICLE_SIZES.some((s) => s.id === d.sizeId)) e.sizeId = 'Confirm your vehicle size';
     if (!/^\d{4}$/.test(d.vehicleYear.trim())) e.vehicleYear = 'Enter a 4-digit year';
     if (!d.vehicleMake.trim()) e.vehicleMake = 'Enter the make';
     if (!d.vehicleModel.trim()) e.vehicleModel = 'Enter the model';
