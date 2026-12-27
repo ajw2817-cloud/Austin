@@ -251,7 +251,8 @@
     box-shadow: inset 0 0 0 4px rgba(4,4,5,0.5), inset 0 0 0 5px rgba(235,212,154,0.18), inset 0 1px 0 rgba(255,250,236,0.14), 0 32px 72px -32px rgba(0,0,0,0.95);
   }
   .pkg-card .package-price {
-    background: linear-gradient(135deg, rgba(10,10,11,0.58), rgba(10,10,11,0.72));
+    background: linear-gradient(135deg, rgb(var(--pkg) / 0.08), rgba(10,10,11,0.40));
+    box-shadow: inset 0 1px 0 rgb(var(--pkg) / 0.18), inset 0 -1px 0 rgba(10,10,11,0.16);
   }
   .pkg-card h3, .pkg-card p, .pkg-card dt, .pkg-card dd, .pkg-card li, .pkg-card .package-finish {
     text-shadow: 0 1px 3px rgba(0,0,0,0.9);
@@ -261,8 +262,16 @@
     background: linear-gradient(90deg, rgba(10,10,11,0.48), transparent);
     text-shadow: 0 1px 3px rgba(0,0,0,0.9);
   }
-  .pkg-card .package-copy {
-    background: linear-gradient(90deg, rgba(10,10,11,0.48), rgba(10,10,11,0.28));
+  .pkg-card .package-copy, .pkg-card .package-decision {
+    background: linear-gradient(90deg, rgba(10,10,11,0.38), rgba(10,10,11,0.24));
+  }
+  .pkg-card .package-price .text-mist, .pkg-card .package-price .text-mist\/80 {
+    color: #f6f1e7;
+    background: rgba(10,10,11,0.18);
+    border-radius: 4px;
+  }
+  @media (min-width: 768px) {
+    .pkg-card .package-decision { min-height: 208px; }
   }
   @media (min-width: 1024px) {
     .pkg-card { -webkit-backdrop-filter: blur(16px) saturate(1.15) brightness(0.78); backdrop-filter: blur(16px) saturate(1.15) brightness(0.78); }

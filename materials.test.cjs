@@ -59,6 +59,20 @@ const home=fs.readFileSync('src/pages/HomePage.tsx','utf8');
 assert.match(home,/<RecentlyDetailed \/>\s*<Difference \/>\s*<DetailFinder sizeId=\{size\} \/>\s*<Collections/);
 assert.doesNotMatch(fs.readFileSync('src/components/layout/HolidayLayer.tsx','utf8'),/sm:fixed/);
 const card=fs.readFileSync('src/components/ui/PackageCard.tsx','utf8');
+assert.ok(card.indexOf('{service.confirmFirst}')<card.indexOf('Choose This Detail'));
+assert.ok(card.indexOf('Choose This Detail')<card.indexOf('highlights.slice(0, 4)'));
+assert.match(css,/package-decision \{ min-height: 208px/);
+assert.ok(css.includes('rgb(var(--pkg) / 0.08), rgba(10,10,11,0.40)'));
+for(const id of ['second-nature','first-impression','cabin-refresh','precision','precision-plus']){
+ const finish=finishFor(id).rgb.split(' ').map(Number);
+ const scene=blend([10,10,11],[255,255,255],.15).map(v=>v*.78);
+ const outer=blend(finish,blend([30,30,29],scene,.58),.1);
+ for(const backing of [blend(finish,outer,.08),blend([10,10,11],outer,.40)]){
+  assert.ok(contrast(rgb('#f6f1e7'),blend([10,10,11],backing,.18))>=4.5,'Price labels on translucent inset');
+  for(const stop of ['#f4e8d1','#dcc6a1'])assert.ok(contrast(rgb(stop),backing)>=3,'Large satin price');
+ }
+ for(const alpha of [.38,.24])assert.ok(contrast(rgb(colors.ivory),blend([10,10,11],outer,alpha))>=4.5,'Decision copy');
+}
 assert.ok(card.indexOf('SpecRow label="Covers"')>card.indexOf('id={detailsId}'));
 assert.match(card,/highlights\.slice\(0, 4\)/);
 assert.equal((card.match(/Choose This Detail/g)||[]).length,1);

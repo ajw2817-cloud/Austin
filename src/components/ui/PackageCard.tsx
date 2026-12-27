@@ -79,7 +79,7 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="font-label text-[11px] uppercase tracking-[0.22em] text-mist/80">From</p>
-              <p className="mt-1 font-display text-[40px] leading-[1.1] tracking-[-0.025em] tabular-nums sm:text-[46px]">
+              <p className="mt-1 font-display text-[40px] leading-[1.1] tracking-[-0.025em] tabular-nums sm:text-[46px] xl:text-[52px]">
                 <span className="gilded"><CountUp value={price} /></span>
               </p>
             </div>
@@ -90,21 +90,10 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
           </div>
         </div>
 
-        <div className="package-copy mt-8 rounded-xl">
+        <div className="package-decision mt-4 rounded-xl">
         <dl>
           <SpecRow label="Best for">{service.bestFor}</SpecRow>
         </dl>
-
-        <div className="hairline mt-2" />
-        <p className="mt-5 font-label text-[11px] uppercase tracking-[0.2em] text-mist">What you will notice</p>
-        <ul className="mt-4 space-y-3">
-          {highlights.slice(0, 4).map((h) => (
-            <li key={h} className="flex gap-3 text-[15px] leading-relaxed text-ivory">
-              <Check className="mt-1 h-4 w-4 shrink-0 text-[rgb(var(--pkg))]" />
-              {h}
-            </li>
-          ))}
-        </ul>
 
         {service.confirmFirst && (
           <p className="mt-4 flex gap-2 rounded-xl bg-warning-500/10 p-3 text-[14px] text-warning-300">
@@ -117,6 +106,17 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
           <Link to={`/book?package=${service.id}&size=${size.id}`} className="btn-primary w-full">
             Choose This Detail
           </Link>
+          <div className="package-copy mt-5 rounded-xl">
+            <p className="font-label text-[11px] uppercase tracking-[0.2em] text-mist">What you will notice</p>
+            <ul className="mt-3 space-y-2">
+              {highlights.slice(0, 4).map((h) => (
+                <li key={h} className="flex gap-3 text-[15px] leading-relaxed text-ivory">
+                  <Check className="mt-1 h-4 w-4 shrink-0 text-[rgb(var(--pkg))]" />
+                  {h}
+                </li>
+              ))}
+            </ul>
+          </div>
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
