@@ -25,6 +25,7 @@
 - Reuse `PackageCard.tsx`, `BookSummary.tsx` `ReviewStep`, `PrecisionCompare.tsx`; simplify `Collections.tsx`
 - HQ: desktop schedule beside job sheet; phone keeps vehicle heading + next action + save confirmation together; notifications grouped Needs attention / Upcoming / Completed
 - Responsive + reduced-motion checks at 320/390/1440, EN/ES
+- Current visual priority: protect the luxury identity — colors, showroom lighting, logo, five numbered finishes, and "everything fits perfectly" spacing/typography/balance. Work slowly and carefully; review fit holistically (spacing, reflections, typography, readability together), not as isolated fixes; holiday-control overlap stays separate from card refinement; one small correction at a time with before/after evidence pending user approval
 
 ## Decisions, constraints & rationale
 
@@ -40,10 +41,12 @@
 - Shared-checklist sign-off needs approved minimal migration (separate proposal); no schema/RLS changes or live provider calls in bounded passes
 - Preserve owner sign-in/auth and secure storage references — never store secrets; backend storage survives UI rollbacks
 - Bounded-pass discipline: no real data, live API calls, publishing, redeploy, new deps/branches; isolated mocked fixtures; reversible checkpoints; stop after the bounded pass
-- Current priority is exterior-to-garage homepage refinement; mist/checkmark/seasonal refinements and the broader gap audit are deferred to separate bounded passes
+- Passing automated checks does not equal visual approval — Austin's eyes-on sign-off is required before any luxury-look change ships
+- Broader gap audit and mist/checkmark/seasonal refinements remain deferred to separate bounded passes
 
 ## Open questions & assumptions
 
+- Which screenshot best represents the look Austin wants preserved is still unanswered — needed as the visual reference before proposing color/layout corrections
 - Durable two-owner sign-off awaits owner approval of the minimal migration proposal
 - Homepage pass verified only via isolated build/fixtures: actual screenshots, motion capture, phone crops, and first-price measurements unavailable; browser/user testing pending
 - V57 privacy fix verified only via mocked fixtures; real-browser, concurrent/multi-device sessions unverified
