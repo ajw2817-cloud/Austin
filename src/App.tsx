@@ -90,7 +90,7 @@ export default function App() {
       <main id="main" key={path} className="relative z-10">
         {route.render(search)}
       </main>
-      <HolidayLayer holiday={theme.holiday} previewing={theme.previewing} />
+      <HolidayLayer holiday={theme.holiday} previewing={theme.previewing} atmosphere={['/', '/services', '/memberships', '/our-story'].includes(path) || path.startsWith('/services/')} />
       <Footer />
       <MobileActionBar />
     </div>

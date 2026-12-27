@@ -412,6 +412,21 @@
   100% { transform: translate3d(var(--drift), -8vh, 0); opacity: 0; }
 }
 .holiday-fall { animation: holiday-fall linear infinite; will-change: transform; }
+.holiday-mist {
+  position: absolute;
+  width: 64vw;
+  height: 12vh;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(151,170,159,0.12), rgba(99,122,111,0.05) 45%, transparent 72%);
+  animation: holiday-mist 22s ease-in-out infinite;
+}
+@keyframes holiday-mist {
+  0%, 100% { transform: translate3d(-5vw, 0, 0); opacity: 0; }
+  35% { opacity: 0.65; }
+  70% { transform: translate3d(12vw, -2vh, 0); opacity: 0.4; }
+}
+[data-season-paused] .holiday-particles * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .holiday-particles { display: none; } }
 .holiday-rise { animation: holiday-rise ease-out infinite; will-change: transform, opacity; }
 
 .logo-hat {
