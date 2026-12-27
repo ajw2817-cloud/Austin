@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { SCENE_IMAGE } from '@/data/scenes';
-import { playDoorway } from '@/lib/sound';
 
 export default function GarageEntrance() {
   const root = useRef<HTMLDivElement>(null);
@@ -10,12 +9,9 @@ export default function GarageEntrance() {
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
-    let chimed = window.scrollY > 40;
     const paint = () => {
       frame = 0;
       const progress = Math.min(1, Math.max(0, window.scrollY / Math.max(1, window.innerHeight * 0.8)));
-      if (!chimed && progress > 0.3) { chimed = true; if (!reduced.matches) playDoorway(); }
-      if (progress < 0.02) chimed = false;
       if (root.current) root.current.style.visibility = progress >= 1 ? 'hidden' : 'visible';
       if (opening.current) opening.current.style.opacity = String(reduced.matches ? (progress < 1 ? 1 : 0) : 1 - progress * progress * (3 - 2 * progress));
     };
@@ -36,7 +32,7 @@ export default function GarageEntrance() {
   return (
     <div ref={root} className="absolute inset-0 overflow-hidden">
       <div ref={opening} className="absolute inset-0 bg-ink">
-        <img src={SCENE_IMAGE.platform} alt="" decoding="async" draggable={false} onError={() => setFailed(true)} className="h-full w-full object-cover object-[60%_center] md:object-center" />
+        <img src={SCENE_IMAGE.lakeside} alt="" decoding="async" draggable={false} onError={() => setFailed(true)} className="h-full w-full object-cover object-[60%_center] md:object-center" />
         <div className="absolute inset-0 bg-gradient-to-r from-ink/80 via-ink/25 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-ink/20" />
       </div>
