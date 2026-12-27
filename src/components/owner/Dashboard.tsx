@@ -3,13 +3,14 @@ import { CalendarClock, Inbox, LogOut, Palette, RefreshCw, Search, Settings, Tar
 import { packageName } from '@/data/catalog';
 import { supabase } from '@/lib/supabase';
 import { bookingPrice, fetchBookings, fetchSettings, STATUS_META, type BookingRequest, type BookingStatus } from '@/lib/owner';
-import { formatSchedule } from '@/lib/ownerMessages';
+import { scheduleLabel } from '@/lib/ownerSchedule';
 import { money } from '@/lib/pricing';
 import { Link } from '@/lib/router';
 import RequestDrawer from '@/components/owner/RequestDrawer';
 import SettingsPanel from '@/components/owner/SettingsPanel';
 import SiteLookPanel from '@/components/owner/SiteLookPanel';
 import RecentUpdates from '@/components/owner/RecentUpdates';
+import ScheduleOverview from '@/components/owner/ScheduleOverview';
 
 const YEAR_GOAL = 100000;
 const ACTIVE: BookingStatus[] = ['requested', 'quoted', 'approved', 'scheduled'];
@@ -37,20 +38,34 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [lookOpen, setLookOpen] = useState(false);
   const [reviewUrl, setReviewUrl] = useState('');
+  const [loadedAt, setLoadedAt] = useState<number | null>(null);
+  const [now, setNow] = useState(Date.now);
 
   const load = useCallback(async () => {
     setLoading(true);
-    const result = await fetchBookings();
-    setLoading(false);
-    if ('error' in result) return setError(result.error);
-    setError('');
-    setBookings(result.data);
+    try {
+      const result = await fetchBookings();
+      if ('error' in result) return setError(result.error);
+      setError('');
+      setBookings(result.data);
+      setLoadedAt(Date.now());
+      setNow(Date.now());
+    } catch {
+      setError('We could not load requests. Please refresh.');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
     load();
     fetchSettings().then(setReviewUrl);
   }, [load]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const stats = useMemo(() => {
     const now = new Date();
@@ -66,7 +81,7 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
       year: year.reduce((s, b) => s + bookingPrice(b), 0),
       reviewsPending: completed.filter((b) => !b.review_requested_at).length,
     };
-  }, [bookings]);
+  }, [bookings, now]);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -74,15 +89,6 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
       .filter((b) => (filter === 'all' ? true : filter === 'active' ? ACTIVE.includes(b.status) : b.status === filter))
       .filter((b) => !q || `${b.reference} ${b.customer_name} ${b.phone} ${b.vehicle_make} ${b.vehicle_model} ${b.city}`.toLowerCase().includes(q));
   }, [bookings, filter, query]);
-
-  const upcoming = useMemo(
-    () =>
-      bookings
-        .filter((b) => b.status === 'scheduled' && b.scheduled_at && +new Date(b.scheduled_at) >= Date.now() - 6 * 36e5)
-        .sort((a, b) => (a.scheduled_at ?? '').localeCompare(b.scheduled_at ?? ''))
-        .slice(0, 5),
-    [bookings],
-  );
 
   const open = bookings.find((b) => b.id === openId);
   const onSaved = (u: BookingRequest) => setBookings((list) => list.map((b) => (b.id === u.id ? u : b)));
@@ -108,7 +114,7 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
           </div>
           <div className="flex items-center gap-2">
             <span className="hidden text-[14px] text-mist md:block">{email}</span>
-            <button type="button" onClick={load} aria-label="Refresh" className="flex h-10 w-10 items-center justify-center rounded-full border border-champagne-300/30 text-ivory transition-colors hover:border-champagne-300/70">
+            <button type="button" onClick={load} disabled={loading} aria-label="Refresh" className="flex h-10 w-10 items-center justify-center rounded-full border border-champagne-300/30 text-ivory transition-colors hover:border-champagne-300/70">
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
             <button type="button" onClick={() => setLookOpen(true)} className="btn-ghost !min-h-[40px] !px-4">
@@ -122,19 +128,20 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1320px] px-5 py-10 sm:px-8">
-        <section className="mb-8 border-b border-champagne-300/20 pb-8">
+      <main className="mx-auto flex max-w-[1320px] flex-col px-5 py-10 sm:px-8 lg:block">
+        <section className="order-[-2] mb-8 border-b border-champagne-300/20 pb-8 lg:order-none">
           <p className="eyebrow">TWOFOLD · Owner Headquarters</p>
           <h1 className="mt-3 font-display text-[32px] leading-[1.2] text-ivory sm:text-[44px]">One standard. A clearer day.</h1>
           <p className="mt-4 max-w-2xl text-mist">Review requests, prepare for upcoming visits, and open the exact customer and vehicle record from one place.</p>
           <nav aria-label="Headquarters workspace" className="mt-6 flex flex-wrap gap-3">
             <a href="#hq-overview" className="btn-ghost">Business overview</a>
-            <a href="#hq-schedule" className="btn-ghost">Upcoming visits</a>
+            <a href="#hq-schedule" className="btn-ghost">Today & schedule</a>
             <a href="#hq-records" className="btn-ghost">Customers & requests</a>
             <a href="#hq-updates" className="btn-ghost">Recent updates</a>
             <button type="button" onClick={() => setLookOpen(true)} className="btn-ghost">Site studio</button>
           </nav>
         </section>
+        <p role="status" className="mb-4 text-[13px] text-mist">{loading ? 'Refreshing records; summary counts are unavailable until loading finishes.' : error ? 'Records could not refresh; any retained rows are last loaded, not confirmed current.' : loadedAt !== null ? `${bookings.length} records loaded, latest up to 500 only. Summaries reflect loaded records, not all appointments.` : 'Records have not loaded yet.'}</p>
         {!loading && !error && (stats.fresh > 0 || stats.reviewsPending > 0) && (
           <section aria-labelledby="hq-attention" className="surface mb-8 p-5 sm:p-6">
             <h2 id="hq-attention" className="font-label text-[18px] text-champagne-100">Needs attention</h2>
@@ -152,48 +159,31 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
                 <p className="font-label text-[14px] text-mist">{s.label}</p>
                 <s.icon className="h-5 w-5 text-champagne-300" />
               </div>
-              <p className="mt-3 font-display text-[34px] leading-none text-ivory">{s.value}</p>
+              <p className="mt-3 font-display text-[34px] leading-none text-ivory">{loading || error || loadedAt === null ? '—' : s.value}</p>
               <p className="mt-2 text-[13px] text-mist/80">{s.hint}</p>
             </div>
           ))}
         </div>
 
-        <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_380px]">
-          <div className="surface p-6">
+        <div className="contents lg:mt-4 lg:grid lg:gap-4 lg:grid-cols-[1fr_380px]">
+          <div className="surface mt-4 p-6 lg:mt-0">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="font-label text-[14px] text-mist">{new Date().getFullYear()} completed service value</p>
-                <p className="mt-2 font-display text-[30px] text-ivory">{money(stats.year)} <span className="text-[18px] text-mist">of {money(YEAR_GOAL)} goal</span></p>
+                <p className="mt-2 font-display text-[30px] text-ivory">{loading || error || loadedAt === null ? '—' : money(stats.year)} <span className="text-[18px] text-mist">of {money(YEAR_GOAL)} goal</span></p>
               </div>
-              <p className="font-label text-[15px] text-champagne-200">{yearPct.toFixed(1)}%</p>
+              <p className="font-label text-[15px] text-champagne-200">{loading || error || loadedAt === null ? '—' : `${yearPct.toFixed(1)}%`}</p>
             </div>
             <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-champagne-300/10">
-              <div className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-champagne-400 to-champagne-200 transition-all duration-1000" style={{ width: `${yearPct}%` }} />
+              <div className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-champagne-400 to-champagne-200 transition-all duration-1000" style={{ width: `${loading || error || loadedAt === null ? 0 : yearPct}%` }} />
             </div>
-            {stats.reviewsPending > 0 && (
+            {!loading && !error && loadedAt !== null && stats.reviewsPending > 0 && (
               <a href="#hq-records" onClick={() => { setQuery(''); setFilter('completed'); }} className="mt-5 block text-left text-[14px] text-champagne-200 hover:underline">
                 {stats.reviewsPending} completed {stats.reviewsPending === 1 ? 'visit has' : 'visits have'} no recorded follow-up. Check message history before sending.
               </a>
             )}
           </div>
-          <div id="hq-schedule" className="surface scroll-mt-24 p-6">
-            <h2 className="font-display text-[24px] text-ivory">Upcoming visits</h2>
-            {upcoming.length === 0 ? (
-              <p className="mt-3 text-[15px] text-mist/80">No scheduled appointments yet.</p>
-            ) : (
-              <ul className="mt-3 space-y-1">
-                {upcoming.map((b) => (
-                  <li key={b.id}>
-                    <button type="button" onClick={() => setOpenId(b.id)} className="min-h-11 w-full rounded-xl px-2 py-3 text-left transition-colors hover:bg-champagne-300/5">
-                      <span className="block text-[15px] text-ivory">{b.customer_name} &middot; {b.city}</span>
-                      <span className="mt-1 block text-[14px] text-champagne-100">{b.vehicle_year} {b.vehicle_make} {b.vehicle_model}</span>
-                      <span className="block text-[13px] text-mist">{packageName(b.package_id)} · {b.scheduled_at && formatSchedule(b.scheduled_at)}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+          <ScheduleOverview bookings={bookings} now={now} loading={loading} error={error} loadedAt={loadedAt} onOpen={setOpenId} onRecords={() => { setQuery(''); setFilter('scheduled'); }} />
         </div>
 
         <RecentUpdates bookings={bookings} loading={loading} error={error} onOpen={setOpenId} />
@@ -205,7 +195,7 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
             {FILTERS.map((f) => (
               <button key={f.id} type="button" role="tab" aria-selected={filter === f.id} onClick={() => setFilter(f.id)} className={`chip min-h-11 shrink-0 ${filter === f.id ? '!border-champagne-300/60 !bg-champagne-300/10 !text-champagne-100' : ''}`}>
                 {f.label}
-                {f.id === 'requested' && stats.fresh > 0 && <span className="ml-1 rounded-full bg-warning-500 px-1.5 text-[11px] text-ink">{stats.fresh}</span>}
+                {f.id === 'requested' && !loading && !error && loadedAt !== null && stats.fresh > 0 && <span className="ml-1 rounded-full bg-warning-500 px-1.5 text-[11px] text-ink">{stats.fresh}</span>}
               </button>
             ))}
           </div>
@@ -219,10 +209,12 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
         {error && <p role="alert" className="mt-6 rounded-xl border border-danger-500/40 bg-danger-500/10 p-4 text-danger-300">{error}</p>}
 
         <div className="surface mt-6 overflow-hidden">
-          {loading && bookings.length === 0 ? (
+          {loadedAt === null && error ? (
+            <p className="p-10 text-center text-mist">Requests are unavailable. Refresh to try again.</p>
+          ) : loading && bookings.length === 0 ? (
             <p className="p-10 text-center text-mist">Loading requests...</p>
           ) : shown.length === 0 ? (
-            <p className="p-10 text-center text-mist">{bookings.length === 0 ? 'No booking requests yet. New requests from the website appear here.' : 'Nothing matches this view.'}</p>
+            <p className="p-10 text-center text-mist">{loading || error ? 'No matching rows in the last loaded records. Current counts are unavailable.' : bookings.length === 0 ? 'No booking requests in these loaded records.' : 'Nothing matches this loaded view.'}</p>
           ) : (
             <ul className="divide-y divide-champagne-300/10">
               {shown.map((b) => (
@@ -237,7 +229,7 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
                       <span className="block text-[13px] text-mist">{b.vehicle_year} {b.vehicle_make} {b.vehicle_model}</span>
                     </span>
                     <span className="text-[14px] text-mist">
-                      {b.scheduled_at ? formatSchedule(b.scheduled_at) : `Wants ${new Date(`${b.preferred_date}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}, ${b.preferred_window}`}
+                      {b.status === 'scheduled' || b.scheduled_at ? scheduleLabel(b.scheduled_at, now) : `Wants ${new Date(`${b.preferred_date}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}, ${b.preferred_window}`}
                       <span className="block">{b.city}</span>
                     </span>
                     <span className="font-display text-[20px] text-ivory">{money(bookingPrice(b))}</span>
