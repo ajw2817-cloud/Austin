@@ -6,13 +6,13 @@ const PROMISES = ['Price confirmed before we start', 'Own water & power', 'Open 
 
 export default function Hero() {
   return (
-    <section className="relative flex min-h-[100svh] items-center overflow-hidden px-5 pb-28 pt-32 sm:px-8">
+    <section className="sunset-arrival relative flex min-h-[100svh] items-center overflow-hidden px-5 pb-28 pt-32 sm:px-8">
       <div className="mx-auto w-full max-w-site">
-        <div className="max-w-3xl">
+        <div className="max-w-3xl lg:max-w-[680px]">
           <p className="anim-fade-up inline-flex items-center gap-2 border-l border-champagne-300/60 bg-ink/30 px-4 py-2 font-label text-[13px] uppercase tracking-[0.22em] text-champagne-200 backdrop-blur" style={{ animationDelay: '0.3s' }}>
             <MapPin className="h-4 w-4 shrink-0" strokeWidth={1.5} /> Mobile detailing &middot; Lakeland & Polk County
           </p>
-          <h1 className="anim-fade-up mt-8 text-[38px] font-medium leading-[1.2] text-ivory sm:text-[56px] lg:text-[72px]" style={{ animationDelay: '0.5s' }}>
+          <h1 className="anim-fade-up mt-8 text-[38px] font-medium leading-[1.2] tracking-[-0.025em] text-ivory sm:text-[56px] lg:text-[72px]" style={{ animationDelay: '0.5s' }}>
             Two sets of eyes.
             <br />
             <span className="gilded italic">One standard.</span>
@@ -32,7 +32,7 @@ export default function Hero() {
               <Phone className="h-4 w-4 text-champagne-300" /> {PHONE_DISPLAY}
             </a>
           </div>
-          <ul className="anim-fade-up mt-12 flex flex-wrap gap-x-8 gap-y-3 font-label text-[14px] tracking-[0.06em] text-mist" style={{ animationDelay: '1.15s' }}>
+          <ul className="anim-fade-up mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t border-champagne-300/20 pt-6 font-label text-[14px] tracking-[0.06em] text-mist" style={{ animationDelay: '1.15s' }}>
             {PROMISES.map((p) => (
               <li key={p} className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-champagne-300" /> {p}</li>
             ))}
@@ -41,7 +41,7 @@ export default function Hero() {
       </div>
       <a
         href="#garage"
-        className="group absolute bottom-24 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 rounded-full px-4 py-2 font-label text-[12px] uppercase tracking-[0.3em] text-mist/80 transition-colors hover:text-champagne-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne-300 sm:bottom-8"
+        className="group absolute bottom-24 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 rounded-full px-4 py-2 font-label text-[12px] uppercase tracking-[0.3em] text-ivory/90 transition-colors hover:text-champagne-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne-300 sm:bottom-8"
       >
         Enter the garage
         <span className="h-10 w-px overflow-hidden bg-champagne-300/20" aria-hidden>

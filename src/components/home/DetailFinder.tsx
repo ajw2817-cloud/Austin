@@ -52,7 +52,7 @@ export default function DetailFinder({ sizeId }: { sizeId: string }) {
   const step = editing ?? (!need ? 1 : !condition ? 2 : !life && need !== 'exterior' ? 3 : 4);
   const chooseNeed = (value: Need) => { if (value !== need) { setCondition(null); setLife(null); } setNeed(value); setEditing(null); };
   const chooseCondition = (value: Condition) => { setCondition(value); setEditing(null); };
-  const choiceClass = (selected: boolean) => `min-h-[64px] rounded-2xl border p-5 text-left text-ivory transition-colors duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne-200 ${selected ? 'border-champagne-200 bg-champagne-300/10' : 'border-champagne-300/25 bg-black/20 hover:border-champagne-200/60 hover:bg-white/5'}`;
+  const choiceClass = (selected: boolean) => `min-h-[64px] concierge-choice rounded-2xl border p-5 text-left text-ivory transition-colors duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne-200 ${selected ? 'border-champagne-200 bg-champagne-300/10' : 'border-champagne-300/25 bg-black/20 hover:border-champagne-200/60 hover:bg-white/5'}`;
   const result = need && condition && step === 4 ? getService(recommend(need, condition)) : undefined;
 
   return (
@@ -61,10 +61,14 @@ export default function DetailFinder({ sizeId }: { sizeId: string }) {
         <SectionHeading
           eyebrow="Find your detail"
           title="The right care, without the guesswork."
-          intro="Not sure where to start? Tell us a little about your vehicle and we will point you to the right detail."
+          intro="A short, thoughtful consultation. Tell us what matters to you, and we’ll guide you to the right care."
         />
-        <Reveal className="mx-auto max-w-4xl rounded-3xl border border-champagne-300/25 bg-black/25 p-6 backdrop-blur-sm sm:p-10">
-          <div className="mb-8 flex items-center gap-3" aria-hidden>
+        <Reveal className="concierge-panel mx-auto max-w-4xl rounded-3xl p-6 sm:p-10">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-champagne-300/20 pb-5">
+            <p className="font-label text-[11px] uppercase tracking-[0.2em] text-champagne-200">Your care consultation</p>
+            <p className="text-[14px] text-ivory">{size.label}</p>
+          </div>
+          <div className="mb-6 flex items-center gap-3" aria-hidden>
             {Array.from({ length: questions }, (_, i) => i + 1).map((n) => (
               <span key={n} className={`h-1 flex-1 rounded-full transition-colors duration-150 motion-reduce:transition-none ${step > n ? 'bg-champagne-300' : step === n ? 'bg-champagne-300/50' : 'bg-champagne-300/15'}`} />
             ))}
@@ -73,11 +77,11 @@ export default function DetailFinder({ sizeId }: { sizeId: string }) {
           <p className="mb-4 font-label text-[13px] text-champagne-200" aria-live="polite">{step === 4 ? 'Your recommendation' : `Question ${step} of ${questions}`}</p>
           {step === 1 && (
             <fieldset className="finder-step">
-              <legend className="font-display text-[28px] text-ivory">What would you like us to take care of?</legend>
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              <legend className="font-display text-[26px] leading-[1.2] tracking-[-0.015em] text-ivory sm:text-[32px]">What would you like us to take care of?</legend>
+              <div className="mt-8 grid gap-4 sm:grid-cols-2">
                 {NEEDS.map((n) => (
                   <button key={n.id} type="button" onClick={() => chooseNeed(n.id)} aria-pressed={need === n.id} className={choiceClass(need === n.id)}>
-                    <span className="block font-label text-[18px] text-ivory">{n.label}</span>
+                    <span className="block font-display text-[22px] leading-[1.2] text-ivory">{n.label}</span>
                     <span className="mt-1 block text-[15px] text-mist">{n.text}</span>
                   </button>
                 ))}
@@ -87,15 +91,15 @@ export default function DetailFinder({ sizeId }: { sizeId: string }) {
 
           {step === 2 && (
             <fieldset className="finder-step">
-              <legend className="font-display text-[28px] text-ivory">How does it look right now?</legend>
+              <legend className="font-display text-[26px] leading-[1.2] tracking-[-0.015em] text-ivory sm:text-[32px]">How does it look right now?</legend>
               <div className="mt-6 grid gap-4 sm:grid-cols-3">
                 {CONDITIONS.map((c) => (
                   <button key={c.id} type="button" onClick={() => chooseCondition(c.id)} aria-pressed={condition === c.id} className={choiceClass(condition === c.id)}>
                     {need !== 'exterior' && <span className="block aspect-[4/3] overflow-hidden rounded-lg">
                       <img src={c.img} alt={`Illustrative ${c.label.toLowerCase()} interior soil, not a customer result`} loading="lazy" className="h-full w-full object-cover" />
                     </span>}
-                    <span className="block p-5">
-                      <span className="block font-label text-[18px] text-ivory">{c.label}</span>
+                    <span className="block pt-5">
+                      <span className="block font-display text-[22px] leading-[1.2] text-ivory">{c.label}</span>
                       <span className="mt-1 block text-[15px] text-mist">{need === 'exterior' ? ({ light: 'Light dust and a few road marks', moderate: 'Road film, bugs and dirty wheels', heavy: 'Heavy mud, stubborn deposits or neglected surfaces' }[c.id]) : c.text}</span>
                     </span>
                   </button>
@@ -107,7 +111,7 @@ export default function DetailFinder({ sizeId }: { sizeId: string }) {
 
           {step === 3 && (
             <fieldset className="finder-step">
-              <legend className="font-display text-[28px] text-ivory">Who usually rides along?</legend>
+              <legend className="font-display text-[26px] leading-[1.2] tracking-[-0.015em] text-ivory sm:text-[32px]">Who usually rides along?</legend>
               <div className="mt-6 grid gap-3 sm:grid-cols-3">
                 {LIVES.map((l) => (
                   <button key={l.id} type="button" onClick={() => { setLife(l.id); setEditing(null); }} aria-pressed={life === l.id} className={`${choiceClass(life === l.id)} font-label text-[18px]`}>

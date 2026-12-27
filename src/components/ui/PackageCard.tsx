@@ -14,9 +14,9 @@ import HolidaySilhouette from './HolidaySilhouette';
 
 function SpecRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[92px_1fr] gap-4 border-t border-[rgb(var(--pkg)/0.12)] py-3.5 first:border-t-0">
+    <div className="grid grid-cols-[72px_minmax(0,1fr)] gap-4 sm:grid-cols-[88px_minmax(0,1fr)] border-t border-[rgb(var(--pkg)/0.12)] py-3.5 first:border-t-0">
       <dt className="pt-0.5 font-label text-[11px] uppercase tracking-[0.2em] text-[rgb(var(--pkg)/0.9)]">{label}</dt>
-      <dd className="text-[15px] text-ivory/90">{children}</dd>
+      <dd className="text-[15px] leading-relaxed text-ivory/90">{children}</dd>
     </div>
   );
 }
@@ -53,7 +53,7 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
         </>
       )}
 
-      <div className="relative flex flex-1 flex-col p-7 sm:p-8">
+      <div className="relative flex flex-1 flex-col p-6 sm:p-8">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
             {finish.no && (
@@ -77,23 +77,23 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
               <SkinIcon className="h-3.5 w-3.5" strokeWidth={1.75} />
               {skin.collection}
             </p>
-            <h3 className="mt-2 text-[28px] font-medium leading-tight text-ivory">{skin.name}</h3>
-            <p className="mt-1 font-label text-[15px] text-champagne-200">
+            <h3 className="mt-2 font-display text-[30px] font-medium leading-[1.2] tracking-[-0.02em] text-ivory sm:text-[32px]">{skin.name}</h3>
+            <p className="mt-2 font-label text-[14px] leading-relaxed text-champagne-200">
               {service.name} <span className="text-mist">&middot; {service.subtitle}</span>
             </p>
           </>
         ) : (
           <>
-            <h3 className="mt-4 text-[28px] font-medium leading-tight text-ivory">{service.name}</h3>
-            <p className="mt-1 font-label text-[15px] text-champagne-200">{service.subtitle}</p>
+            <h3 className="mt-6 font-display text-[30px] font-medium leading-[1.2] tracking-[-0.02em] text-ivory sm:text-[32px]">{service.name}</h3>
+            <p className="mt-2 font-label text-[14px] leading-relaxed text-champagne-200">{service.subtitle}</p>
           </>
         )}
 
-        <div className="relative mt-6 rounded-2xl border border-[rgb(var(--pkg)/0.22)] bg-gradient-to-br from-[rgb(var(--pkg)/0.08)] to-ink/30 p-5">
+        <div className="relative mt-8 rounded-2xl border border-[rgb(var(--pkg)/0.22)] bg-gradient-to-br from-[rgb(var(--pkg)/0.08)] to-ink/30 p-5">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="font-label text-[11px] uppercase tracking-[0.22em] text-mist/80">From</p>
-              <p className="mt-1 font-display text-[44px] leading-none tabular-nums sm:text-[48px]">
+              <p className="mt-1 font-display text-[40px] leading-[1.1] tracking-[-0.025em] tabular-nums sm:text-[46px]">
                 <span className="gilded"><CountUp value={price} /></span>
               </p>
             </div>
@@ -108,7 +108,7 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
           </div>
         </div>
 
-        <dl className="mt-6">
+        <dl className="mt-8">
           <SpecRow label="Best for">{service.bestFor}</SpecRow>
           <SpecRow label="Covers">
             <span className="flex flex-wrap gap-1.5">
@@ -121,16 +121,16 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
 
         <div className="hairline mt-2" />
         <p className="mt-5 font-label text-[11px] uppercase tracking-[0.2em] text-mist">What you will notice</p>
-        <ul className="mt-3 space-y-2.5">
+        <ul className="mt-4 space-y-3">
           {highlights.map((h) => (
-            <li key={h} className="flex gap-3 text-[16px] text-ivory">
+            <li key={h} className="flex gap-3 text-[15px] leading-relaxed text-ivory">
               <Check className="mt-1 h-4 w-4 shrink-0 text-[rgb(var(--pkg))]" />
               {h}
             </li>
           ))}
         </ul>
 
-        <p className="mt-5 border-l-2 border-[rgb(var(--pkg)/0.45)] pl-4 text-[15px] italic text-mist">{service.difference}</p>
+        <p className="mt-6 border-l border-[rgb(var(--pkg)/0.45)] pl-4 text-[14px] leading-relaxed italic text-mist">{service.difference}</p>
 
         {service.confirmFirst && (
           <p className="mt-4 flex gap-2 rounded-xl bg-warning-500/10 p-3 text-[14px] text-warning-300">
@@ -147,7 +147,7 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
             className="flex w-full items-center justify-between border-t border-[rgb(var(--pkg)/0.15)] py-4 font-label text-[15px] text-champagne-200 transition-colors hover:text-ivory"
           >
             {open ? 'Hide the full list' : 'See everything included'}
-            <span className={`grid h-7 w-7 place-items-center rounded-full border border-[rgb(var(--pkg)/0.35)] transition-transform duration-500 ${open ? 'rotate-180 bg-[rgb(var(--pkg)/0.1)]' : ''}`}>
+            <span className={`grid h-7 w-7 place-items-center rounded-full border border-[rgb(var(--pkg)/0.35)] transition-transform duration-[180ms] motion-reduce:transition-none ${open ? 'rotate-180 bg-[rgb(var(--pkg)/0.1)]' : ''}`}>
               <ChevronDown className="h-4 w-4" />
             </span>
           </button>
