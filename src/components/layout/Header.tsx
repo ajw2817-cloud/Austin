@@ -57,10 +57,14 @@ export default function Header({ path }: { path: string }) {
   useEffect(() => setOpen(false), [path]);
 
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : '';
+    const previousOverflow = document.body.style.overflow;
+    if (open) document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
   }, [open]);
 
   return (
@@ -138,6 +142,7 @@ export default function Header({ path }: { path: string }) {
 
       <div
         id="site-menu"
+        hidden={!open}
         className={`overflow-y-auto border-t border-champagne-300/10 bg-ink transition-all duration-500 lg:hidden ${
           open ? 'max-h-[calc(100dvh-76px)] opacity-100' : 'pointer-events-none max-h-0 opacity-0'
         }`}

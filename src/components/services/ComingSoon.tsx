@@ -21,7 +21,7 @@ export default function ComingSoon() {
               <p className="mt-3 text-[16px] text-mist">{c.note}</p>
               {c.name === 'Ceramic Coating' && (
                 <p className="mt-4 rounded-xl border border-champagne-300/20 bg-champagne-300/[0.06] px-4 py-3 text-[14px] text-champagne-100">
-                  Club members save at launch: <span className="font-semibold">20% Champagne</span>, <span className="font-semibold">30% Black Label</span>.
+                  Any future Club benefits are awaiting owner approval. No launch discount is currently promised.
                 </p>
               )}
               <a

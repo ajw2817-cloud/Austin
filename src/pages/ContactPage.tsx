@@ -49,7 +49,7 @@ export default function ContactPage() {
           <Reveal className="surface p-8">
             <p className="eyebrow flex items-center gap-2"><Clock className="h-4 w-4" /> Hours</p>
             <p className="mt-4 font-display text-[28px] text-ivory">Every day, 7 AM to 7 PM</p>
-            <p className="mt-3 text-[16px] text-mist">Appointments start between 7 AM and 3 PM so every detail finishes in daylight. Saturdays fill quickly, so book early.</p>
+            <p className="mt-3 text-[16px] text-mist">Request your preferred day and time. We review the service duration and travel before confirming your appointment.</p>
           </Reveal>
           <Reveal delay={100} className="surface p-8">
             <p className="eyebrow flex items-center gap-2"><MapPin className="h-4 w-4" /> Service area</p>
@@ -63,7 +63,7 @@ export default function ContactPage() {
             <p className="eyebrow flex items-center gap-2"><Building2 className="h-4 w-4" /> Multiple vehicles & fleets</p>
             <p className="mt-4 font-display text-[28px] text-ivory">Families, offices, dealerships and rideshare drivers</p>
             <p className="mt-3 text-[16px] text-mist">
-              Two or more vehicles at one address? Text us the vehicle count, a few photos and the location. We will put together one coordinated quote and schedule, with the second vehicle priced lower on the same visit.
+              Two or more vehicles at one address? Text us the vehicle count, a few photos and the location. We will review the service needed for each vehicle and send an itemized quote. Pricing and a coordinated schedule require owner confirmation.
             </p>
           </div>
           <a
