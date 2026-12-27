@@ -14,6 +14,37 @@ const Spotlight = load('src/components/club/MembershipSpotlight.tsx').default;
 const Value = load('src/components/home/ValueCompare.tsx').default;
 const Package = load('src/components/ui/PackageCard.tsx').default;
 const TierCards = load('src/components/club/TierCards.tsx').default;
+const Finder = load('src/components/home/DetailFinder.tsx').default;
+for (const size of VEHICLE_SIZES) {
+ for (const need of ['both','interior','exterior','maintain']) {
+  for (const condition of ['light','moderate','heavy']) {
+   for (const editing of [null,1,2,...(need === 'exterior' ? [] : [3])]) {
+    setBook(makePriceBook({}));
+    const prior=React.useState;
+    let index=0;
+    const values=[need,condition,'none',editing];
+    try {
+     React.useState=()=>[values[index++],()=>{}];
+     const html=render(React.createElement(Finder,{sizeId:size.id}));
+     if (editing === null) {
+      const pkg=need==='maintain' ? (condition==='heavy'?'precision':'second-nature') : need==='exterior'?'first-impression' : need==='interior'?'cabin-refresh' : condition==='heavy'?'precision-plus':'precision';
+      assert.ok(html.includes(`/book?package=${pkg}&amp;size=${size.id}`));
+      assert.ok(html.includes(`from ${money(makePriceBook({}).pkg(pkg,size.id))} before tax`));
+      assert.equal((html.match(/href=/g)||[]).length,1);
+      assert.ok(html.includes('Edit condition'));
+      assert.ok(html.includes('confirm the vehicle condition again'));
+      if(condition==='heavy') assert.ok(html.includes('Additional assessment required'));
+     } else {
+      assert.ok(html.includes(`Question ${editing} of ${need==='exterior'?2:3}`));
+      assert.ok(html.includes('aria-pressed="true"'));
+      if(editing===2 && need==='exterior') assert.ok(!html.includes('before-interior'));
+      if(editing>1) assert.ok(html.includes('Back'));
+     }
+    } finally { React.useState=prior; }
+   }
+  }
+ }
+}
 let checks=0;
 const original = React.useState;
 const escape = value=>value.replaceAll('&','&amp;').replaceAll("'",'&#x27;').replaceAll('"','&quot;').replaceAll('>','&gt;').replaceAll('<','&lt;');
@@ -80,12 +111,15 @@ for(const overrides of [{},{'member.suv2':160,'pkg.second-nature.suv2':150}]){
  }
 }
 const standard=render(React.createElement(Standard));
-assert.equal((standard.match(/<details/g)||[]).length,4);
+assert.equal((standard.match(/<details/g)||[]).length,0);
+assert.ok(standard.includes('personally delivered.'));
+assert.ok(!standard.includes('Two Sets of Eyes.'));
 for(const label of ['Both owners on every car','A second set of eyes','We bring everything','A walk-around before we leave','Paint &amp; glass','Wheels &amp; wells','Jambs &amp; seals','Cabin surfaces','Vents &amp; seams','Final walk-around']) assert.ok(standard.includes(label));
 assert.equal((standard.match(/process-detailed/g)||[]).length,6);
 assert.equal((standard.match(/process-inspected/g)||[]).length,6);
-assert.ok(standard.includes('not a completed customer job'));
-assert.ok(standard.includes('Verified HQ completion remains unavailable'));
+assert.ok(standard.includes('not a completed customer visit'));
+assert.ok(standard.includes('not a service record for your vehicle'));
+assert.ok(!standard.includes('HQ completion'));
 assert.ok(!standard.includes('signed off twice'));
 assert.ok(standard.includes('width="1920" height="1088"'));
 const difference=fs.readFileSync('src/components/home/Difference.tsx','utf8');

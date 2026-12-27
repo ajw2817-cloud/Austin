@@ -472,6 +472,9 @@ a:hover > .logo-hat { transform: rotate(-14deg) translateY(-2px); }
 .process-inspected { color: #F4E5BC; border-color: #B49A68; background: #30291B; }
 .is-visible .process-mark { animation: process-arrive 320ms ease-out both; }
 @keyframes process-arrive { from { opacity: 0.3; } to { opacity: 1; } }
+.finder-step { animation: finder-arrive 180ms ease-out; }
+@keyframes finder-arrive { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .finder-step { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .is-visible .process-mark { animation: none !important; opacity: 1; } }
 
 .navigation-focus:focus {
