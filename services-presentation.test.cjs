@@ -82,6 +82,14 @@ for (const size of VEHICLE_SIZES) {
   assert.equal(button.key,size.id); button.props.onClick(); assert.equal(chosen,size.id);
   assertions += 9;
 }
+const collectionSource=fs.readFileSync('src/components/home/Collections.tsx','utf8');
+assert.doesNotMatch(collectionSource,/SectionHeading|py-32|py-24|Choose your vehicle size, compare the care/);
+assert.match(collectionSource,/pb-16 pt-8/);
+assert.match(collectionSource,/COLLECTIONS\.map/);
+assert.match(collectionSource,/collection\.choices\.map/);
+assert.match(collectionSource,/<SizeSelector value=\{size\} onChange=\{onSizeChange\}/);
+assert.match(collectionSource,/<PackageCard key=\{s\.id\} service=\{s\} sizeId=\{size\}/);
+assert.match(collectionSource,/finder-step mt-6 grid gap-6/);
 const app=fs.readFileSync('src/App.tsx','utf8');
 assert.match(app,/CATEGORIES\.map/);
 const serviceSource=fs.readFileSync('src/pages/ServicesPage.tsx','utf8');

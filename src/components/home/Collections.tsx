@@ -6,7 +6,7 @@ import { PLANS } from '@/data/club';
 import PackageCard from '@/components/ui/PackageCard';
 import PlanCard from '@/components/ui/PlanCard';
 import SizeSelector from '@/components/ui/SizeSelector';
-import { Reveal, SectionHeading } from '@/components/ui/Reveal';
+import { Reveal } from '@/components/ui/Reveal';
 
 const ICONS: Record<Collection['icon'], LucideIcon> = { car: Car, users: Users, paw: PawPrint, trophy: Trophy, refresh: RefreshCw };
 
@@ -25,16 +25,15 @@ export default function Collections({ size, onSizeChange }: { size: string; onSi
   };
 
   return (
-    <section id="collections" className="scroll-mt-20 px-5 py-24 sm:px-8 sm:py-32">
+    <section id="collections" className="scroll-mt-20 px-5 pb-16 pt-8 sm:px-8 sm:pb-24 sm:pt-8">
       <div className="mx-auto max-w-site">
-        <SectionHeading
-          eyebrow="Care collections"
-          title="Considered care. Clearly chosen."
-          intro="Choose your vehicle size, compare the care, and open any package for its full scope."
-        />
+        <Reveal className="mb-6">
+          <p className="eyebrow">Care collections</p>
+          <h2 className="mt-2 text-[28px] font-medium leading-[1.2] text-ivory sm:text-[36px]">Considered care. Clearly chosen.</h2>
+        </Reveal>
 
         <Reveal>
-          <div role="tablist" aria-label="Care collections" className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0">
+          <div role="tablist" aria-label="Care collections" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-2 sm:mx-0 sm:flex-wrap sm:justify-start sm:px-0">
             {COLLECTIONS.map((c) => {
               const Icon = ICONS[c.icon];
               return (
@@ -44,7 +43,7 @@ export default function Collections({ size, onSizeChange }: { size: string; onSi
                   role="tab"
                   aria-selected={c.id === collection.id}
                   onClick={() => pick(c.id)}
-                  className="chip shrink-0 !px-5 !py-3 !text-[16px]"
+                  className="chip shrink-0 !px-4 !py-2 !text-[14px]"
                 >
                   <Icon className="h-4 w-4" /> {c.name}
                 </button>
@@ -53,11 +52,11 @@ export default function Collections({ size, onSizeChange }: { size: string; onSi
           </div>
         </Reveal>
 
-        <div key={collection.id} className="finder-step mt-8">
-          <p className="mx-auto max-w-2xl text-center text-mist">{collection.intro}</p>
+        <div key={collection.id} className="finder-step mt-4">
+          <p className="max-w-3xl text-[15px] leading-relaxed text-mist">{collection.intro}</p>
 
           {collection.choices.length > 1 && (
-            <div role="tablist" aria-label={`${collection.name} options`} className="mt-8 flex flex-wrap justify-center gap-2">
+            <div role="tablist" aria-label={`${collection.name} options`} className="mt-4 flex flex-wrap gap-2">
               {collection.choices.map((c, i) => (
                 <button key={c.label} type="button" role="tab" aria-selected={i === choiceIndex} onClick={() => setChoiceIndex(i)} className="chip">
                   {c.label}
@@ -67,12 +66,12 @@ export default function Collections({ size, onSizeChange }: { size: string; onSi
           )}
 
           {services.length > 0 && (
-            <div className="mt-8">
+            <div className="mt-4">
               <SizeSelector value={size} onChange={onSizeChange} />
             </div>
           )}
 
-          <div key={`${collection.id}-${choiceIndex}`} className={`finder-step mt-8 grid gap-6 ${services.length + plans.length >= 3 ? 'lg:grid-cols-3' : 'mx-auto max-w-4xl'} md:grid-cols-2`}>
+          <div key={`${collection.id}-${choiceIndex}`} className={`finder-step mt-6 grid gap-6 ${services.length + plans.length >= 3 ? 'lg:grid-cols-3' : 'mx-auto max-w-4xl'} md:grid-cols-2`}>
             {services.map((s) => (
               <PackageCard key={s.id} service={s} sizeId={size} />
             ))}
