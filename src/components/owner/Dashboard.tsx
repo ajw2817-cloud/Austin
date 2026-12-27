@@ -133,6 +133,16 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
             <button type="button" onClick={() => setLookOpen(true)} className="btn-ghost">Site studio</button>
           </nav>
         </section>
+        {!loading && !error && (stats.fresh > 0 || stats.reviewsPending > 0) && (
+          <section aria-labelledby="hq-attention" className="surface mb-8 p-5 sm:p-6">
+            <h2 id="hq-attention" className="font-label text-[18px] text-champagne-100">Needs attention</h2>
+            <p className="mt-2 text-[14px] text-mist">Your next actions, without searching through every record.</p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              {stats.fresh > 0 && <a href="#hq-records" onClick={() => { setQuery(''); setFilter('requested'); }} className="btn-ghost">Review {stats.fresh} new {stats.fresh === 1 ? 'request' : 'requests'}</a>}
+              {stats.reviewsPending > 0 && <a href="#hq-records" onClick={() => { setQuery(''); setFilter('completed'); }} className="btn-ghost">Check {stats.reviewsPending} unrecorded {stats.reviewsPending === 1 ? 'follow-up' : 'follow-ups'}</a>}
+            </div>
+          </section>
+        )}
         <div id="hq-overview" className="grid scroll-mt-24 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {cards.map((s, i) => (
             <div key={s.label} className="surface anim-fade-up p-6" style={{ animationDelay: `${i * 70}ms` }}>
@@ -159,9 +169,9 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
               <div className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-champagne-400 to-champagne-200 transition-all duration-1000" style={{ width: `${yearPct}%` }} />
             </div>
             {stats.reviewsPending > 0 && (
-              <button type="button" onClick={() => setFilter('completed')} className="mt-5 text-left text-[14px] text-warning-300 hover:underline">
-                {stats.reviewsPending} completed {stats.reviewsPending === 1 ? 'customer has' : 'customers have'} not been asked for a review yet
-              </button>
+              <a href="#hq-records" onClick={() => { setQuery(''); setFilter('completed'); }} className="mt-5 block text-left text-[14px] text-champagne-200 hover:underline">
+                {stats.reviewsPending} completed {stats.reviewsPending === 1 ? 'visit has' : 'visits have'} no recorded follow-up. Check message history before sending.
+              </a>
             )}
           </div>
           <div id="hq-schedule" className="surface scroll-mt-24 p-6">
@@ -172,9 +182,10 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
               <ul className="mt-3 space-y-1">
                 {upcoming.map((b) => (
                   <li key={b.id}>
-                    <button type="button" onClick={() => setOpenId(b.id)} className="w-full rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-champagne-300/5">
+                    <button type="button" onClick={() => setOpenId(b.id)} className="min-h-11 w-full rounded-xl px-2 py-3 text-left transition-colors hover:bg-champagne-300/5">
                       <span className="block text-[15px] text-ivory">{b.customer_name} &middot; {b.city}</span>
-                      <span className="block text-[13px] text-mist">{b.scheduled_at && formatSchedule(b.scheduled_at)}</span>
+                      <span className="mt-1 block text-[14px] text-champagne-100">{b.vehicle_year} {b.vehicle_make} {b.vehicle_model}</span>
+                      <span className="block text-[13px] text-mist">{packageName(b.package_id)} · {b.scheduled_at && formatSchedule(b.scheduled_at)}</span>
                     </button>
                   </li>
                 ))}
@@ -188,7 +199,7 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
         <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div role="tablist" aria-label="Filter requests" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
             {FILTERS.map((f) => (
-              <button key={f.id} type="button" role="tab" aria-selected={filter === f.id} onClick={() => setFilter(f.id)} className="chip shrink-0">
+              <button key={f.id} type="button" role="tab" aria-selected={filter === f.id} onClick={() => setFilter(f.id)} className={`chip min-h-11 shrink-0 ${filter === f.id ? '!border-champagne-300/60 !bg-champagne-300/10 !text-champagne-100' : ''}`}>
                 {f.label}
                 {f.id === 'requested' && stats.fresh > 0 && <span className="ml-1 rounded-full bg-warning-500 px-1.5 text-[11px] text-ink">{stats.fresh}</span>}
               </button>
