@@ -1,8 +1,9 @@
+import { useState } from 'react';
 import { ArrowRight, Info } from 'lucide-react';
-import type { Category } from '@/data/catalog';
+import { VEHICLE_SIZES, type Category } from '@/data/catalog';
 import { CATEGORIES, categoryHref, getCategory, servicesIn } from '@/data/categories';
 import { PLANS } from '@/data/club';
-import { Link } from '@/lib/router';
+import { Link, useLocation } from '@/lib/router';
 import PageHero from '@/components/ui/PageHero';
 import PackageCard from '@/components/ui/PackageCard';
 import PlanCard from '@/components/ui/PlanCard';
@@ -14,7 +15,7 @@ import PrecisionCompare from '@/components/services/PrecisionCompare';
 import MembershipSpotlight from '@/components/club/MembershipSpotlight';
 import { useSizePreference } from '@/lib/booking';
 
-function CategoryNav({ active }: { active: Category }) {
+function CategoryNav({ active, sizeId }: { active: Category; sizeId: string }) {
   return (
     <nav aria-label="Service categories" className="sticky top-[76px] z-20 border-y border-champagne-300/15 bg-ink/80 backdrop-blur-xl">
       <div className="mx-auto flex max-w-site items-center gap-2 overflow-x-auto px-5 py-3 sm:px-8">
@@ -25,7 +26,7 @@ function CategoryNav({ active }: { active: Category }) {
           return (
             <Link
               key={c.id}
-              to={categoryHref(c.id)}
+              to={`${categoryHref(c.id)}?size=${sizeId}`}
               aria-current={on ? 'page' : undefined}
               className={`chip shrink-0 gap-2 ${on ? 'border-champagne-300/60 bg-champagne-300/15 text-champagne-100' : ''}`}
             >
@@ -42,7 +43,13 @@ function CategoryNav({ active }: { active: Category }) {
 export default function ServiceCategoryPage({ category }: { category: Category }) {
   const info = getCategory(category);
   const list = servicesIn(category);
-  const [size, setSize] = useSizePreference();
+  const { search } = useLocation();
+  const [preferredSize, setPreferredSize] = useSizePreference();
+  const [size, setSelectedSize] = useState(() => {
+    const requested = new URLSearchParams(search).get('size');
+    return VEHICLE_SIZES.some((vehicle) => vehicle.id === requested) ? requested! : preferredSize;
+  });
+  const setSize = (id: string) => { setSelectedSize(id); setPreferredSize(id); };
   const index = CATEGORIES.findIndex((c) => c.id === category);
   const next = CATEGORIES[(index + 1) % CATEGORIES.length];
 
@@ -54,7 +61,7 @@ export default function ServiceCategoryPage({ category }: { category: Category }
         </p>
       </PageHero>
 
-      <CategoryNav active={category} />
+      <CategoryNav active={category} sizeId={size} />
 
       <section className="px-5 pb-16 pt-12 sm:px-8">
         <div className="mx-auto max-w-site">
@@ -93,19 +100,19 @@ export default function ServiceCategoryPage({ category }: { category: Category }
             <div className="grid gap-6 lg:grid-cols-3">
               {PLANS.map((p, i) => (
                 <Reveal key={p.id} delay={i * 90}>
-                  <PlanCard plan={p} featured={i === 1} />
+                  <PlanCard plan={p} featured={i === 1} sizeId={size} />
                 </Reveal>
               ))}
             </div>
           </div>
         </section>
       ) : (
-        <MembershipSpotlight />
+        <MembershipSpotlight sizeId={size} />
       )}
 
       <section className="px-5 pb-8 sm:px-8">
         <div className="mx-auto max-w-site">
-          <Link to={categoryHref(next.id)} className="surface surface-hover group flex items-center justify-between gap-6 p-6 sm:p-8">
+          <Link to={`${categoryHref(next.id)}?size=${size}`} className="surface surface-hover group flex items-center justify-between gap-6 p-6 sm:p-8">
             <span>
               <span className="eyebrow">Next category</span>
               <span className="mt-2 block font-display text-[28px] text-ivory">{next.label}</span>

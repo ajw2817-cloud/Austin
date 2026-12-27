@@ -1,0 +1,84 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const ts = require('typescript');
+const React = require('react');
+const {renderToStaticMarkup} = require('react-dom/server');
+const cache = new Map();
+let selectedSize = 'sedan';
+let requestedSize = 'sedan';
+function load(file) {
+  file = path.resolve(file);
+  if (cache.has(file)) return cache.get(file).exports;
+  const mod = {exports:{}}; cache.set(file,mod);
+  const source = fs.readFileSync(file,'utf8');
+  const code = ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText;
+  new Function('require','module','exports',code)(id => {
+    if (id === '@/lib/supabase' || id.endsWith('/supabase')) return {supabase:{from(){throw Error('Live API forbidden in fixture');}}};
+    if (id === '@/lib/booking') return {useSizePreference:()=>React.useState(selectedSize)};
+    if (id === '@/lib/holidayTheme') return {useActiveHoliday:()=>null};
+    if (id === '@/lib/router') return {...load('src/lib/router.tsx'),useLocation:()=>({search:'?size='+requestedSize})};
+    if (id === '@/lib/sound') return {playDoorway(){}};
+    if (!id.startsWith('.') && !id.startsWith('@/')) return require(id);
+    let target = id.startsWith('@/') ? path.resolve('src',id.slice(2)) : path.resolve(path.dirname(file),id);
+    target = ['.ts','.tsx','.js'].map(ext=>target+ext).find(p=>fs.existsSync(p));
+    if (!target) throw Error('Unresolved '+id);
+    return load(target);
+  },mod,mod.exports);
+  return mod.exports;
+}
+const {CATEGORIES,servicesIn,categoryHref} = load('src/data/categories.ts');
+const {VEHICLE_SIZES} = load('src/data/catalog.ts');
+const {DEFAULT_PRICE_BOOK:book} = load('src/lib/pricing.ts');
+const Tiles = load('src/components/services/CategoryTiles.tsx');
+const Services = load('src/pages/ServicesPage.tsx').default;
+const Package = load('src/components/ui/PackageCard.tsx').default;
+const SizeSelector = load('src/components/ui/SizeSelector.tsx').default;
+const entrance = renderToStaticMarkup(React.createElement(load('src/components/layout/GarageEntrance.tsx').default));
+assert.match(entrance,/garage-premium-platform.jpg/);
+assert.doesNotMatch(entrance,/hero-gold-studio|clip-path|transform-origin/);
+let assertions = 3;
+for (const size of VEHICLE_SIZES) {
+  selectedSize=size.id;
+  const html=renderToStaticMarkup(React.createElement(Services));
+  assert.match(html,/Four ways/); assert.doesNotMatch(html,/Five kinds/);
+  assert.equal((html.match(/<details/g)||[]).length,3);
+  assert.doesNotMatch(html,/<details[^>]*\sopen/);
+  for (const anchor of ['addons','policies','coming-soon']) assert.ok(html.includes(`id="${anchor}"`));
+  assert.ok(html.includes(size.label));
+  const tileHtml=renderToStaticMarkup(React.createElement(Tiles.default,{sizeId:size.id}));
+  const priceHtml=renderToStaticMarkup(React.createElement(Tiles.PriceIndex,{sizeId:size.id}));
+  for (const c of CATEGORIES) {
+    assert.ok(tileHtml.includes(`href="${categoryHref(c.id)}?size=${size.id}"`));
+    assert.ok(tileHtml.includes('$'+Math.min(...servicesIn(c.id).map(s=>book.pkg(s.id,size.id)))));
+    for (const service of servicesIn(c.id)) {
+      const card=renderToStaticMarkup(React.createElement(Package,{service,sizeId:size.id}));
+      assert.ok(card.includes(`/book?package=${service.id}&amp;size=${size.id}`));
+      assert.ok(priceHtml.includes(`${categoryHref(c.id)}?size=${size.id}#${service.id}`));
+      assert.ok(priceHtml.includes('$'+book.pkg(service.id,size.id)));
+      assert.ok(card.includes('See everything included'));
+      for (const group of service.scope) assert.ok(card.includes(group.area.replace(/&/g,'&amp;')));
+      assertions += 5 + service.scope.length;
+    }
+    assertions += 2;
+  }
+  const CategoryPage=load('src/pages/ServiceCategoryPage.tsx').default;
+  requestedSize=size.id; selectedSize='sedan';
+  for (const category of CATEGORIES) {
+    const detail=renderToStaticMarkup(React.createElement(CategoryPage,{category:category.id}));
+    for (const service of servicesIn(category.id)) assert.ok(detail.includes(`/book?package=${service.id}&amp;size=${size.id}`));
+    assert.ok(detail.includes(`?size=${size.id}`));
+  }
+  let chosen;
+  const selector=SizeSelector({value:size.id,onChange:value=>{chosen=value;}});
+  const buttons=selector.props.children;
+  const button=buttons.find(b=>b.props['aria-checked']);
+  assert.equal(button.key,size.id); button.props.onClick(); assert.equal(chosen,size.id);
+  assertions += 9;
+}
+const app=fs.readFileSync('src/App.tsx','utf8');
+assert.match(app,/CATEGORIES\.map/);
+const serviceSource=fs.readFileSync('src/pages/ServicesPage.tsx','utf8');
+assert.match(serviceSource,/disclosure\.open = true/);
+assert.match(serviceSource,/hashchange/);
+console.log(`PASS: ${assertions+3} isolated presentation assertions; all four categories, every size/package price and booking link, retained scope and anchors, native closed disclosures, size controls, exact Porsche image. No browser or provider calls.`);
