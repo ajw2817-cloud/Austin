@@ -2,52 +2,46 @@
 
 ## Product intent & audience
 
-- Premium mobile-only car detailing booking app (Twofold Precision Auto Detailing), serving Lakeland & Polk County; mobile driveway service — water and power supplied by TWOFOLD, never dealership or studio drop-off
+- Premium mobile-only car detailing booking app (Twofold Precision Auto Detailing), Lakeland & Polk County; mobile driveway service — water/power supplied by TWOFOLD, never dealership or studio drop-off
 - Two surfaces: customer booking flow (My Garage, packages, request appointment) and owner/HQ management (job sheets, notifications, two-owner signoff)
-- Referral program ("Twofold Club", Refer & Gift, "referred by" field) plus earned loyalty tiers (Emerald/Champagne/Black Label in `src/data/club.ts`), distinct from paid maintenance plans (every 2/3/4 weeks, vehicle-eligibility rules)
-- Austin wants Bolt to lead package design; private implementation (`van-glow-booking-studio`) receives handoffs only — Bolt stays coordination-only (no edits, restores, syncs, publishing, data access); other chats are not accessible from this session (Austin asked; confirmed not possible)
-- Handoff brief: `docs/TWOFOLD-Bolt-Master-Brief.md` on branch `design/bolt-v43-handoff` (unread); v43 is confirmed visual reference
-- Current session goal: make this published version look noticeably better and add a Headquarters entry — without changing pricing or publishing
+- Referral program ("Twofold Club", Refer & Gift) plus earned loyalty tiers (Emerald/Champagne/Black Label in `src/data/club.ts`), distinct from paid maintenance plans (2/3/4-week cadences, vehicle-eligibility rules)
+- Session goal lineage: premium visual upgrades saved as V54 (prior V43 visual reference; handoff brief `docs/TWOFOLD-Bolt-Master-Brief.md` on `design/bolt-v43-handoff` still unread); Bolt stays coordination-only toward private implementation `van-glow-booking-studio` (no edits/publishing/data access there)
+- Austin's standing rule: research weak spots and compare with better experiences, but never change the existing design
 
 ## Brand personality & voice
 
-- High-end luxury but believable — avoid "artificially staged" feel; no fabricated signage, vehicles, equipment, or scene details
-- Tone: helpful, transparent about state changes/rollbacks; label final booking action "Request appointment", not confirmation; distinguish verified source from suggestion; label unapproved benefits "Benefits awaiting approval"
-- HQ tools presented as organized business workspace (business overview, upcoming visits, customer booking records, site editing) — not yet the full CRM/CEO workspace discussed elsewhere
+- High-end luxury but believable — no fabricated signage, vehicles, equipment, or scene details; avoid "artificially staged" feel
+- Transparent about state changes/rollbacks; booking action labeled "Request appointment"; distinguish verified sources from suggestions; label unapproved benefits "Benefits awaiting approval"
+- HQ tools framed as organized business workspace, not the full CRM/CEO workspace Austin referenced elsewhere
 
 ## Visual design & UX direction
 
 - Stack: Vite + React, JSX, Tailwind, Lucide React only; `@/` alias to `src/`
-- Palette: midnight-emerald showroom surfaces, soft champagne accents/actions, warm ivory text, matte charcoal; warm sunset/natural Florida driveway imagery with real detailing gear
-- Mobile-first planned layout at 390px: 20px margins, 72px emerald header (logo left, champagne-outlined Menu), ~220px driveway photo, tagline "Two Sets of Eyes. One Standard.", "We bring our own water & power", full-width champagne CTA, discreet Call/Text
-- Packages: three stacked rows **Interior Only → Full Detail → Premium Full**, each with vehicle-based price, one difference, expandable inclusions; Family/Pet/Exterior/Maintenance under "Explore more options"; desktop uses aligned comparison surface
-- Planned booking flow: service choice → ZIP/service-area + access check → time/contact → itemized pre-tax review → Request appointment
-- Club plan (390px): current membership card → next milestone + qualifying-visit progress → one eligible offer with cap/expiry → "Compare tiers" expandable + separate Maintenance schedules row; no automatic card changes or rotating offers; one saving per visit, never stacked discounts
-- Interaction pattern: user-opened details glide downward ~180ms with subtle fade; reduced motion opens instantly; restraint over animation generally
-- Homepage polish (done this session, unverified visually): refined typography and actions while preserving garage background, logo, brand colors; mobile menu has clear **Menu** label and an **Owner Headquarters** sign-in link
-- Approved scenes: `GarageEntrance.tsx` → `/scenes/hero-gold-studio.png`, opening into `/scenes/emerald-showroom-depth.jpg`; headline beside/below vehicle, never overlaid; no dark page-wide veil; emerald reserved for garage interior; avoid zoom/parallax-swipe, carousels, animated prices, holiday styling
-- Reuse: `PackageCard.tsx`, `BookSummary.tsx` `ReviewStep`, `PrecisionCompare.tsx` alignment; simplify `Collections.tsx`
-- HQ: desktop schedule beside job sheet; on phone, vehicle heading + next action + save confirmation stay together; organized notifications (Needs attention / Upcoming / Completed)
+- Palette: midnight-emerald showroom surfaces, champagne accents/actions, warm ivory text, matte charcoal; warm Florida driveway imagery with real detailing gear
+- Homepage hero visually intact in V54: metallic cards, collection layout retained; no dark page-wide veil; emerald reserved for garage interior; approved scenes `GarageEntrance.tsx` → `/scenes/hero-gold-studio.png` → `/scenes/emerald-showroom-depth.jpg`
+- Packages: Interior Only → Full Detail → Premium Full rows, vehicle-based prices, expandable inclusions; Routine Care spotlight + cadence cards now show selected-vehicle per-visit pricing and carry size/cadence/initial-detail explicitly in hrefs (e.g. `/book?plan=...&size=...`), independent of stale device defaults
+- Interaction: user-opened details glide ~180ms with fade; reduced motion opens instantly; restraint over animation; avoid zoom/parallax, carousels, animated prices, holiday styling
+- Reuse `PackageCard.tsx`, `BookSummary.tsx` `ReviewStep`, `PrecisionCompare.tsx`; simplify `Collections.tsx` (portfolio accessibility now exposes one Kia entry, not sixteen)
+- HQ: desktop schedule beside job sheet; phone keeps vehicle heading + next action + save confirmation together; notifications grouped Needs attention / Upcoming / Completed
 - Responsive + reduced-motion checks at 320/390/1440, EN/ES
 
 ## Decisions, constraints & rationale
 
-- Approved catalog authoritative: **$249 two-row SUV Full Detail before extras**; use private implementation prices, not local `src/data/prices.ts` or historical figures; keep owner overrides and assessment rules unchanged
-- HQ job continuity: appointment carries the same service, vehicle, inclusions, and pre-tax quote the customer reviewed; later catalog changes never silently substitute (adapt `Dashboard` → `RequestDrawer`); My Garage shows the reference and pending appointment
+- Approved catalog authoritative: $249 two-row SUV Full Detail before extras; use private implementation prices, not `src/data/prices.ts`; owner overrides and assessment rules unchanged
+- Maintenance pricing must match selected vehicle everywhere: routine care cadence links carry exact size/plan; pay-per-visit basis and 2/3/4-week schedules preserved; no price/benefit/eligibility policy changes or new sections
+- Initial detail ($289 Precision estimate for one case) kept separate from per-visit maintenance interest; first-visit vs already-qualified maintenance path stated truthfully without unsupported assumptions
+- Maintenance approval not verified in booking — eligibility always requires owner review; no live bookings/payments
+- HQ job continuity: appointment carries the service, vehicle, inclusions, pre-tax quote the customer reviewed; later catalog changes never silently substitute (adapt `Dashboard` → `RequestDrawer`)
 - Two-owner completion: **Austin checked** / **Jayden checked** with times; "Signed off twice" only when both complete
-- Club tiers verified in `src/data/club.ts` as earned (Emerald first qualifying visit, Champagne at 5, Black Label at 12) with stated credits/caps; all tier benefits provisional pending owner approval — no edits, purchases, or publishing
-- Keep owner tools protected; preserve existing owner sign-in/auth and secure storage references — never store secrets
-- Backend storage survives UI rollbacks (referral data, owner-booking security fix persist)
-- Claude's booking correction already running — do not duplicate
-- Nothing published this session; pricing and publishing untouched
-- Provenance caveats: current files not traced to v43; image contents unverified
+- Preserve owner sign-in/auth and secure storage references — never store secrets; backend storage survives UI rollbacks
+- Unrelated pre-existing validation issue (vehicle-search code) inspected and left untouched — out of scope
+- Nothing published this session; pricing/publishing untouched; no new packages installed
 
 ## Open questions & assumptions
 
-- Does the approved driveway photograph actually show the natural Florida driveway and gear? Unverified before use
-- Does private HQ already implement job-sheet continuity, notifications, two-owner signoff? Brief unread — handoffs are proposals; this session's HQ organization is not the full CRM/CEO workspace Austin referenced
-- Club tier benefits: owner approval outstanding; Emerald `visits: 0` conflicts with first-visit wording — needs clarification; live eligibility unverified
-- Homepage refinements and HQ organization unverified visually and signed-in; owner to check EN/ES at 320/390/1440 (expanded menus, reduced motion, fixed-bar visibility)
-- Version History restore remains the fallback for wrong restores
-- Assumes booking form stays functional across versions; dashboard and referral features are desired, not experimental
-- GitHub connection (ajw2817-cloud/Austin) and private-session access unconfirmed
+- Whether the approved driveway photo shows the natural Florida driveway and gear — unverified
+- Private HQ implementation of job-sheet continuity, notifications, two-owner signoff — brief unread; handoffs remain proposals
+- Club tier benefits pending owner approval; Emerald `visits: 0` vs first-visit wording conflict unresolved; live eligibility unverified
+- V54 unverified visually/sign-in: browser Back behavior, page layout across EN/ES at 320/390/1440, reduced motion, approved-eligibility flow
+- Homepage's existing Routine Care links previously used stale device defaults — fixed this pass, but recheck after device/vehicle changes
+- Version History restore remains the fallback for wrong restores; GitHub connection and private-session access unconfirmed
