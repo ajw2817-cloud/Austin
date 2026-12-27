@@ -1,3 +1,4 @@
+import { radioKeyboard } from '@/components/book/radioKeyboard';
 import { CheckCircle2, Info, Sun, Sunrise, Sunset } from 'lucide-react';
 import { earliestDate, TIME_WINDOWS, type ContactPreference } from '@/lib/booking';
 import { townForZip } from '@/data/serviceArea';
@@ -27,7 +28,7 @@ export function ScheduleStep({ draft, update, errors }: StepProps) {
           const Icon = WINDOW_ICONS[w.id];
           const on = draft.preferredWindow === w.id;
           return (
-            <button key={w.id} type="button" role="radio" aria-checked={on} onClick={() => update({ preferredWindow: w.id })} className={`surface surface-hover flex items-center gap-4 p-5 text-left sm:flex-col sm:items-start ${on ? 'surface-active' : ''}`}>
+            <button key={w.id} type="button" role="radio" {...radioKeyboard(TIME_WINDOWS.map(item => item.id), draft.preferredWindow, w.id)} aria-describedby={errors.preferredWindow ? 'window-error' : undefined} aria-invalid={!!errors.preferredWindow} aria-checked={on} onClick={() => update({ preferredWindow: w.id })} className={`surface surface-hover flex items-center gap-4 p-5 text-left sm:flex-col sm:items-start ${on ? 'surface-active' : ''}`}>
               <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border transition-colors ${on ? 'border-champagne-300 bg-champagne-300 text-ink' : 'border-champagne-300/30 text-champagne-200'}`}>
                 <Icon className="h-5 w-5" />
               </span>
@@ -39,7 +40,7 @@ export function ScheduleStep({ draft, update, errors }: StepProps) {
           );
         })}
       </div>
-      {errors.preferredWindow && <p role="alert" className="mt-2 text-[14px] text-danger-300">{errors.preferredWindow}</p>}
+      {errors.preferredWindow && <p id="window-error" role="alert" className="mt-2 text-[14px] text-danger-300">{errors.preferredWindow}</p>}
 
       <div className="hairline my-10" />
 
@@ -109,7 +110,7 @@ export function ContactStep({ draft, update, errors }: StepProps) {
           <p className="field-label">Best way to reach you</p>
           <div role="radiogroup" aria-label="Contact preference" className="flex flex-wrap gap-2">
             {PREFS.map((p) => (
-              <button key={p.id} type="button" role="radio" aria-checked={draft.contactPreference === p.id} onClick={() => update({ contactPreference: p.id })} className={`chip min-h-[44px] ${draft.contactPreference === p.id ? 'border-champagne-200 bg-champagne-300/15 text-ivory' : ''}`}>
+              <button key={p.id} type="button" role="radio" {...radioKeyboard(PREFS.map(item => item.id), draft.contactPreference, p.id)} aria-checked={draft.contactPreference === p.id} onClick={() => update({ contactPreference: p.id })} className={`chip min-h-[44px] ${draft.contactPreference === p.id ? 'border-champagne-200 bg-champagne-300/15 text-ivory' : ''}`}>
                 {p.label}
               </button>
             ))}

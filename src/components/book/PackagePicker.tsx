@@ -1,3 +1,4 @@
+import { radioKeyboard } from '@/components/book/radioKeyboard';
 import { useState } from 'react';
 import { Check, Minus, Star } from 'lucide-react';
 import type { Category } from '@/data/catalog';
@@ -9,9 +10,10 @@ interface Props {
   packageId: string;
   sizeId: string;
   onChange: (id: string) => void;
+  error?: string;
 }
 
-export default function PackagePicker({ packageId, sizeId, onChange }: Props) {
+export default function PackagePicker({ packageId, sizeId, onChange, error }: Props) {
   const prices = usePrices();
   const [category, setCategory] = useState<Category>(getService(packageId)?.category ?? 'inside-out');
   const list = servicesIn(category);
@@ -49,7 +51,7 @@ export default function PackagePicker({ packageId, sizeId, onChange }: Props) {
           const features = featuresOf(s);
           return (
             <div key={s.id} className={`surface overflow-hidden transition-all duration-300 ${selected ? 'surface-active' : 'surface-hover'}`}>
-              <button type="button" role="radio" aria-checked={selected} onClick={() => onChange(s.id)} className="flex w-full items-start gap-4 p-5 text-left">
+              <button type="button" role="radio" {...radioKeyboard(list.map(item => item.id), packageId, s.id)} aria-describedby={error ? 'package-error' : undefined} aria-invalid={!!error} aria-checked={selected} onClick={() => onChange(s.id)} className="flex w-full items-start gap-4 p-5 text-left">
                 <span className={`mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full border transition-colors ${selected ? 'border-champagne-300 bg-champagne-300' : 'border-champagne-300/40'}`}>
                   {selected && <Check className="h-3 w-3 text-ink" strokeWidth={3} />}
                 </span>

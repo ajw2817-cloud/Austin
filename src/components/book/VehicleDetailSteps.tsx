@@ -1,3 +1,4 @@
+import { radioKeyboard } from '@/components/book/radioKeyboard';
 import { Check, ClipboardCheck, Sparkles } from 'lucide-react';
 import { ADDONS, BUNDLES, VEHICLE_SIZES, getService, selectableAddons } from '@/data/catalog';
 import { SIZE_TIERS } from '@/data/prices';
@@ -27,7 +28,7 @@ export function VehicleStep({ draft, update, errors }: StepProps) {
       <p className="field-label mt-8">Vehicle size</p>
       <div role="radiogroup" aria-label="Vehicle size" className="grid gap-3 sm:grid-cols-2">
         {VEHICLE_SIZES.map((s) => (
-          <button key={s.id} type="button" role="radio" aria-checked={draft.sizeId === s.id} onClick={() => update({ sizeId: s.id })} className={`surface surface-hover flex items-center justify-between gap-4 p-4 text-left ${draft.sizeId === s.id ? 'surface-active' : ''}`}>
+          <button key={s.id} type="button" role="radio" {...radioKeyboard(VEHICLE_SIZES.map(item => item.id), draft.sizeId, s.id)} aria-describedby={errors.sizeId ? 'vehicle-size-error' : undefined} aria-invalid={!!errors.sizeId} aria-checked={draft.sizeId === s.id} onClick={() => update({ sizeId: s.id })} className={`surface surface-hover flex items-center justify-between gap-4 p-4 text-left ${draft.sizeId === s.id ? 'surface-active' : ''}`}>
             <span>
               <span className="block font-label text-[17px] text-ivory">{s.label}</span>
               <span className="block text-[14px] text-mist">{s.example}</span>
@@ -37,6 +38,7 @@ export function VehicleStep({ draft, update, errors }: StepProps) {
         ))}
       </div>
 
+      {errors.sizeId && <p id="vehicle-size-error" role="alert" className="mt-2 text-[14px] text-danger-300">{errors.sizeId}</p>}
       <label className="mt-5 flex cursor-pointer items-start gap-4 rounded-2xl border border-champagne-300/15 bg-ink/40 p-4">
         <input type="checkbox" className="mt-1 h-5 w-5 accent-[#DDBB6E]" checked={draft.specialMaterials} onChange={(e) => update({ specialMaterials: e.target.checked })} />
         <span>
@@ -48,7 +50,7 @@ export function VehicleStep({ draft, update, errors }: StepProps) {
       <p className="field-label mt-8">Current condition</p>
       <div role="radiogroup" aria-label="Current condition" className="grid gap-3 sm:grid-cols-3">
         {CONDITIONS.map((c) => (
-          <button key={c.id} type="button" role="radio" aria-checked={draft.condition === c.id} onClick={() => update({ condition: c.id })} className={`surface surface-hover overflow-hidden text-left ${draft.condition === c.id ? 'surface-active' : ''}`}>
+          <button key={c.id} type="button" role="radio" {...radioKeyboard(CONDITIONS.map(item => item.id), draft.condition, c.id)} aria-describedby={errors.condition ? 'condition-error' : undefined} aria-invalid={!!errors.condition} aria-checked={draft.condition === c.id} onClick={() => update({ condition: c.id })} className={`surface surface-hover overflow-hidden text-left ${draft.condition === c.id ? 'surface-active' : ''}`}>
             <img src={c.img} alt="" loading="lazy" className="aspect-[16/10] w-full object-cover" />
             <span className="block p-4">
               <span className="flex items-center justify-between font-label text-[17px] text-ivory">
@@ -59,7 +61,7 @@ export function VehicleStep({ draft, update, errors }: StepProps) {
           </button>
         ))}
       </div>
-      {errors.condition && <p role="alert" className="mt-2 text-[14px] text-danger-300">{errors.condition}</p>}
+      {errors.condition && <p id="condition-error" role="alert" className="mt-2 text-[14px] text-danger-300">{errors.condition}</p>}
       <p className="mt-3 text-[13px] text-mist/70">Photos are illustrative examples.</p>
 
       <fieldset className="mt-8">
@@ -122,8 +124,8 @@ export function DetailStep({ draft, update, errors }: StepProps) {
           <button type="button" onClick={() => update({ planId: '' })} className="shrink-0 font-label text-[14px] text-champagne-200 hover:text-ivory">Remove</button>
         </div>
       )}
-      <PackagePicker packageId={draft.packageId} sizeId={draft.sizeId} onChange={(id) => update({ packageId: id })} />
-      {errors.packageId && <p role="alert" className="mt-3 text-[14px] text-danger-300">{errors.packageId}</p>}
+      <PackagePicker packageId={draft.packageId} sizeId={draft.sizeId} onChange={(id) => update({ packageId: id })} error={errors.packageId} />
+      {errors.packageId && <p id="package-error" role="alert" className="mt-3 text-[14px] text-danger-300">{errors.packageId}</p>}
       {service?.confirmFirst && <p className="mt-4 rounded-xl bg-warning-500/10 p-4 text-[15px] text-warning-300">{service.confirmFirst}</p>}
 
       <p className="field-label mt-10">Enhancements <span className="normal-case tracking-normal text-mist">(optional)</span></p>
@@ -182,6 +184,7 @@ export function DetailStep({ draft, update, errors }: StepProps) {
                 key={o.id || 'none'}
                 type="button"
                 role="radio"
+                {...radioKeyboard(['', ...PLANS.map(item => item.id)], draft.planId, o.id)}
                 aria-checked={selected}
                 onClick={() => update({ planId: o.id })}
                 className={`flex items-center justify-between gap-3 rounded-2xl border p-4 text-left transition-colors ${selected ? 'border-champagne-300/60 bg-champagne-300/10' : 'border-champagne-300/15 bg-ink/40 hover:border-champagne-300/40'}`}
