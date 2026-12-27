@@ -88,18 +88,51 @@ export async function fetchBookings(): Promise<{ data: BookingRequest[] } | { er
   return { data: data as BookingRequest[] };
 }
 
-export async function updateBooking(id: string, patch: BookingUpdate): Promise<{ data: BookingRequest } | { error: string }> {
-  const { data, error } = await supabase
-    .from('booking_requests')
-    .update({ ...patch, updated_at: new Date().toISOString() })
-    .eq('id', id)
-    .select()
-    .maybeSingle();
-  if (error || !data) {
-    console.error('update booking failed', error);
-    return { error: 'We could not save that change. Please try again.' };
+const EDIT_FIELDS = ['status', 'quoted_total', 'scheduled_at', 'owner_notes', 'review_requested_at'] as const;
+export type BookingSaveResult = { data: BookingRequest } | { error: string; uncertain: boolean };
+
+export async function fetchBooking(id: string): Promise<{ data: BookingRequest } | { error: string }> {
+  try {
+    const { data, error } = await supabase.from('booking_requests').select('*').eq('id', id).maybeSingle();
+    if (error || !data) return { error: 'We could not reload this visit. Keep your proposed changes and try reloading again.' };
+    return { data: data as BookingRequest };
+  } catch {
+    return { error: 'We could not reload this visit. Keep your proposed changes and try reloading again.' };
   }
-  return { data: data as BookingRequest };
+}
+
+export async function updateBooking(expected: BookingRequest, patch: BookingUpdate): Promise<BookingSaveResult> {
+  const conflict = { error: 'This visit changed or is no longer available. Reload and review it before saving. Your proposed changes are still here.', uncertain: false };
+  if (!expected.updated_at || !Number.isFinite(Date.parse(expected.updated_at)) || EDIT_FIELDS.some((field) => expected[field] === undefined)) return conflict;
+  if (patch.review_requested_at && (expected.status !== 'completed' || expected.review_requested_at !== null)) return conflict;
+  const updatedAt = new Date(Math.max(Date.now(), Date.parse(expected.updated_at) + 1)).toISOString();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    let query = supabase.from('booking_requests').update({ ...patch, updated_at: updatedAt }).eq('id', expected.id).eq('updated_at', expected.updated_at);
+    for (const field of EDIT_FIELDS) {
+      const value = expected[field];
+      query = value === null ? query.is(field, null) : query.eq(field, value);
+    }
+    const result = await Promise.race([
+      query.select().maybeSingle(),
+      new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('unknown')), 30000); }),
+    ]);
+    if (result.error) return { error: 'The save outcome could not be confirmed. Do not save again; reload to review the recorded visit.', uncertain: true };
+    if (!result.data) return conflict;
+    const row = result.data as BookingRequest;
+    if (row.id !== expected.id || Date.parse(row.updated_at) !== Date.parse(updatedAt) || Object.entries(patch).some(([key, value]) => {
+      const recorded = row[key as keyof BookingRequest];
+      if ((key === 'scheduled_at' || key === 'review_requested_at') && typeof value === 'string' && typeof recorded === 'string') return Date.parse(recorded) !== Date.parse(value);
+      return recorded !== value;
+    })) {
+      return { error: 'The save outcome could not be confirmed. Do not save again; reload to review the recorded visit.', uncertain: true };
+    }
+    return { data: row };
+  } catch {
+    return { error: 'The save outcome could not be confirmed. Do not save again; reload to review the recorded visit.', uncertain: true };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function fetchSettings(): Promise<string> {
