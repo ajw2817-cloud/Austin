@@ -9,24 +9,23 @@ export default function Hero() {
     <section className="relative flex min-h-[100svh] items-center overflow-hidden px-5 pb-28 pt-32 sm:px-8">
       <div className="mx-auto w-full max-w-site">
         <div className="max-w-3xl">
-          <p className="anim-fade-up inline-flex items-center gap-2 border-l border-champagne-300/60 bg-ink/60 px-4 py-2 font-label text-[13px] uppercase tracking-[0.22em] text-champagne-200 backdrop-blur" style={{ animationDelay: '0.3s' }}>
+          <p className="anim-fade-up inline-flex items-center gap-2 border-l border-champagne-300/60 bg-ink/30 px-4 py-2 font-label text-[13px] uppercase tracking-[0.22em] text-champagne-200 backdrop-blur" style={{ animationDelay: '0.3s' }}>
             <MapPin className="h-4 w-4 shrink-0" strokeWidth={1.5} /> Mobile detailing &middot; Lakeland & Polk County
           </p>
-          <h1 className="anim-fade-up mt-8 text-[40px] font-medium leading-[1.2] text-ivory sm:text-[64px] lg:text-[80px]" style={{ animationDelay: '0.5s' }}>
+          <h1 className="anim-fade-up mt-8 text-[38px] font-medium leading-[1.2] text-ivory sm:text-[56px] lg:text-[72px]" style={{ animationDelay: '0.5s' }}>
             Two sets of eyes.
             <br />
             <span className="gilded italic">One standard.</span>
           </h1>
           <span aria-hidden className="anim-fade-up mt-8 block h-px w-24 bg-gradient-to-r from-champagne-300 to-transparent" style={{ animationDelay: '0.65s' }} />
-          <p className="anim-fade-up mt-8 max-w-xl text-[19px] text-mist" style={{ animationDelay: '0.75s' }}>
-            Showroom-level care, inside and out, brought to your driveway. Both owners work on every vehicle, then check each
-            other&rsquo;s work before we call it finished.
+          <p className="anim-fade-up mt-8 max-w-xl text-[17px] leading-relaxed text-ivory/90" style={{ animationDelay: '0.75s' }}>
+            Personal care for your vehicle, brought to your driveway. Austin and Jayden work together, from the first wash to the shared final inspection.
           </p>
           <div className="anim-fade-up mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center" style={{ animationDelay: '0.95s' }}>
             <Link to="/book" className="btn-primary group !min-h-[60px] !px-9 !text-[16px]">
-              Book Your Detail <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
+              Request an appointment <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
-            <Link to="/services" className="btn-ghost">
+            <Link to="#collections" className="btn-ghost">
               Explore packages <ArrowRight className="h-4 w-4 text-champagne-300" />
             </Link>
             <a href={PHONE_TEL} className="inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm text-ivory underline decoration-champagne-300/40 underline-offset-4">

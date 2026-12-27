@@ -35,7 +35,12 @@ const Services = load('src/pages/ServicesPage.tsx').default;
 const Package = load('src/components/ui/PackageCard.tsx').default;
 const SizeSelector = load('src/components/ui/SizeSelector.tsx').default;
 const entrance = renderToStaticMarkup(React.createElement(load('src/components/layout/GarageEntrance.tsx').default));
-assert.match(entrance,/garage-premium-platform.jpg/);
+assert.match(entrance,/hero-car-sunset-glow.jpg/);
+assert.ok(fs.readFileSync('src/data/scenes.ts','utf8').includes('/scenes/garage-premium-platform.jpg'));
+const homeSource=fs.readFileSync('src/pages/HomePage.tsx','utf8');
+assert.ok(homeSource.indexOf('<DetailFinder') < homeSource.indexOf('<Collections'));
+assert.ok(homeSource.indexOf('<Collections') < homeSource.indexOf('<Difference'));
+assert.ok(fs.readFileSync('src/components/home/Hero.tsx','utf8').includes('to="#collections"'));
 assert.doesNotMatch(entrance,/hero-gold-studio|clip-path|transform-origin/);
 let assertions = 3;
 for (const size of VEHICLE_SIZES) {

@@ -29,8 +29,8 @@ export default function Collections({ size, onSizeChange }: { size: string; onSi
       <div className="mx-auto max-w-site">
         <SectionHeading
           eyebrow="Care collections"
-          title="Choose care built around your life"
-          intro="Every starting price is shown up front. Pick your vehicle size and the price updates instantly."
+          title="Considered care. Clearly chosen."
+          intro="Choose your vehicle size, compare the care, and open any package for its full scope."
         />
 
         <Reveal>
@@ -53,7 +53,7 @@ export default function Collections({ size, onSizeChange }: { size: string; onSi
           </div>
         </Reveal>
 
-        <div key={collection.id} className="anim-fade-up mt-10">
+        <div key={collection.id} className="finder-step mt-8">
           <p className="mx-auto max-w-2xl text-center text-mist">{collection.intro}</p>
 
           {collection.choices.length > 1 && (
@@ -72,7 +72,7 @@ export default function Collections({ size, onSizeChange }: { size: string; onSi
             </div>
           )}
 
-          <div key={`${collection.id}-${choiceIndex}`} className={`anim-fade-up mt-10 grid gap-6 ${services.length + plans.length >= 3 ? 'lg:grid-cols-3' : 'mx-auto max-w-4xl'} md:grid-cols-2`}>
+          <div key={`${collection.id}-${choiceIndex}`} className={`finder-step mt-8 grid gap-6 ${services.length + plans.length >= 3 ? 'lg:grid-cols-3' : 'mx-auto max-w-4xl'} md:grid-cols-2`}>
             {services.map((s) => (
               <PackageCard key={s.id} service={s} sizeId={size} />
             ))}
