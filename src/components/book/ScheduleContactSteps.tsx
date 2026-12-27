@@ -109,13 +109,13 @@ export function ContactStep({ draft, update, errors }: StepProps) {
           <p className="field-label">Best way to reach you</p>
           <div role="radiogroup" aria-label="Contact preference" className="flex flex-wrap gap-2">
             {PREFS.map((p) => (
-              <button key={p.id} type="button" role="radio" aria-checked={draft.contactPreference === p.id} onClick={() => update({ contactPreference: p.id })} className="chip">
+              <button key={p.id} type="button" role="radio" aria-checked={draft.contactPreference === p.id} onClick={() => update({ contactPreference: p.id })} className={`chip min-h-[44px] ${draft.contactPreference === p.id ? 'border-champagne-200 bg-champagne-300/15 text-ivory' : ''}`}>
                 {p.label}
               </button>
             ))}
           </div>
         </div>
-        <Field label="Referred by a friend? (optional)" htmlFor="referred" hint="Their name. New customers get $20 off their first full detail, and your friend gets a $20 credit once it is complete.">
+        <Field label="Referred by a friend? (optional)" htmlFor="referred" hint="Their name, so we can note the introduction. No referral discount is applied to this request.">
           <input id="referred" maxLength={80} className="field" value={draft.referredBy} onChange={(e) => update({ referredBy: e.target.value })} />
         </Field>
       </div>

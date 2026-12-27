@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
 import type { BookingDraft } from '@/lib/booking';
 
 export interface StepProps {
@@ -8,14 +8,18 @@ export interface StepProps {
 }
 
 export function Field({ label, error, hint, htmlFor, children }: { label: string; error?: string; hint?: string; htmlFor?: string; children: ReactNode }) {
+  const messageId = htmlFor && (error || hint) ? `${htmlFor}-message` : undefined;
+  const control = isValidElement(children) && ['input', 'select', 'textarea'].includes(String(children.type))
+    ? cloneElement(children as ReactElement<Record<string, unknown>>, { 'aria-invalid': error ? true : undefined, 'aria-describedby': messageId })
+    : children;
   return (
     <div>
       <label htmlFor={htmlFor} className="field-label">{label}</label>
-      {children}
+      {control}
       {error ? (
-        <p role="alert" className="mt-2 text-[14px] text-danger-300">{error}</p>
+        <p id={messageId} role="alert" className="mt-2 text-[14px] text-danger-300">{error}</p>
       ) : hint ? (
-        <p className="mt-2 text-[14px] text-mist/80">{hint}</p>
+        <p id={messageId} className="mt-2 text-[14px] text-mist/80">{hint}</p>
       ) : null}
     </div>
   );

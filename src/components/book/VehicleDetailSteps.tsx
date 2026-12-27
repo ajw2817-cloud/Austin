@@ -41,7 +41,7 @@ export function VehicleStep({ draft, update, errors }: StepProps) {
         <input type="checkbox" className="mt-1 h-5 w-5 accent-[#DDBB6E]" checked={draft.specialMaterials} onChange={(e) => update({ specialMaterials: e.target.checked })} />
         <span>
           <span className="block font-label text-[16px] text-ivory">Suede, Alcantara or other delicate finishes</span>
-          <span className="block text-[14px] text-mist">Included in your package price. Leather care is already covered; this just tells us to bring gentler products.</span>
+          <span className="block text-[14px] text-mist">Tell us about delicate interior materials so we can review suitable care. No treatment or extra charge is selected here.</span>
         </span>
       </label>
 
@@ -68,7 +68,7 @@ export function VehicleStep({ draft, update, errors }: StepProps) {
           {CONDITION_FLAGS.map((f) => {
             const on = draft.conditionFlags.includes(f.id);
             return (
-              <button key={f.id} type="button" aria-pressed={on} onClick={() => toggleFlag(f.id)} className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[14px] transition-colors ${on ? 'border-champagne-300/70 bg-champagne-300/15 text-ivory' : 'border-champagne-300/20 bg-ink/40 text-mist hover:border-champagne-300/45 hover:text-ivory'}`}>
+              <button key={f.id} type="button" aria-pressed={on} onClick={() => toggleFlag(f.id)} className={`inline-flex items-center gap-2 rounded-full border min-h-[44px] px-4 py-2 text-[14px] transition-colors ${on ? 'border-champagne-300/70 bg-champagne-300/15 text-ivory' : 'border-champagne-300/20 bg-ink/40 text-mist hover:border-champagne-300/45 hover:text-ivory'}`}>
                 {on && <Check className="h-3.5 w-3.5 text-champagne-300" />} {f.label}
               </button>
             );
@@ -126,7 +126,7 @@ export function DetailStep({ draft, update, errors }: StepProps) {
       {errors.packageId && <p role="alert" className="mt-3 text-[14px] text-danger-300">{errors.packageId}</p>}
       {service?.confirmFirst && <p className="mt-4 rounded-xl bg-warning-500/10 p-4 text-[15px] text-warning-300">{service.confirmFirst}</p>}
 
-      <p className="field-label mt-10">3. Enhancements <span className="normal-case tracking-normal text-mist">(optional)</span></p>
+      <p className="field-label mt-10">Enhancements <span className="normal-case tracking-normal text-mist">(optional)</span></p>
       {!service ? (
         <p className="text-[14px] text-mist">Choose a package first to see the enhancements that suit it.</p>
       ) : (
@@ -199,7 +199,7 @@ export function DetailStep({ draft, update, errors }: StepProps) {
       </div>
 
       <div className="mt-8">
-        <Field label="Anything we should know?" htmlFor="concerns" hint="Areas you care most about, or details about the condition you noted. Optional.">
+        <Field label="Anything we should know?" htmlFor="concerns" hint="Optional: matte or satin paint, a paint wrap, PPF, delicate cabin materials, or areas to avoid. Describe the surface and concern; we review suitable care before work.">
           <textarea id="concerns" rows={3} maxLength={1200} className="field resize-y" value={draft.concerns} onChange={(e) => update({ concerns: e.target.value })} />
         </Field>
       </div>

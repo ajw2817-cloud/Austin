@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const React = require('react');
 const {renderToStaticMarkup:render} = require('react-dom/server');
 const harness = fs.readFileSync('services-presentation.test.cjs','utf8').split('const {CATEGORIES,servicesIn,categoryHref}')[0];
-const mocked = 'let fixtureBook;\n' + harness.replace("if (id === '@/lib/booking')", "if (id === '@/lib/prices') return {usePrices:()=>fixtureBook};\n    if (id === '@/lib/booking')");
+const mocked = 'let fixtureBook;\n' + harness.replace("return {useSizePreference:()=>React.useState(selectedSize)};", "return {...load('src/lib/booking.ts'),useSizePreference:()=>React.useState(selectedSize)};").replace("if (id === '@/lib/booking')", "if (id === '@/lib/lookup') return {fetchModels:async()=>['K5'],lookupAddress:async()=>[]};\n    if (id === '@/lib/prices') return {usePrices:()=>fixtureBook};\n    if (id === '@/lib/booking')");
 const {load,setBook} = new Function('require',mocked+'\nreturn {load,setBook:value=>{fixtureBook=value;}};')(require);
 const {VEHICLE_SIZES,getService} = load('src/data/catalog.ts');
 const {PLANS,ROUTINE_RULES,TIERS} = load('src/data/club.ts');
@@ -14,6 +14,35 @@ const Spotlight = load('src/components/club/MembershipSpotlight.tsx').default;
 const Value = load('src/components/home/ValueCompare.tsx').default;
 const Package = load('src/components/ui/PackageCard.tsx').default;
 const TierCards = load('src/components/club/TierCards.tsx').default;
+const {EMPTY_DRAFT,stepErrors,needsAssessment}=load('src/lib/booking.ts');
+const Summary=load('src/components/book/BookSummary.tsx');
+const Intake=load('src/components/book/VehicleDetailSteps.tsx');
+const Contact=load('src/components/book/ScheduleContactSteps.tsx');
+setBook(makePriceBook({}));
+for(const size of VEHICLE_SIZES) {
+ const draft={...EMPTY_DRAFT,vehicleYear:'2024',vehicleMake:'Kia',vehicleModel:'K5',sizeId:size.id,condition:'heavy',specialMaterials:true,conditionFlags:['pet-hair','stains','odor','sand','other'],packageId:'precision',planId:PLANS[1].id,concerns:'Matte finish, satin wrap and PPF; delicate cabin surfaces'};
+ for(const [View,props] of [[Intake.VehicleStep,{update:()=>{},errors:{condition:'Choose condition'}}],[Intake.DetailStep,{update:()=>{},errors:{}}],[Contact.ScheduleStep,{update:()=>{},errors:{preferredDate:'Choose date'}}],[Contact.ContactStep,{update:()=>{},errors:{name:'Enter your name'}}],[Summary.ReviewStep,{goTo:()=>{}}]]) {
+  const html=render(React.createElement(View,{draft,...props}));
+  assert.ok(!html.includes('request-check'));
+  if(View===Summary.ReviewStep) {assert.ok(html.includes('Kia K5')); assert.ok(html.includes('Matte finish')); assert.ok(html.includes('delicate finishes noted'));}
+ }
+ const estimate=render(React.createElement(Summary.EstimatePanel,{draft}));
+ assert.ok(estimate.includes(money(makePriceBook({}).pkg('precision',size.id))));
+ assert.ok(estimate.includes('Price breakdown &amp; terms'));
+ assert.ok(estimate.includes('Routine Care interest'));
+ assert.ok(!estimate.includes('<details open'));
+ assert.ok(needsAssessment(draft));
+}
+for(let step=0;step<4;step++) assert.ok(Object.keys(stepErrors(step,EMPTY_DRAFT)).length>0);
+const confirmation=render(React.createElement(Summary.Confirmation,{reference:'TF-ABC123',name:'Fixture',assessment:true}));
+assert.equal((confirmation.match(/\brequest-check\b/g)||[]).length,1);
+assert.ok(confirmation.includes('Request received'));
+assert.ok(confirmation.includes('TF-ABC123'));
+assert.ok(confirmation.includes('not confirmed yet'));
+const pageSource=fs.readFileSync('src/pages/BookPage.tsx','utf8');
+assert.ok(pageSource.indexOf("if ('error' in result)")<pageSource.indexOf('setDone({ reference: result.reference'));
+assert.ok(pageSource.includes('if (done)'));
+assert.ok(pageSource.includes('aria-current={i === step'));
 const Finder = load('src/components/home/DetailFinder.tsx').default;
 for (const size of VEHICLE_SIZES) {
  for (const need of ['both','interior','exterior','maintain']) {

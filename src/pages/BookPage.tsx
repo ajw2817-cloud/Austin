@@ -109,7 +109,7 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
     setStep(n);
     setReturnToReview(fromReview);
     setShowErrors(false);
-    topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    topRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   };
 
   const advance = (target: number) => {
@@ -196,11 +196,11 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
   }
 
   return (
-    <section className="px-5 pb-24 pt-32 sm:px-8 sm:pt-40">
+    <section className="booking-flow px-5 pb-24 pt-28 sm:px-8 sm:pt-36">
       <div ref={topRef} className="mx-auto max-w-site scroll-mt-28">
         <div className="anim-fade-up text-center">
           <p className="eyebrow">Book your detail</p>
-          <h1 className="mt-4 text-[38px] font-medium text-ivory sm:text-[52px]">Request an appointment</h1>
+          <h1 className="mt-3 text-[32px] font-medium text-ivory sm:text-[44px]">Request an appointment</h1>
           <p className="mx-auto mt-4 max-w-xl text-mist">
             A few quick steps. {user ? 'Your progress is saved to your account.' : 'Your progress is saved on this device.'}
           </p>
@@ -208,7 +208,7 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
 
         {greeting && <WelcomeBack greeting={greeting} onResume={resume} onFresh={startFresh} onDismiss={() => setGreeting(null)} />}
 
-        <ol className="mx-auto mt-10 flex max-w-3xl items-center gap-2" aria-label="Booking steps">
+        <ol className="mx-auto mt-6 flex max-w-3xl items-center gap-2" aria-label="Booking steps">
           {STEPS.map((label, i) => (
             <li key={label} className="flex flex-1 flex-col items-center gap-2">
               <button
@@ -216,20 +216,20 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
                 onClick={() => i < step && goTo(i)}
                 disabled={i > step}
                 aria-current={i === step ? 'step' : undefined}
-                className={`h-1.5 w-full rounded-full transition-colors duration-500 ${i < step ? 'bg-champagne-300 hover:bg-champagne-200' : i === step ? 'bg-champagne-300/60' : 'bg-champagne-300/15'}`}
+                className="flex min-h-[44px] w-full items-center rounded-lg px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne-200"
                 aria-label={`Step ${i + 1}: ${label}`}
-              />
+              ><span className={`h-1.5 w-full rounded-full transition-colors duration-150 motion-reduce:transition-none ${i < step ? 'bg-champagne-300' : i === step ? 'bg-champagne-200' : 'bg-champagne-300/20'}`} /></button>
               <span className={`hidden font-label text-[13px] sm:block ${i === step ? 'text-ivory' : 'text-mist/70'}`}>{label}</span>
             </li>
           ))}
         </ol>
         <p className="mt-3 text-center font-label text-[14px] text-mist sm:hidden">Step {step + 1} of {STEPS.length}: {STEPS[step]}</p>
 
-        <div className="mt-10 grid items-start gap-8 lg:grid-cols-[1fr_360px]">
+        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="space-y-4">
             <MobileEstimate draft={draft} />
-            <div className="surface surface-solid p-6 sm:p-10">
-              <div key={step} className="anim-fade-up">
+            <div className="rounded-3xl border border-champagne-300/25 bg-[#081b14]/90 p-5 shadow-[0_20px_60px_-40px_rgba(0,0,0,0.8)] backdrop-blur-sm sm:p-8">
+              <div key={step} className="finder-step">
                 {step === 0 && <VehicleStep draft={draft} update={update} errors={errors} />}
                 {step === 1 && <DetailStep draft={draft} update={update} errors={errors} />}
                 {step === 2 && <ScheduleStep draft={draft} update={update} errors={errors} />}

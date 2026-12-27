@@ -99,11 +99,18 @@ function EstimateBreakdown({ draft }: { draft: BookingDraft }) {
 }
 
 export function EstimatePanel({ draft }: { draft: BookingDraft }) {
+  const prices = usePrices();
+  const service = getService(draft.packageId);
   return (
-    <aside aria-label="Your estimate" className="surface surface-solid p-6 sm:p-7">
+    <aside aria-label="Your estimate" className="rounded-2xl border border-champagne-300/25 bg-[#081b14]/95 p-6">
       <p className="eyebrow">Your estimate</p>
-      <EstimateBreakdown draft={draft} />
-      <p className="mt-5 text-[13px] text-mist/80">Nothing is charged when you send a request.</p>
+      <p className="mt-3 text-ivory">{getSize(draft.sizeId).label}</p>
+      {service && <p className="mt-2 font-display text-[32px] text-ivory">{money(draftEstimate(draft, prices).total)} <span className="font-label text-[13px] text-mist">before tax</span></p>}
+      <details className="mt-4">
+        <summary className="min-h-[44px] cursor-pointer py-3 text-champagne-200">Price breakdown &amp; terms</summary>
+        <EstimateBreakdown draft={draft} />
+      </details>
+      <p className="mt-4 text-[13px] text-mist">Nothing is charged when you send a request.</p>
     </aside>
   );
 }
@@ -121,14 +128,14 @@ export function MobileEstimate({ draft }: { draft: BookingDraft }) {
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls={id} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left">
           <span className="min-w-0">
             <span className="block font-label text-[11px] uppercase tracking-[0.2em] text-champagne-300">Your estimate</span>
-            <span className="block truncate text-[15px] text-ivory">{service ? service.name.replace('TWOFOLD ', '') : 'Choose a detail'}</span>
+            <span className="block text-[14px] leading-relaxed text-ivory">{service ? service.name.replace('TWOFOLD ', '') : 'Choose a detail'}</span>
           </span>
           <span className="flex shrink-0 items-center gap-3">
-            {service && <span className="font-display text-[24px] text-ivory">{money(est.total)}</span>}
+            {service && <span className="text-right"><span className="block font-display text-[24px] text-ivory">{money(est.total)}</span><span className="block text-[11px] text-mist">before tax</span></span>}
             <ChevronDown className={`h-5 w-5 text-champagne-200 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
           </span>
         </button>
-        <div id={id} className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+        <div id={id} hidden={!open}>
           <div className="min-h-0 max-h-[60vh] overflow-y-auto">
             <div className="border-t border-champagne-300/15 px-5 pb-5">
               <EstimateBreakdown draft={draft} />
@@ -167,7 +174,7 @@ export function ReviewStep({ draft, goTo }: { draft: BookingDraft; goTo: (step: 
           <div key={s.title} className="rounded-2xl border border-champagne-300/15 bg-ink/40 p-5">
             <div className="flex items-center justify-between">
               <p className="eyebrow">{s.title}</p>
-              <button type="button" onClick={() => goTo(s.step)} className="inline-flex items-center gap-1.5 font-label text-[14px] text-champagne-200 hover:text-ivory">
+              <button type="button" onClick={() => goTo(s.step)} className="inline-flex min-h-[44px] items-center gap-1.5 px-2 font-label text-[14px] text-champagne-200 hover:text-ivory">
                 <Pencil className="h-3.5 w-3.5" /> Edit
               </button>
             </div>
@@ -185,8 +192,8 @@ export function ReviewStep({ draft, goTo }: { draft: BookingDraft; goTo: (step: 
 
 export function Confirmation({ reference, name, assessment }: { reference: string; name: string; assessment: boolean }) {
   return (
-    <div className="anim-fade-up surface surface-solid mx-auto max-w-2xl p-8 text-center sm:p-12">
-      <CheckCircle2 className="mx-auto h-14 w-14 text-champagne-300" />
+    <div role="status" className="surface surface-solid mx-auto max-w-2xl p-8 text-center sm:p-12">
+      <CheckCircle2 aria-hidden="true" className="request-check mx-auto h-16 w-16 text-champagne-200" strokeWidth={1.5} />
       <h1 className="mt-6 text-[36px] font-medium text-ivory sm:text-[44px]">Request received</h1>
       <p className="mt-4 text-mist">
         Thank you{name ? `, ${name.split(' ')[0]}` : ''}. Your appointment is not confirmed yet. One of us will review your vehicle details and reach out to confirm your price and start time{assessment ? ', including an itemized quote for your approval' : ''}.
