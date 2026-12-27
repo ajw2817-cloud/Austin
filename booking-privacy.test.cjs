@@ -64,6 +64,57 @@ const privateKeys = ['name', 'phone', 'email', 'addressLine', 'vehicleMake', 've
 const assertClean = (draft) => privateKeys.forEach((key) => assert.notEqual(draft[key], A[key]));
 const render = () => renderToStaticMarkup(React.createElement(Book, { search: '?package=precision&size=suv2&plan=three-weeks' }));
 (async () => {
+  const priceModule = load('@/lib/prices');
+  const originalPrices = priceModule.usePrices;
+  priceModule.usePrices = () => pricing.DEFAULT_PRICE_BOOK;
+  const summary = load('@/components/book/BookSummary');
+  const History = load('@/components/account/BookingHistory').default;
+  const attemptModule = load('@/lib/bookingAttempt');
+  const originalSubmit = attemptModule.submitReviewedRequest;
+  const payloads = [];
+  attemptModule.submitReviewedRequest = async (payload) => { payloads.push(payload); return { reference: 'TF-TEST01' }; };
+  const findButton = (node) => {
+    if (!node || typeof node !== 'object') return null;
+    if (node.type === 'button') return node;
+    for (const child of React.Children.toArray(node.props?.children)) { const found = findButton(child); if (found) return found; }
+    return null;
+  };
+  try {
+    for (const size of ['sedan', 'suv2', 'suv3', 'truck']) {
+      const profile = { ...profileCar, vehicle_size: size };
+      for (const service of ['precision', 'precision-plus']) {
+        const filled = customer.fillFromProfile({ ...booking.EMPTY_DRAFT, packageId: service }, profile);
+        const expected = pricing.money(pricing.DEFAULT_PRICE_BOOK.pkg(service, size));
+        const estimateHtml = renderToStaticMarkup(React.createElement(summary.EstimatePanel, { draft: filled }));
+        assert.ok(estimateHtml.includes(expected));
+        assert.ok(renderToStaticMarkup(React.createElement(summary.MobileEstimate, { draft: filled })).includes(expected));
+        assert.ok(renderToStaticMarkup(React.createElement(summary.ReviewStep, { draft: filled, goTo() {} })).includes('2024 Toyota Highlander'));
+        const r = { reference: 'TF-TEST01', status: 'completed', created_at: '2026-12-20', preferred_date: '2026-12-20', preferred_window: 'morning', scheduled_at: null, vehicle_year: '2024', vehicle_make: 'Toyota', vehicle_model: 'Highlander', vehicle_size: size, package_id: service, addon_ids: [], condition: 'light', address_line: 'Fictional driveway', city: 'Lakeland', zip: '33801', access_notes: '', estimate_total: 1, quoted_total: null };
+        let clicked;
+        const tree = History({ requests: [r], onBookAgain: (request) => { clicked = request; } });
+        findButton(tree).props.onClick();
+        assert.equal(clicked, r);
+        const again = customer.draftFromRequest(clicked, { ...profile, vehicle_size: size === 'sedan' ? 'truck' : 'sedan' });
+        assert.equal(again.sizeId, size);
+        assert.equal(again.vehicleYear, '2024');
+        assert.equal(again.vehicleMake, 'Toyota');
+        assert.equal(again.vehicleModel, 'Highlander');
+        assert.equal(again.preferredDate, '');
+        assert.ok(renderToStaticMarkup(React.createElement(summary.EstimatePanel, { draft: again })).includes(expected));
+        assert.ok(renderToStaticMarkup(React.createElement(History, { requests: [r], onBookAgain() {} })).includes(`Book again · ${expected}`));
+        await booking.submitBooking(again, pricing.DEFAULT_PRICE_BOOK, 'A');
+        const payload = payloads.at(-1);
+        assert.equal(payload.vehicle_size, size);
+        assert.equal(payload.vehicle_model, 'Highlander');
+        assert.equal(payload.estimate_subtotal, pricing.DEFAULT_PRICE_BOOK.pkg(service, size));
+        assert.equal(payload.estimate_total, pricing.DEFAULT_PRICE_BOOK.pkg(service, size));
+      }
+    }
+  } finally {
+    priceModule.usePrices = originalPrices;
+    attemptModule.submitReviewedRequest = originalSubmit;
+  }
+  console.log('PASS: four saved-profile sizes × two packages; rendered estimates, real Book Again button callback, exact past identity/size despite conflicting profile, fresh date, and captured fictional request payload match current rates. No provider calls.');
   localStorage.setItem('twofold-booking-draft', JSON.stringify(A)); localStorage.setItem('twofold-booking-step', '4');
   assertClean(booking.loadDraft('B')); assert.equal(localStorage.getItem('twofold-booking-draft'), null);
   booking.saveDraft(A, 'A'); booking.saveStep(4, 'A'); assert.equal(booking.loadDraft('A').name, A.name); assert.equal(booking.loadStep('A'), 4);
