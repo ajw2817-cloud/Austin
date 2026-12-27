@@ -3,7 +3,7 @@
 ## Product intent & audience
 
 - Premium mobile-only car detailing booking app (Twofold Precision Auto Detailing), Lakeland & Polk County; mobile driveway service — water/power supplied by TWOFOLD, never drop-off
-- Two surfaces: customer booking flow (My Garage, packages, request appointment) and owner/HQ management (job sheets, notifications, two-owner signoff, Needs attention/vehicle/filters — V59)
+- Two surfaces: customer booking flow (My Garage, packages, request appointment) and owner/HQ management (job sheets, notifications, needs attention/vehicle/filters — V59)
 - Referral program ("Twofold Club") plus earned loyalty tiers (Emerald/Champagne/Black Label in `src/data/club.ts`), distinct from paid maintenance plans (2/3/4-week cadences, vehicle-eligibility rules)
 - Bolt stays coordination-only toward private implementation `van-glow-booking-studio` (no edits/publishing/data access there)
 - Austin's standing rule: research weak spots and compare with better experiences, but never change the existing design
@@ -18,7 +18,7 @@
 
 - Stack: Vite + React, JSX, Tailwind, Lucide React only; `@/` alias to `src/`
 - Palette: midnight-emerald showroom surfaces, champagne accents/actions, warm ivory text, matte charcoal; warm Florida driveway imagery with real detailing gear
-- Homepage hero intact through V54–V59: metallic cards, collection layout retained; no dark page-wide veil; emerald reserved for garage interior; approved scenes `GarageEntrance.tsx` → `/scenes/hero-gold-studio.png` → `/scenes/emerald-showroom-depth.jpg`
+- Homepage hero intact through V54–V60: metallic cards, collection layout retained; no dark page-wide veil; emerald reserved for garage interior; approved scenes `GarageEntrance.tsx` → `/scenes/hero-gold-studio.png` → `/scenes/emerald-showroom-depth.jpg`
 - Packages: Interior Only → Full Detail → Premium Full rows, vehicle-based prices, expandable inclusions; Routine Care cadence links carry size/cadence/initial-detail explicitly in hrefs, independent of stale device defaults
 - Interaction: user-opened details glide ~180ms with fade; reduced motion opens instantly; restraint over animation; avoid zoom/parallax, carousels, animated prices, holiday styling
 - Reuse `PackageCard.tsx`, `BookSummary.tsx` `ReviewStep`, `PrecisionCompare.tsx`; simplify `Collections.tsx`
@@ -31,20 +31,22 @@
 - Maintenance pricing must match selected vehicle everywhere; pay-per-visit basis and cadences preserved; no price/benefit/eligibility policy changes
 - Initial detail kept separate from per-visit maintenance; first-visit vs already-qualified path stated truthfully; maintenance eligibility always requires owner review; no live bookings/payments
 - HQ job continuity: appointment carries the service, vehicle, inclusions, pre-tax quote the customer reviewed; later catalog changes never silently substitute
-- Two-owner completion: **Austin checked** / **Jayden checked** with times; "Signed off twice" only when both complete
-- V57 privacy fix (completed): drafts/profile scoped to verified current actor/session; legacy unbound drafts quarantined; stale async callbacks can't confirm or auto-save prior account's data; guest→sign-in never adopts another customer's fields
-- Pending-attempt guard (saved ref): no false success, no new submission while outcome unknown, generic recovery notice; no guest lookup or disclosure of prior reference
-- V59 stale-edit correction (completed): atomic update in `src/lib/owner.ts` `updateBooking` + `RequestDrawer.tsx` via revision/updated_at predicate; fail closed on conflict; save only intentionally edited fields; conflicts surface reload/review while unsaved proposals stay local; duplicate/out-of-order saves can't replace newer local state; no fake sent/delivered; role/auth gate intact; no schema/RLS/pricing/signoff changes or new deps
-- Conflict UX (current pass): distinct stale-edit alert banner inside `RequestDrawer` shows side-by-side recorded vs proposed values (price, date, status, notes, follow-up details); reload/review safeguards intact
-- HQ audit trail (current pass): collapsible recent-updates view in owner dashboard listing exact revision and manual follow-up timestamps per visit; presents latest recorded values only — explicitly not a complete historical log, no recorded editor identity, no delivery proof claims
+- V57 privacy fix (completed): drafts/profile reads/writes scoped to verified current actor/session; legacy unbound drafts quarantined; stale async callbacks can't confirm or auto-save prior account's data; guest→sign-in never adopts another customer's fields
+- Pending-attempt guard: no false success, no new submission while outcome unknown, generic recovery notice; no guest lookup or disclosure of prior reference
+- V59 stale-edit correction (completed): atomic update in `src/lib/owner.ts` `updateBooking` + `RequestDrawer.tsx` using revision/updated_at or exact expected-field predicate; fail closed on missing/conflicting result; save only intentionally edited fields; conflicts show reload/review while unsaved proposals stay local
+- **TWOFOLD Standard (clarified V60)**: ONE shared final inspection/checklist per exact vehicle/visit, completed together, then Austin and Jayden each confirm/check off once — never two separate steps, forms, lengthy inspections, or duplicate mandatory entry. Elegant and quick, in the existing HQ job sheet/drawer, one clear action per distinct signed-in owner, visible progress (0/2, 1/2, "Signed off twice" only when legitimately recorded)
+- **V60 verification-block (completed, bounded)**: verified schema/types have no durable shared checklist, owner confirmations, or server completion guard. `owner.ts` `NEXT_STATUS` scheduled→completed + `RequestDrawer` advance path could mark completed without either confirmation; fix blocks new completion in HQ and labels existing completed visits unverified — separate unverified administrative status from verified TWOFOLD sign-off, never fake receipts
+- Owner access bound to actual active session; re-checked on account/session change (OwnerPage guard); stale async results ignored — prevents stale owner claims
+- Shared-checklist sign-off requires durable checklist storage + separate authenticated confirmations + server completion guard; minimal migration proposal recorded separately for owner approval; no schema/RLS/permission changes or live provider calls in bounded passes
 - Preserve owner sign-in/auth and secure storage references — never store secrets; backend storage survives UI rollbacks
-- Bounded-pass discipline: no real data, live API calls, publishing, redeploy, new deps/branches; isolated mocked fixtures only; stop after the bounded pass
+- Bounded-pass discipline: no real data, live API calls, publishing, redeploy, new deps/branches; isolated mocked fixtures only; save reversible checkpoints; stop after the bounded pass
 
 ## Open questions & assumptions
 
-- V57 privacy fix verified only via extracted-source/mocked fixtures; real-browser and concurrent/multi-device session behavior unverified
+- Durable two-owner sign-off unavailable without approved storage changes; proposed minimal migration (shared checklist, per-owner confirmations, server completion guard) awaits owner approval
+- V60 block fix verified only via fictional fixtures (session changes, blocked completion, stale edits, privacy, recovery); same-person double tap, distinct-owner, A→B/sign-out, concurrent owners, exact-visit isolation, cancelled visit, refresh-and-repeat flows need real-browser verification
+- V57 privacy fix verified only via mocked fixtures; real-browser and concurrent/multi-device session behavior unverified
 - V59 stale-edit fix verified only via fictional A/B fixtures; live HQ concurrency unverified
-- Current-pass additions (conflict banner, recent-updates view) verified only via fictional presentation/concurrency mocks; browser appearance and live-data behavior unverified
 - V54 unverified visually/sign-in: Back behavior, EN/ES layout at 320/390/1440, reduced motion, approved-eligibility flow
 - Whether the approved driveway photo shows the natural Florida driveway and gear — unverified
 - Private HQ implementation handoff brief `docs/TWOFOLD-Bolt-Master-Brief.md` on `design/bolt-v43-handoff` still unread; handoffs remain proposals
