@@ -94,7 +94,7 @@ for (const size of VEHICLE_SIZES) {
 }
 const packageSource=fs.readFileSync('src/components/ui/PackageCard.tsx','utf8');
 const entryCss=fs.readFileSync('src/index.css','utf8');
-assert.match(packageSource,/<span className="package-service-name">\{service.name\}<\/span>/);
+assert.match(packageSource,/<h3 className="package-service-name[^\"]*">\{service.name\}<\/h3>/);
 assert.equal((packageSource.match(/<CountUp value=\{price\}/g)||[]).length,1);
 assert.match(entryCss,/\.collection-entry \.pkg-card \.package-service-name \{ order: -2;/);
 assert.match(entryCss,/\.collection-entry \.pkg-card \.package-price \{ order: -1;/);

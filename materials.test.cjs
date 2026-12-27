@@ -61,6 +61,20 @@ assert.doesNotMatch(fs.readFileSync('src/components/layout/HolidayLayer.tsx','ut
 const card=fs.readFileSync('src/components/ui/PackageCard.tsx','utf8');
 assert.ok(card.indexOf('SpecRow label="Covers"')>card.indexOf('id={detailsId}'));
 assert.match(card,/highlights\.slice\(0, 4\)/);
+assert.equal((card.match(/Choose This Detail/g)||[]).length,1);
+assert.ok(card.indexOf('Choose This Detail')<card.indexOf('aria-controls={detailsId}'));
+assert.ok(card.indexOf('{service.difference}')>card.indexOf('id={detailsId}'));
+assert.doesNotMatch(card,/Signature care/);
+assert.match(card,/<h3[^>]*>\{service.name\}<\/h3>/);
+assert.match(css,/\.pkg-card \.package-price \.gilded \* \{\s*text-shadow: none/);
+assert.match(css,/color: #ebd49a;\s*background-image: none/);
+assert.match(css,/@supports \(\(background-clip: text\)/);
+assert.match(css,/@media \(forced-colors: active\)/);
+for(const tone of ['#f5e9c8','#ddbb6e','#ebd49a']){
+ const background=blend([10,10,11],blend([235,212,154],blend([30,30,29],[255,255,255],.58),.1),.58);
+ assert.ok(contrast(rgb(tone),background)>=3,'Large price gradient on worst-case localized backing');
+}
+
 assert.ok(fs.readFileSync('src/App.tsx','utf8').includes("scenes: ['platform', 'showroom', 'sunset']"));
 assert.ok(fs.readFileSync('src/components/layout/GarageEntrance.tsx','utf8').includes('SCENE_IMAGE.lakeside'));
 console.log(`PASS: ${count} declared/composited material contrast and finish checks; all five identities, unchanged mobile price ordering and exterior/indoor scene sources. Not screenshot, computed-browser, EN/ES or authenticated HQ evidence.`);

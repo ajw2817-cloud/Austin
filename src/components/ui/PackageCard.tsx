@@ -30,7 +30,6 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
   const featured = !!service.recommended;
   const holiday = useActiveHoliday();
   const skin = packageSkin(holiday?.id, service.id);
-  const SkinIcon = skin?.icon;
   const finish = finishFor(service.id);
   const premiumScope = service.scope.filter((group) => ['Upholstery care', 'Upgraded finishing'].includes(group.area)).flatMap((group) => [group.items[0], group.items[2]]).filter(Boolean);
   const highlights = finish.blackLabel ? premiumScope : service.highlights;
@@ -70,26 +69,10 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
               </span>
             </span>
           </div>
-          {featured && <span className="font-label text-[11px] uppercase tracking-[0.12em] text-[rgb(var(--pkg))]">Signature care</span>}
         </div>
 
-        {skin && SkinIcon ? (
-          <>
-            <p className="mt-4 flex items-center gap-2 font-label text-[11px] uppercase tracking-[0.24em] text-[var(--holiday-accent)]">
-              <SkinIcon className="h-3.5 w-3.5" strokeWidth={1.75} />
-              {skin.collection}
-            </p>
-            <h3 className="mt-2 font-display text-[30px] font-medium leading-[1.2] tracking-[-0.02em] text-ivory sm:text-[32px]">{skin.name}</h3>
-            <p className="package-service-line mt-2 font-label text-[14px] leading-relaxed text-champagne-200">
-              <span className="package-service-name">{service.name}</span> <span className="package-subtitle text-mist">&middot; {service.subtitle}</span>
-            </p>
-          </>
-        ) : (
-          <>
-            <h3 className="package-service-name mt-6 font-display text-[30px] font-medium leading-[1.2] tracking-[-0.02em] text-ivory sm:text-[32px]">{service.name}</h3>
-            <p className="mt-2 font-label text-[14px] leading-relaxed text-champagne-200">{service.subtitle}</p>
-          </>
-        )}
+        <h3 className="package-service-name mt-6 font-display text-[30px] font-medium leading-[1.2] tracking-[-0.02em] text-ivory sm:text-[32px]">{service.name}</h3>
+        <p className="package-subtitle mt-2 font-label text-[14px] leading-relaxed text-champagne-200">{skin ? `${skin.name} · ${skin.collection}` : service.subtitle}</p>
 
         </div>
         <div className="package-price relative mt-8 rounded-2xl border border-[rgb(var(--pkg)/0.22)] bg-gradient-to-br from-[rgb(var(--pkg)/0.08)] to-ink/30 p-5">
@@ -104,10 +87,6 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
               <span className="block font-label text-ivory">{size.label}</span>
               before tax
             </div>
-          </div>
-          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[rgb(var(--pkg)/0.12)] pt-4 text-[14px] text-mist">
-            <span className="inline-flex items-center gap-2"><Users className="h-4 w-4 text-[rgb(var(--pkg))]" /> 2 detailers</span>
-            <span className="text-ivory/90">{service.hasInterior && service.hasExterior ? 'Inside & out' : service.hasInterior ? 'Interior care' : 'Exterior care'}</span>
           </div>
         </div>
 
@@ -127,8 +106,6 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
           ))}
         </ul>
 
-        <p className="mt-6 border-l border-[rgb(var(--pkg)/0.45)] pl-4 text-[14px] leading-relaxed italic text-mist">{service.difference}</p>
-
         {service.confirmFirst && (
           <p className="mt-4 flex gap-2 rounded-xl bg-warning-500/10 p-3 text-[14px] text-warning-300">
             <Info className="mt-0.5 h-4 w-4 shrink-0" /> {service.confirmFirst}
@@ -136,7 +113,10 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
         )}
 
         </div>
-        <div className="mt-auto pt-7">
+        <div className="pt-5">
+          <Link to={`/book?package=${service.id}&size=${size.id}`} className="btn-primary w-full">
+            Choose This Detail
+          </Link>
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
@@ -156,6 +136,9 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
           >
             <div className="overflow-hidden">
               <div className="pb-6">
+                <p className="mb-4 flex items-center gap-2 text-[14px] text-mist"><Users className="h-4 w-4 text-champagne-200" />2 detailers · {service.hasInterior && service.hasExterior ? 'Inside & out' : service.hasInterior ? 'Interior care' : 'Exterior care'}</p>
+                <p className="mb-4 text-[14px] italic text-mist">{service.difference}</p>
+                {skin && <p className="mb-4 text-[14px] text-mist">{service.subtitle}</p>}
                 <dl className="mb-5">
                   <SpecRow label="Covers">{featuresOf(service).join(' · ')}</SpecRow>
                 </dl>
@@ -231,9 +214,6 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
               </div>
             </div>
           </div>
-          <Link to={`/book?package=${service.id}&size=${size.id}`} className="btn-primary w-full">
-            Choose This Detail
-          </Link>
           {service.category !== 'maintenance' && (
             <Link
               to={`/memberships?size=${size.id}#maintenance`}

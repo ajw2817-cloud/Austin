@@ -261,7 +261,9 @@
   }
   @media (min-width: 1024px) {
     .pkg-card { -webkit-backdrop-filter: blur(16px) saturate(1.15) brightness(0.78); backdrop-filter: blur(16px) saturate(1.15) brightness(0.78); }
-    .pkg-card .package-heading { display: block; min-height: 164px; }
+  }
+  @media (min-width: 640px) {
+    .pkg-card .package-heading { display: block; min-height: 190px; }
   }
   .pkg-card-featured:hover {
     border-color: rgba(221,187,110,0.65);
@@ -545,4 +547,29 @@ a:hover > .logo-hat { transform: rotate(-14deg) translateY(-2px); }
     transition-duration: 0.01ms !important;
   }
   .reveal { opacity: 1; transform: none; }
+}
+
+.pkg-card .package-price .gilded,
+.pkg-card .package-price .gilded * {
+  text-shadow: none;
+}
+.pkg-card .package-price .gilded {
+  color: #ebd49a;
+  background-image: none;
+}
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .pkg-card .package-price .gilded {
+    background-image: linear-gradient(100deg, #f5e9c8 0%, #ddbb6e 40%, #ebd49a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+@media (forced-colors: active) {
+  .pkg-card .package-price .gilded,
+  .pkg-card .package-price .gilded * {
+    background-image: none;
+    color: CanvasText;
+    -webkit-text-fill-color: CanvasText;
+  }
 }
