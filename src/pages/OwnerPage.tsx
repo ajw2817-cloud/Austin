@@ -10,14 +10,20 @@ type Access = 'checking' | 'owner' | 'denied' | 'error';
 
 export default function OwnerPage() {
   const { session, loading } = useSession();
-  const [access, setAccess] = useState<Access>('checking');
-  const userId = session?.user.id;
+  const [permission, setPermission] = useState<{ session: typeof session; access: Access }>({ session: null, access: 'checking' });
+  const access = permission.session === session ? permission.access : 'checking';
 
   useEffect(() => {
-    if (!userId) return;
-    setAccess('checking');
-    claimOwner().then((ok) => setAccess(ok === null ? 'error' : ok ? 'owner' : 'denied'));
-  }, [userId]);
+    let active = true;
+    if (loading || !session) return;
+    setPermission({ session, access: 'checking' });
+    claimOwner().then((ok) => {
+      if (active) setPermission({ session, access: ok === null ? 'error' : ok ? 'owner' : 'denied' });
+    }).catch(() => {
+      if (active) setPermission({ session, access: 'error' });
+    });
+    return () => { active = false; };
+  }, [session, loading]);
 
   if (loading || (session && access === 'checking')) {
     return (
@@ -28,7 +34,7 @@ export default function OwnerPage() {
   }
 
   if (!session) return <OwnerLogin />;
-  if (access === 'owner') return <Dashboard userId={session.user.id} email={session.user.email ?? ''} />;
+  if (access === 'owner') return <Dashboard key={session.user.id} userId={session.user.id} email={session.user.email ?? ''} />;
 
   return (
     <div className="flex min-h-screen items-center justify-center px-5">

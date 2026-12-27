@@ -170,6 +170,13 @@ export default function RequestDrawer({ booking, reviewUrl, onClose, onSaved, on
           ))}
         </dl>
 
+        <section aria-label="Shared final inspection" className="mt-6 rounded-2xl border border-champagne-300/15 bg-ink/40 p-5">
+          <p className="eyebrow">Shared final inspection</p>
+          <p className="mt-3 text-[14px] leading-relaxed text-ivory">One shared checklist for this exact visit and vehicle, completed together. Austin and Jayden must each confirm once with their own signed-in account.</p>
+          <p className="mt-3 text-[14px] leading-relaxed text-mist">Verified sign-off is unavailable: shared checklist storage, individual confirmation records and a server completion guard are not connected. No confirmation count can be verified. New completion is blocked here; this does not enforce completion outside this app.</p>
+          {b.status === 'completed' && <p className="mt-3 text-[14px] leading-relaxed text-warning-300">This existing completed status is administrative only, not proof of TWOFOLD sign-off. Manual follow-up records remain separate.</p>}
+        </section>
+
         <div className="mt-6 rounded-2xl border border-champagne-300/15 bg-ink/40 p-5">
           <p className="eyebrow">Manage</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">

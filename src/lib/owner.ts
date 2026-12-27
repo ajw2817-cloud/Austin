@@ -51,7 +51,7 @@ export const STATUS_META: Record<BookingStatus, { label: string; tone: string }>
   quoted: { label: 'Quote sent', tone: 'border-champagne-300/40 bg-champagne-300/10 text-champagne-200' },
   approved: { label: 'Approved', tone: 'border-emerald-400/50 bg-emerald-400/10 text-emerald-200' },
   scheduled: { label: 'Scheduled', tone: 'border-success-500/50 bg-success-500/10 text-success-300' },
-  completed: { label: 'Completed', tone: 'border-platinum/30 bg-platinum/10 text-ivory' },
+  completed: { label: 'Completed · unverified', tone: 'border-platinum/30 bg-platinum/10 text-ivory' },
   cancelled: { label: 'Cancelled', tone: 'border-danger-500/40 bg-danger-500/10 text-danger-300' },
 };
 
@@ -59,7 +59,6 @@ export const NEXT_STATUS: Partial<Record<BookingStatus, { to: BookingStatus; lab
   requested: { to: 'quoted', label: 'Mark quote sent' },
   quoted: { to: 'approved', label: 'Customer approved' },
   approved: { to: 'scheduled', label: 'Confirm schedule' },
-  scheduled: { to: 'completed', label: 'Mark completed' },
 };
 
 const GENERIC = 'Something went wrong. Please try again.';
@@ -102,6 +101,7 @@ export async function fetchBooking(id: string): Promise<{ data: BookingRequest }
 }
 
 export async function updateBooking(expected: BookingRequest, patch: BookingUpdate): Promise<BookingSaveResult> {
+  if (patch.status === 'completed') return { error: 'Verified completion is unavailable: this visit needs one shared final checklist and separate authenticated Austin and Jayden confirmations recorded by the server.', uncertain: false };
   const conflict = { error: 'This visit changed or is no longer available. Reload and review it before saving. Your proposed changes are still here.', uncertain: false };
   if (!expected.updated_at || !Number.isFinite(Date.parse(expected.updated_at)) || EDIT_FIELDS.some((field) => expected[field] === undefined)) return conflict;
   if (patch.review_requested_at && (expected.status !== 'completed' || expected.review_requested_at !== null)) return conflict;

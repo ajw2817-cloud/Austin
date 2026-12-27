@@ -28,6 +28,15 @@ new Function('require','module','exports',code)(id => id.includes('supabase') ? 
 const {updateBooking,fetchBooking} = mod.exports;
 const original = {id:'fictional-1', updated_at:'2026-12-27T10:00:00.000Z', status:'approved',quoted_total:249,scheduled_at:'2027-01-02T12:00:00.000Z',owner_notes:'',review_requested_at:null};
 (async()=>{
+  for (const status of ['scheduled','cancelled','completed']) {
+    rows=[{...clone(original),status}]; const before=writes;
+    const blocked=await Promise.all([updateBooking(clone(rows[0]),{status:'completed'}),updateBooking(clone(rows[0]),{status:'completed'})]);
+    assert.ok(blocked.every(result=>'error' in result && !result.uncertain));
+    assert.equal(writes,before); assert.equal(rows[0].status,status);
+    assert.ok('error' in await updateBooking(clone(rows[0]),{status:'completed'}));
+  }
+  assert.equal(mod.exports.NEXT_STATUS.scheduled,undefined);
+  assert.match(mod.exports.STATUS_META.completed.label,/unverified/);
   rows=[clone(original)];
   const a=clone(original), b=clone(original);
   assert.ok('data' in await updateBooking(a,{quoted_total:349,scheduled_at:'2027-01-03T12:00:00.000Z',status:'scheduled'}));
