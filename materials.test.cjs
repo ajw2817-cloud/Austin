@@ -25,6 +25,28 @@ for(const [id,name,no] of [['second-nature','Emerald','01'],['first-impression',
 }
 const css=fs.readFileSync('src/index.css','utf8');
 assert.match(css,/blur\(4px\) saturate\(0.95\)/);
+const block=selector=>css.slice(css.indexOf(`  ${selector} {`),css.indexOf('\n  }',css.indexOf(`  ${selector} {`)));
+const primary=block('.btn-primary');
+assert.ok(primary.includes('#ebd49a 0%, #ddbb6e 45%, #c9a24b 100%'));
+assert.ok(primary.includes('rgba(221,187,110,0.55)'));
+for(const stop of ['#ebd49a','#ddbb6e','#c9a24b'])assert.ok(contrast(rgb(colors.ink),rgb(stop))>=4.5);
+const featured=block('.pkg-card-featured');
+for(const cue of ['rgba(221,187,110,0.10)','rgba(22,20,17,0.58)','rgba(12,12,13,0.66)','rgba(8,8,9,0.76)','rgba(221,187,110,0.50)'])assert.ok(featured.includes(cue));
+const black=block('.pkg-card-black');
+for(const cue of ['rgba(235,212,154,0.10)','rgba(10,10,11,0.68)','rgba(4,4,5,0.80)','inset 0 0 0 4px','inset 0 0 0 5px'])assert.ok(black.includes(cue));
+assert.match(css,/blur\(4px\) saturate\(1.15\) brightness\(0.78\)/);
+assert.match(css,/background: rgba\(6,9,9,0.55\)/);
+for(const [tone,opacity,glow] of [[[22,20,17],.58,[221,187,110]],[[10,10,11],.68,[235,212,154]]]){
+ const background=blend([6,9,9],blend(glow,blend(tone,[255*.78,255*.78,255*.78],opacity),.1),.55);
+ for(const [hex,alpha] of [[colors.ivory,.9],[colors.mist,.7],[colors.champagne[200],1],[colors.champagne[300],.8]])assert.ok(contrast(blend(rgb(hex),background,alpha),background)>=4.5,`${hex}/${alpha} on signature glass`);
+ for(const id of ['precision','precision-plus']){
+  const finish=finishFor(id).rgb.split(' ').map(Number);
+  assert.ok(contrast(finish,background)>=4.5);
+  assert.ok(contrast(blend(finish,background,.85),background)>=3);
+ }
+}
+assert.match(css,/\*, \*::before, \*::after/);
+assert.match(css,/:focus-visible/);
 assert.match(css,/package-service-name \{ order: -2/);
 assert.match(css,/package-price \{ order: -1/);
 for(const no of ['01','02','03','04','05'])assert.ok(css.includes(`data-finish='${no}'`));
