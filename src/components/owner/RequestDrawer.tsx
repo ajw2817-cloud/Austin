@@ -25,6 +25,10 @@ export default function RequestDrawer({ booking: b, reviewUrl, onClose, onSaved,
   const [when, setWhen] = useState(toLocalInput(b.scheduled_at));
   const [notes, setNotes] = useState(b.owner_notes ?? '');
   const [busy, setBusy] = useState(false);
+  const [followUpAllowed, setFollowUpAllowed] = useState(false);
+  const [reviewOpened, setReviewOpened] = useState(false);
+
+  useEffect(() => { setReviewOpened(false); setFollowUpAllowed(false); }, [b.id]);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
@@ -68,8 +72,9 @@ export default function RequestDrawer({ booking: b, reviewUrl, onClose, onSaved,
 
   const sendReview = () => {
     if (!reviewUrl) return onOpenSettings();
+    if (!followUpAllowed || b.review_requested_at) return;
+    setReviewOpened(true);
     window.location.href = smsLink(b, reviewMessage(b, reviewUrl));
-    save({ review_requested_at: new Date().toISOString() }, 'Review request marked as sent.');
   };
 
   const windowLabel = TIME_WINDOWS.find((w) => w.id === b.preferred_window);
@@ -157,13 +162,28 @@ export default function RequestDrawer({ booking: b, reviewUrl, onClose, onSaved,
               <a key={t.label} href={smsLink(b, t.body)} className="chip">{t.label}</a>
             ))}
             {b.status === 'completed' && (
-              <button type="button" onClick={sendReview} className="chip">
-                <Star className="h-4 w-4" /> {b.review_requested_at ? 'Resend review request' : reviewUrl ? 'Ask for a review' : 'Add review link first'}
+              <button type="button" disabled={!!b.review_requested_at || (!!reviewUrl && !followUpAllowed)} onClick={sendReview} className="chip disabled:opacity-50">
+                <Star className="h-4 w-4" /> {b.review_requested_at ? 'Follow-up already recorded' : reviewUrl ? 'Open follow-up text' : 'Add review link first'}
               </button>
             )}
           </div>
-          {b.status === 'completed' && b.review_requested_at && (
-            <p className="mt-3 text-[13px] text-mist">Review request sent {formatSchedule(b.review_requested_at)}.</p>
+          {b.status === 'completed' && (
+            <div className="mt-5 border-t border-champagne-300/15 pt-5">
+              <p className="font-label text-ivory">Post-service follow-up</p>
+              <p className="mt-2 text-[14px] text-mist">Prepared automatically for completed records, not sent automatically. Confirm the service handoff and permission to contact before sending. Invite honest feedback from every customer, regardless of rating.</p>
+              {reviewUrl && <p className="mt-4 break-words rounded-xl bg-ink/40 p-4 text-[14px] leading-relaxed text-ivory">{reviewMessage(b, reviewUrl)}</p>}
+              {!b.review_requested_at && <label className="mt-4 flex items-start gap-3 text-[14px] text-ivory"><input type="checkbox" checked={followUpAllowed} onChange={(e) => setFollowUpAllowed(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[#DDBB6E]" />I have confirmed the completed handoff, permission to send this follow-up, and that it has not already been sent.</label>}
+              {reviewOpened && !b.review_requested_at && <button type="button" disabled={busy || !followUpAllowed} className="btn-ghost mt-4" onClick={async () => {
+                setBusy(true);
+                const result = await updateBooking(b.id, { review_requested_at: new Date().toISOString() });
+                setBusy(false);
+                if ('error' in result) { setMessage({ ok: false, text: result.error }); return; }
+                onSaved(result.data);
+                setReviewOpened(false);
+                setMessage({ ok: true, text: 'Your manual send confirmation was recorded. Delivery is not verified.' });
+              }}>I sent this message — record it</button>}
+              {b.review_requested_at && <p className="mt-3 text-[13px] text-mist">Follow-up recorded {formatSchedule(b.review_requested_at)}. Delivery is not verified; older entries may only reflect opening a text. Check your message history before contacting again.</p>}
+            </div>
           )}
         </div>
 

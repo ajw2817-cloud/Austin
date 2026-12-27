@@ -75,7 +75,7 @@ export default function PackagePicker({ packageId, sizeId, onChange }: Props) {
                 </span>
               </button>
 
-              <div className={`grid transition-[grid-template-rows] duration-500 ease-out ${selected ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+              <div className={`grid transition-[grid-template-rows] duration-[180ms] ease-out motion-reduce:transition-none ${selected ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
                 <div className="overflow-hidden">
                   <div className="border-t border-champagne-300/15 px-5 pb-6 pt-5">
                     <p className="text-[15px] text-ivory"><span className="font-label text-champagne-200">Best for:</span> {s.bestFor}</p>

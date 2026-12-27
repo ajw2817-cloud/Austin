@@ -143,6 +143,7 @@ export function DetailStep({ draft, update, errors }: StepProps) {
                       {b.name} <span className="text-[12px] uppercase tracking-[0.16em] text-champagne-200">{on ? 'Added' : 'Enhancement set'}</span>
                     </span>
                     <span className="mt-1 block text-[14px] text-mist">{b.description}</span>
+                    <span className="mt-2 block text-[14px] text-champagne-200">{ids.some((id) => prices.addon(id) === null) ? 'Custom quote' : `From ${money(ids.reduce((total, id) => total + (prices.addon(id) ?? 0), 0))} before tax`} · No bundle discount applied</span>
                   </button>
                 );
               })}
@@ -194,7 +195,7 @@ export function DetailStep({ draft, update, errors }: StepProps) {
             );
           })}
         </div>
-        <p className="mt-3 flex items-center gap-2 text-[13px] text-mist"><Check className="h-4 w-4 text-success-300" /> Nothing is charged now. Routine Care is pay-per-visit with no subscription, and the member rate applies to scheduled Maintenance Details.</p>
+        <p className="mt-3 flex items-center gap-2 text-[13px] text-mist"><Check className="h-4 w-4 text-success-300" /> Nothing is charged now. Routine Care is pay-per-visit, before tax, with no subscription or automatic billing. Eligibility requires owner review. Any qualifying initial detail is quoted separately from future Maintenance Details; selecting a cadence does not discount this visit.</p>
       </div>
 
       <div className="mt-8">

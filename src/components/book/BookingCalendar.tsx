@@ -48,6 +48,14 @@ export default function BookingCalendar({ value, min, onChange, error }: Props) 
         </button>
       </div>
 
+      <div className="flex flex-wrap gap-2 border-b border-champagne-300/15 px-5 py-4">
+        {[0, 1, 2].map((offset) => {
+          const date = new Date(minDate);
+          date.setDate(date.getDate() + offset);
+          const key = iso(date);
+          return <button key={key} type="button" aria-pressed={key === value} className={`chip min-h-11 ${key === value ? 'border-champagne-300 text-champagne-100' : ''}`} onClick={() => { onChange(key); setView(new Date(date.getFullYear(), date.getMonth(), 1)); }}>{date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</button>;
+        })}
+      </div>
       <div className="p-3 sm:p-5">
         <div className="grid grid-cols-7 pb-2">
           {WEEKDAYS.map((d) => (
@@ -88,7 +96,7 @@ export default function BookingCalendar({ value, min, onChange, error }: Props) 
       <div className="flex items-center gap-3 border-t border-champagne-300/15 bg-ink/40 px-5 py-4 sm:px-6">
         <CalendarDays className="h-5 w-5 shrink-0 text-champagne-300" />
         <p className="text-[15px] text-ivory">
-          {selected ? selected.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : 'Choose any open day. We work 7 days a week.'}
+          {selected ? selected.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : 'Choose a preferred date. Availability and start time require owner confirmation.'}
         </p>
       </div>
       {error && <p role="alert" className="px-5 pb-4 text-[14px] text-danger-300 sm:px-6">{error}</p>}

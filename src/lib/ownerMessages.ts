@@ -24,4 +24,4 @@ export const reminderMessage = (b: BookingRequest) =>
   `Hi ${firstName(b)}, a friendly reminder from TWOFOLD: we will see you ${b.scheduled_at ? formatSchedule(b.scheduled_at) : 'soon'} for your ${car(b)}. Reply here if anything changes.`;
 
 export const reviewMessage = (b: BookingRequest, url: string) =>
-  `Hi ${firstName(b)}, thank you for choosing TWOFOLD. If you have a moment, we would appreciate an honest review of your experience: ${url} Thank you for supporting a local two-person team.`;
+  `Hi ${firstName(b)}, thank you for trusting TWOFOLD with your ${car(b)}. How did your detail feel? Reply with any feedback or questions about caring for your vehicle. If you would like to share your experience publicly, an honest review is always appreciated: ${url} Both are completely optional. Thank you, Austin & Jayden.`;

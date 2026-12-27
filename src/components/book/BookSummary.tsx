@@ -6,6 +6,7 @@ import { usePrices } from '@/lib/prices';
 import { CONDITION_FLAGS, needsAssessment, TIME_WINDOWS, type BookingDraft } from '@/lib/booking';
 import { PLANS } from '@/data/club';
 import { Link } from '@/lib/router';
+import PreparationGuide from '@/components/book/PreparationGuide';
 
 function draftEstimate(d: BookingDraft, book: PriceBook) {
   return buildEstimate({ serviceId: d.packageId, sizeId: d.sizeId, addonIds: d.addonIds }, book);
@@ -194,6 +195,7 @@ export function Confirmation({ reference, name, assessment }: { reference: strin
         <p className="font-label text-[13px] uppercase tracking-[0.24em] text-mist">Your reference</p>
         <p className="mt-1 font-display text-[32px] tracking-[0.08em] text-champagne-100">{reference}</p>
       </div>
+      <PreparationGuide open />
       <p className="mt-8 text-[15px] text-mist">Need to change something? Call or text {PHONE_DISPLAY} and mention your reference.</p>
       <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
         <a href={PHONE_SMS} className="btn-ghost"><MessageSquare className="h-4 w-4" /> Text us</a>

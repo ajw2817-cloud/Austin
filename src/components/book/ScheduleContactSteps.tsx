@@ -4,6 +4,7 @@ import { townForZip } from '@/data/serviceArea';
 import { Field, StepTitle, type StepProps } from './Field';
 import AddressAutocomplete from './AddressAutocomplete';
 import BookingCalendar from './BookingCalendar';
+import PreparationGuide from '@/components/book/PreparationGuide';
 
 const WINDOW_ICONS = { morning: Sunrise, midday: Sun, afternoon: Sunset };
 
@@ -83,6 +84,7 @@ export function ScheduleStep({ draft, update, errors }: StepProps) {
           <textarea id="access" rows={2} maxLength={600} className="field resize-y" value={draft.accessNotes} onChange={(e) => update({ accessNotes: e.target.value })} />
         </Field>
       </div>
+      <PreparationGuide />
     </div>
   );
 }
