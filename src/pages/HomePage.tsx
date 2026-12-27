@@ -4,7 +4,6 @@ import RecentlyDetailed from '@/components/home/RecentlyDetailed';
 import Difference from '@/components/home/Difference';
 import DetailFinder from '@/components/home/DetailFinder';
 import Collections from '@/components/home/Collections';
-import ValueCompare from '@/components/home/ValueCompare';
 import FloridaSeasons from '@/components/home/FloridaSeasons';
 import HolidayGallery from '@/components/home/HolidayGallery';
 import ClubPreview from '@/components/home/ClubPreview';
@@ -25,7 +24,6 @@ export default function HomePage() {
         <RecentlyDetailed />
         <FloridaSeasons sizeId={size} />
         <HolidayGallery />
-        <ValueCompare sizeId={size} />
         <MembershipSpotlight sizeId={size} />
         <ClubPreview sizeId={size} />
         <Proof />

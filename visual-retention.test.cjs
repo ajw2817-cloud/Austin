@@ -11,7 +11,10 @@ const {makePriceBook,money} = load('src/lib/pricing.ts');
 const Choices = load('src/components/club/MaintenanceChoices.tsx').default;
 const Standard = load('src/components/home/Difference.tsx').default;
 const Spotlight = load('src/components/club/MembershipSpotlight.tsx').default;
-const Value = load('src/components/home/ValueCompare.tsx').default;
+const homeSource=fs.readFileSync('src/pages/HomePage.tsx','utf8');
+assert.doesNotMatch(homeSource,/ValueCompare|value-receipt/);
+assert.match(homeSource,/<HolidayGallery \/>\s*<MembershipSpotlight sizeId=\{size\} \/>/);
+assert.ok(!fs.existsSync('src/components/home/ValueCompare.tsx'));
 const Package = load('src/components/ui/PackageCard.tsx').default;
 const TierCards = load('src/components/club/TierCards.tsx').default;
 const {EMPTY_DRAFT,stepErrors,needsAssessment}=load('src/lib/booking.ts');
@@ -115,17 +118,6 @@ for(const overrides of [{},{'member.suv2':160,'pkg.second-nature.suv2':150}]){
   const spotlight=render(React.createElement(Spotlight,{sizeId:size.id}));
   assert.equal((spotlight.match(/\/ eligible visit/g)||[]).length,1);
   for(const target of [`/memberships?size=${size.id}#tiers`,'/garage','/account']) assert.ok(spotlight.includes(`href="${target}"`));
-  for(const active of [0,1,2]){
-   const value=stateRender(React.createElement(Value,{sizeId:size.id}),0,active);
-   const panel=value.slice(value.indexOf('id="value-receipt"'));
-   assert.ok(panel.includes('comparison, not a transaction receipt or approved quote'));
-   assert.ok(panel.includes('grid-cols-[minmax(0,1fr)_auto]'));
-   assert.ok(panel.includes('tabular-nums'));
-   assert.ok(!panel.includes('border-dotted'));
-   if(active<2) assert.ok(panel.includes('their total is not a savings claim'));
-   else assert.ok(panel.includes('qualifying rate requires owner review'));
-   checks+=5;
-  }
   for(const open of [false,true]){
    const service=getService('precision-plus');
    const card=stateRender(React.createElement(Package,{service,sizeId:size.id}),false,open);

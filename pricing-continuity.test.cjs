@@ -13,7 +13,6 @@ const Plan = load('src/components/ui/PlanCard.tsx').default;
 const Compare = load('src/components/services/PrecisionCompare.tsx').default;
 const Memberships = load('src/pages/MembershipsPage.tsx').default;
 const Seasonal = load('src/components/home/FloridaSeasons.tsx').default;
-const Value = load('src/components/home/ValueCompare.tsx').default;
 const {useVehicleSelection} = load('src/lib/vehicleSelection.ts');
 function Selection(){ const [id] = useVehicleSelection(); return React.createElement('span',null,id); }
 let checks = 0;
@@ -58,25 +57,11 @@ for (const overrides of [{}, {'member.suv2':177,'pkg.precision.suv2':333,'pkg.pr
   assert.ok(comparison.includes(`$${book.pkg('precision-plus',size.id)-book.pkg('precision',size.id)} more`));
   const seasonal=html(React.createElement(Seasonal,{sizeId:size.id}));
   assert.ok(seasonal.includes(`?size=${size.id}#`));
-  const value=html(React.createElement(Value,{sizeId:size.id}));
-  assert.ok(value.includes(`?size=${size.id}#precision`));
-  assert.ok(value.includes('reference services are not identical in scope')); checks+=4;
+  checks++;
  }
 }
 for(const [preferred,requested,expected] of [['suv2','', 'suv2'],['truck','invalid','truck'],['invalid','','sedan'],['suv3','sedan','sedan']]){
  select(preferred,requested); assert.equal(render(React.createElement(Selection)),`<span>${expected}</span>`); checks++;
-}
-const ts = require('typescript');
-const comparisonSource = fs.readFileSync('src/components/home/ValueCompare.tsx','utf8') + '\nexport { comparisons };';
-const comparisonModule = {exports:{}};
-new Function('require','module','exports',ts.transpileModule(comparisonSource,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText)(id => id.startsWith('@/') ? load('src/'+id.slice(2)+(id.endsWith('/prices') || id.endsWith('/router') || id.endsWith('/CountUp') || id.endsWith('/Reveal') ? '.tsx' : '.ts')) : require(id),comparisonModule,comparisonModule.exports);
-for(const size of VEHICLE_SIZES){
- const book=makePriceBook({});
- const references=comparisonModule.exports.comparisons(book,size.id);
- assert.deepEqual(references.map(item=>item.equivalent),[false,false,true]);
- assert.equal(references[2].pkg,book.member(size.id));
- assert.equal(references[2].lines[0].amount,book.pkg('second-nature',size.id));
- assert.deepEqual(references[0].lines.map(line=>line.amount),['first-impression','cabin-refresh'].map(id=>book.pkg(id,size.id))); checks+=4;
 }
 const originalUseState=React.useState;
 let chosen=null;
