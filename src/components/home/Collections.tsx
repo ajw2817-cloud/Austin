@@ -76,7 +76,7 @@ export default function Collections({ size, onSizeChange }: { size: string; onSi
             </div>
           )}
 
-          <div key={`${collection.id}-${choiceIndex}`} className={`finder-step mt-4 grid gap-6 sm:mt-6 ${services.length + plans.length >= 3 ? 'lg:grid-cols-3' : 'mx-auto max-w-4xl'} md:grid-cols-2`}>
+          <div key={`${collection.id}-${choiceIndex}`} className={`finder-step mt-4 grid gap-6 lg:gap-8 sm:mt-6 ${services.length + plans.length >= 3 ? 'lg:grid-cols-3' : 'mx-auto max-w-4xl lg:max-w-[904px]'} md:grid-cols-2`}>
             {services.map((s) => (
               <PackageCard key={s.id} service={s} sizeId={size} />
             ))}

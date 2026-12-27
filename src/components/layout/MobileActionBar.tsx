@@ -12,7 +12,7 @@ export default function MobileActionBar() {
         <a href={PHONE_SMS} className="flex min-h-[60px] flex-col items-center justify-center gap-1 font-label text-[13px] text-mist">
           <MessageSquare className="h-5 w-5 text-champagne-300" /> Text
         </a>
-        <Link to="/book" className="flex min-h-[60px] flex-col items-center justify-center gap-1 bg-champagne-300 font-label text-[13px] font-medium text-ink">
+        <Link to="/book" className="flex min-h-[60px] flex-col items-center justify-center gap-1 satin-book font-label text-[13px] font-medium text-ink">
           <CalendarCheck className="h-5 w-5" /> Book
         </Link>
       </div>

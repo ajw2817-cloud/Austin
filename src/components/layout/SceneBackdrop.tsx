@@ -17,10 +17,11 @@ interface Props {
   scenes: SceneId[];
   videos: Partial<Record<SceneId, string>>;
   entrance?: boolean;
+  showroomLighting?: boolean;
 
 }
 
-export default function SceneBackdrop({ scenes, videos, entrance }: Props) {
+export default function SceneBackdrop({ scenes, videos, entrance, showroomLighting = false }: Props) {
   const layers = useRef<(HTMLDivElement | null)[]>([]);
   const veil = useRef<HTMLDivElement>(null);
   const motion = usePrefersMotion();
@@ -46,7 +47,7 @@ export default function SceneBackdrop({ scenes, videos, entrance }: Props) {
         el.style.transform = 'none';
         dip = Math.max(dip, Math.sin(Math.PI * enter));
       });
-      if (veil.current) veil.current.style.opacity = (dip * 0.4).toFixed(3);
+      if (veil.current) veil.current.style.opacity = (dip * (showroomLighting ? 0.24 : 0.4)).toFixed(3);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -59,7 +60,7 @@ export default function SceneBackdrop({ scenes, videos, entrance }: Props) {
       window.removeEventListener('resize', onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [scenes]);
+  }, [scenes, showroomLighting]);
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-ink">
@@ -95,8 +96,8 @@ export default function SceneBackdrop({ scenes, videos, entrance }: Props) {
         <div ref={veil} className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(10,10,11,0.55),rgba(10,10,11,0.95))]" style={{ opacity: 0 }} />
         {entrance && <GarageEntrance />}
       </div>
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(10,10,11,0.45)_70%,rgba(10,10,11,0.85)_100%)]" />
-      <div className="absolute inset-0 bg-gradient-to-b from-ink/55 via-ink/15 to-ink/80" />
+      <div className="absolute inset-0" style={{ background: showroomLighting ? 'radial-gradient(ellipse at center, transparent 0%, rgba(10,10,11,0.32) 70%, rgba(10,10,11,0.62) 100%)' : 'radial-gradient(ellipse at center, transparent 0%, rgba(10,10,11,0.45) 70%, rgba(10,10,11,0.85) 100%)' }} />
+      <div className="absolute inset-0" style={{ background: showroomLighting ? 'linear-gradient(to bottom, rgba(10,10,11,0.38), rgba(10,10,11,0.15) 50%, rgba(10,10,11,0.60))' : 'linear-gradient(to bottom, rgba(10,10,11,0.55), rgba(10,10,11,0.15) 50%, rgba(10,10,11,0.80))' }} />
     </div>
   );
 }

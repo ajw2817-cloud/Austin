@@ -27,9 +27,9 @@ const css=fs.readFileSync('src/index.css','utf8');
 assert.match(css,/blur\(8px\) saturate\(1.15\) brightness\(0.78\)/);
 const block=selector=>css.slice(css.indexOf(`  ${selector} {`),css.indexOf('\n  }',css.indexOf(`  ${selector} {`)));
 const primary=block('.btn-primary');
-assert.ok(primary.includes('#ebd49a 0%, #ddbb6e 45%, #c9a24b 100%'));
-assert.ok(primary.includes('rgba(221,187,110,0.55)'));
-for(const stop of ['#ebd49a','#ddbb6e','#c9a24b'])assert.ok(contrast(rgb(colors.ink),rgb(stop))>=4.5);
+assert.ok(primary.includes('#f4e8d1 0%, #dcc6a1 45%, #b99a70 100%'));
+assert.ok(primary.includes('rgba(24,25,23,0.75)'));
+for(const stop of ['#f4e8d1','#dcc6a1','#b99a70'])assert.ok(contrast(rgb(colors.ink),rgb(stop))>=4.5);
 const featured=block('.pkg-card-featured');
 for(const cue of ['rgba(221,187,110,0.10)','rgba(22,20,17,0.58)','rgba(12,12,13,0.66)','rgba(8,8,9,0.76)','rgba(221,187,110,0.50)'])assert.ok(featured.includes(cue));
 const black=block('.pkg-card-black');
@@ -39,7 +39,7 @@ assert.doesNotMatch(css,/background: rgba\(6,9,9,0.55\)/);
 assert.doesNotMatch(css,/\.pkg-card-featured > \.relative/);
 assert.match(css,/rgba\(235,212,154,0.26\)/);
 assert.match(css,/package-heading \{ display: contents/);
-assert.match(css,/#f5e9c8, #ddbb6e 40%, #ebd49a/);
+assert.match(css,/#f4e8d1, #dcc6a1 40%, #f4e8d1/);
 assert.doesNotMatch(css,/\[data-holiday='christmas'\] \.gilded/);
 for(const [tone,opacity,glow] of [[[22,20,17],.58,[221,187,110]],[[10,10,11],.68,[235,212,154]]]){
  const background=blend([10,10,11],blend(glow,blend(tone,[255*.78,255*.78,255*.78],opacity),.1),.58);
@@ -67,14 +67,26 @@ assert.ok(card.indexOf('{service.difference}')>card.indexOf('id={detailsId}'));
 assert.doesNotMatch(card,/Signature care/);
 assert.match(card,/<h3[^>]*>\{service.name\}<\/h3>/);
 assert.match(css,/\.pkg-card \.package-price \.gilded \* \{\s*text-shadow: none/);
-assert.match(css,/color: #ebd49a;\s*background-image: none/);
+assert.match(css,/color: #dcc6a1;\s*background-image: none/);
 assert.match(css,/@supports \(\(background-clip: text\)/);
 assert.match(css,/@media \(forced-colors: active\)/);
-for(const tone of ['#f5e9c8','#ddbb6e','#ebd49a']){
+for(const tone of ['#f4e8d1','#dcc6a1']){
  const background=blend([10,10,11],blend([235,212,154],blend([30,30,29],[255,255,255],.58),.1),.58);
  assert.ok(contrast(rgb(tone),background)>=3,'Large price gradient on worst-case localized backing');
 }
 
 assert.ok(fs.readFileSync('src/App.tsx','utf8').includes("scenes: ['platform', 'showroom', 'sunset']"));
 assert.ok(fs.readFileSync('src/components/layout/GarageEntrance.tsx','utf8').includes('SCENE_IMAGE.lakeside'));
+const backdrop=fs.readFileSync('src/components/layout/SceneBackdrop.tsx','utf8');
+assert.match(backdrop,/showroomLighting = false/);
+assert.match(backdrop,/showroomLighting \? 0\.24 : 0\.4/);
+assert.ok(backdrop.includes('rgba(10,10,11,0.62) 100%'));
+assert.ok(backdrop.includes('rgba(10,10,11,0.85) 100%'));
+const app=fs.readFileSync('src/App.tsx','utf8');
+assert.ok(app.includes("showroomLighting={['/', '/services', '/memberships'].includes(path)"));
+const collections=fs.readFileSync('src/components/home/Collections.tsx','utf8');
+assert.ok(collections.includes('gap-6 lg:gap-8'));
+assert.ok(collections.includes('lg:max-w-[904px]'));
+assert.equal((904-32)/2,(896-24)/2);
+assert.ok(fs.readFileSync('src/components/layout/MobileActionBar.tsx','utf8').includes('satin-book'));
 console.log(`PASS: ${count} declared/composited material contrast and finish checks; all five identities, unchanged mobile price ordering and exterior/indoor scene sources. Not screenshot, computed-browser, EN/ES or authenticated HQ evidence.`);

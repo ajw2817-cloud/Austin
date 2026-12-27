@@ -34,7 +34,7 @@
   }
 
   .gilded {
-    background: linear-gradient(100deg, #f5e9c8 0%, #ddbb6e 40%, #ebd49a 100%);
+    background: linear-gradient(100deg, #f4e8d1 0%, #dcc6a1 40%, #f4e8d1 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -94,8 +94,8 @@
   }
   .btn-primary {
     @apply btn text-ink;
-    background: linear-gradient(135deg, #ebd49a 0%, #ddbb6e 45%, #c9a24b 100%);
-    box-shadow: 0 10px 30px -12px rgba(221,187,110,0.55);
+    background: linear-gradient(135deg, #f4e8d1 0%, #dcc6a1 45%, #b99a70 100%);
+    box-shadow: inset 0 1px 0 rgba(244,232,209,0.7), 0 10px 30px -12px rgba(24,25,23,0.75);
     position: relative;
     overflow: hidden;
   }
@@ -111,8 +111,13 @@
     transform: translateX(120%);
   }
   .btn-primary:hover {
-    box-shadow: 0 14px 38px -12px rgba(221,187,110,0.75);
+    box-shadow: inset 0 1px 0 rgba(244,232,209,0.85), 0 14px 38px -12px rgba(24,25,23,0.85);
   }
+  .satin-book {
+    background: linear-gradient(135deg, #f4e8d1 0%, #dcc6a1 45%, #b99a70 100%);
+    box-shadow: inset 0 1px 0 rgba(244,232,209,0.7);
+  }
+  .satin-book:hover { background: #dcc6a1; }
   .btn-ghost {
     @apply btn text-ivory;
     border: 1px solid rgba(221,187,110,0.4);
@@ -180,14 +185,14 @@
     color: #d2cfc7;
   }
   .chip:hover {
-    border-color: rgba(221,187,110,0.6);
+    border-color: rgba(220,198,161,0.6);
     color: #f4eee1;
   }
   .chip[aria-pressed='true'],
   .chip[aria-selected='true'],
   .chip[aria-checked='true'] {
-    border-color: #ddbb6e;
-    background: rgba(221,187,110,0.14);
+    border-color: #dcc6a1;
+    background: rgba(220,198,161,0.14);
     color: #f4eee1;
   }
 
@@ -362,10 +367,10 @@
   --holiday-glow: rgba(221,187,110,0.035) !important;
   --holiday-glow-2: transparent !important;
   --holiday-deep: transparent !important;
-  --holiday-grad: linear-gradient(135deg, #ebd49a, #ddbb6e, #c9a24b) !important;
+  --holiday-grad: linear-gradient(135deg, #f4e8d1, #dcc6a1, #b99a70) !important;
 }
 [data-holiday] .gilded {
-  background-image: linear-gradient(100deg, #f5e9c8, #ddbb6e 40%, #ebd49a);
+  background-image: linear-gradient(100deg, #f4e8d1, #dcc6a1 40%, #f4e8d1);
 }
 .holiday-card-wash { display: none; }
 .holiday-glass { background: rgba(10,10,11,0.95) !important; box-shadow: 0 16px 40px -20px rgba(0,0,0,0.7) !important; }
@@ -554,12 +559,12 @@ a:hover > .logo-hat { transform: rotate(-14deg) translateY(-2px); }
   text-shadow: none;
 }
 .pkg-card .package-price .gilded {
-  color: #ebd49a;
+  color: #dcc6a1;
   background-image: none;
 }
 @supports ((background-clip: text) or (-webkit-background-clip: text)) {
   .pkg-card .package-price .gilded {
-    background-image: linear-gradient(100deg, #f5e9c8 0%, #ddbb6e 40%, #ebd49a 100%);
+    background-image: linear-gradient(100deg, #f4e8d1 0%, #dcc6a1 40%, #f4e8d1 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;

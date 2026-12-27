@@ -106,7 +106,7 @@ assert.match(collectionSource,/COLLECTIONS\.map/);
 assert.match(collectionSource,/collection\.choices\.map/);
 assert.match(collectionSource,/<SizeSelector value=\{size\} onChange=\{onSizeChange\}/);
 assert.match(collectionSource,/<PackageCard key=\{s\.id\} service=\{s\} sizeId=\{size\}/);
-assert.match(collectionSource,/finder-step mt-4 grid gap-6 sm:mt-6/);
+assert.match(collectionSource,/finder-step mt-4 grid gap-6 lg:gap-8 sm:mt-6/);
 const {COLLECTIONS} = load('src/data/collections.ts');
 const CollectionEntry = load('src/components/home/Collections.tsx').default;
 const useState = React.useState;
