@@ -40,6 +40,7 @@ assert.doesNotMatch(entrance,/hero-gold-studio|clip-path|transform-origin/);
 let assertions = 3;
 for (const size of VEHICLE_SIZES) {
   selectedSize=size.id;
+  requestedSize=size.id;
   const html=renderToStaticMarkup(React.createElement(Services));
   assert.match(html,/Four ways/); assert.doesNotMatch(html,/Five kinds/);
   assert.equal((html.match(/<details/g)||[]).length,3);

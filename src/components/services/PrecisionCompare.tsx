@@ -1,11 +1,12 @@
 import { Check, Minus } from 'lucide-react';
-import { getAddon, getService } from '@/data/catalog';
+import { getAddon, getService, getSize } from '@/data/catalog';
 import { usePrices } from '@/lib/prices';
 import { Link } from '@/lib/router';
 import { Reveal, SectionHeading } from '@/components/ui/Reveal';
 
-export default function PrecisionCompare() {
+export default function PrecisionCompare({ sizeId }: { sizeId: string }) {
   const prices = usePrices();
+  const size = getSize(sizeId);
   const base = getService('precision');
   const plus = getService('precision-plus');
   if (!base || !plus) return null;
@@ -13,8 +14,8 @@ export default function PrecisionCompare() {
   const rows = Array.from(new Set([...base.includes, ...plus.includes]));
   const extras = plus.includedAddons.map((id) => getAddon(id)).filter((a): a is NonNullable<typeof a> => Boolean(a));
   const extrasValue = extras.reduce((sum, a) => sum + (prices.addon(a.id) ?? 0), 0);
-  const basePrice = prices.from(base.id);
-  const plusPrice = prices.from(plus.id);
+  const basePrice = prices.pkg(base.id, size.id);
+  const plusPrice = prices.pkg(plus.id, size.id);
 
   return (
     <section className="px-5 py-24 sm:px-8">
@@ -22,7 +23,7 @@ export default function PrecisionCompare() {
         <SectionHeading
           eyebrow="Side by side"
           title="Full Detail or Precision Plus?"
-          intro={`Precision Plus adds ${extras.map((e) => e.name.toLowerCase()).join(' and ')} (from $${extrasValue} on their own) plus upgraded finishing, for $${plusPrice - basePrice} more on a sedan.`}
+          intro={`Precision Plus adds ${extras.map((e) => e.name.toLowerCase()).join(' and ')} (from $${extrasValue} on their own) plus upgraded finishing, for $${plusPrice - basePrice} more on your ${size.label.toLowerCase()}, before tax.`}
         />
         <Reveal className="surface surface-solid overflow-x-auto">
           <table className="w-full min-w-[520px] text-left">
@@ -49,8 +50,8 @@ export default function PrecisionCompare() {
               ))}
               <tr>
                 <td className="p-5" />
-                <td className="p-5 text-center"><Link to="/book?package=precision" className="btn-ghost !min-h-[44px]">Choose</Link></td>
-                <td className="bg-champagne-300/5 p-5 text-center"><Link to="/book?package=precision-plus" className="btn-primary !min-h-[44px]">Choose</Link></td>
+                <td className="p-5 text-center"><Link to={`/book?package=precision&size=${size.id}`} className="btn-ghost !min-h-[44px]">Choose</Link></td>
+                <td className="bg-champagne-300/5 p-5 text-center"><Link to={`/book?package=precision-plus&size=${size.id}`} className="btn-primary !min-h-[44px]">Choose</Link></td>
               </tr>
             </tbody>
           </table>

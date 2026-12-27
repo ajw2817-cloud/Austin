@@ -3,6 +3,8 @@ import { PLANS, REWARD_RULES, ROUTINE_RULES } from '@/data/club';
 import { FAQ_GROUPS } from '@/data/faq';
 import PageHero from '@/components/ui/PageHero';
 import PlanCard from '@/components/ui/PlanCard';
+import SizeSelector from '@/components/ui/SizeSelector';
+import { useVehicleSelection } from '@/lib/vehicleSelection';
 import FaqList from '@/components/ui/FaqList';
 import FinalCta from '@/components/ui/FinalCta';
 import { SectionHeading } from '@/components/ui/Reveal';
@@ -10,6 +12,7 @@ import TierCards from '@/components/club/TierCards';
 import { Link } from '@/lib/router';
 
 export default function MembershipsPage() {
+  const [size, setSize] = useVehicleSelection();
   return (
     <>
       <PageHero eyebrow="The Twofold Club" title={<>Regular care. <span className="gilded italic">Earned recognition.</span></>} intro="Maintenance is the service. Membership is the relationship. Choose how often we care for your vehicle, then earn benefits through completed qualifying visits.">
@@ -24,7 +27,7 @@ export default function MembershipsPage() {
             <CalendarCheck className="h-6 w-6 text-champagne-300" />
             <h2 className="mt-4 text-3xl">Maintenance visits</h2>
             <p className="mt-4 text-mist">A recurring detailing service to keep an already-detailed vehicle clean. Choose every 2, 3 or 4 weeks and pay per completed visit. These are schedules, not membership tiers.</p>
-            <Link to="/book?package=second-nature" className="btn-ghost mt-6">Request maintenance</Link>
+            <Link to={`/book?package=second-nature&size=${size}`} className="btn-ghost mt-6">Request maintenance</Link>
           </article>
           <article className="surface surface-solid p-8">
             <Crown className="h-6 w-6 text-champagne-300" />
@@ -51,7 +54,8 @@ export default function MembershipsPage() {
       <section id="maintenance" className="scroll-mt-24 px-5 py-16 sm:px-8">
         <div className="mx-auto max-w-site">
           <SectionHeading eyebrow="Maintenance, not tiers" title="Choose your care schedule" intro="The same maintenance service at three intervals. Eligible member pricing is shown below; all visits are confirmed individually." />
-          <div className="grid gap-6 md:grid-cols-3">{PLANS.map((p) => <PlanCard key={p.id} plan={p} />)}</div>
+          <div className="mb-8"><SizeSelector value={size} onChange={setSize} /></div>
+          <div className="grid gap-6 md:grid-cols-3">{PLANS.map((p) => <PlanCard key={p.id} plan={p} sizeId={size} />)}</div>
           <details className="surface surface-solid mt-8 p-6"><summary className="cursor-pointer font-label text-champagne-200">How maintenance eligibility and pricing work</summary><ul className="mt-4 list-disc space-y-3 pl-5 text-[15px] text-mist">{ROUTINE_RULES.map((r) => <li key={r}>{r}</li>)}</ul></details>
         </div>
       </section>

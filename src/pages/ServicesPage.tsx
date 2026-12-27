@@ -3,11 +3,11 @@ import CategoryTiles, { PriceIndex } from '@/components/services/CategoryTiles';
 import AddonsAndPolicies from '@/components/services/AddonsAndPolicies';
 import ComingSoon from '@/components/services/ComingSoon';
 import SizeSelector from '@/components/ui/SizeSelector';
-import { useSizePreference } from '@/lib/booking';
+import { useVehicleSelection } from '@/lib/vehicleSelection';
 import { DEPOSIT_RATE, DEPOSIT_THRESHOLD, getSize } from '@/data/catalog';
 
 export default function ServicesPage() {
-  const [size, setSize] = useSizePreference();
+  const [size, setSize] = useVehicleSelection();
   return (
     <>
       <section className="px-5 pb-8 pt-28 sm:px-8 sm:pt-32">

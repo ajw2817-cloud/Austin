@@ -1,9 +1,8 @@
-import { useState } from 'react';
 import { ArrowRight, Info } from 'lucide-react';
-import { VEHICLE_SIZES, type Category } from '@/data/catalog';
+import { type Category } from '@/data/catalog';
 import { CATEGORIES, categoryHref, getCategory, servicesIn } from '@/data/categories';
 import { PLANS } from '@/data/club';
-import { Link, useLocation } from '@/lib/router';
+import { Link } from '@/lib/router';
 import PageHero from '@/components/ui/PageHero';
 import PackageCard from '@/components/ui/PackageCard';
 import PlanCard from '@/components/ui/PlanCard';
@@ -13,13 +12,13 @@ import { Reveal, SectionHeading } from '@/components/ui/Reveal';
 import CompareTable from '@/components/services/CompareTable';
 import PrecisionCompare from '@/components/services/PrecisionCompare';
 import MembershipSpotlight from '@/components/club/MembershipSpotlight';
-import { useSizePreference } from '@/lib/booking';
+import { useVehicleSelection } from '@/lib/vehicleSelection';
 
 function CategoryNav({ active, sizeId }: { active: Category; sizeId: string }) {
   return (
     <nav aria-label="Service categories" className="sticky top-[76px] z-20 border-y border-champagne-300/15 bg-ink/80 backdrop-blur-xl">
       <div className="mx-auto flex max-w-site items-center gap-2 overflow-x-auto px-5 py-3 sm:px-8">
-        <Link to="/services" className="shrink-0 pr-3 font-label text-[12px] uppercase tracking-[0.2em] text-mist hover:text-ivory">All</Link>
+        <Link to={`/services?size=${sizeId}`} className="shrink-0 pr-3 font-label text-[12px] uppercase tracking-[0.2em] text-mist hover:text-ivory">All</Link>
         <span aria-hidden className="h-5 w-px shrink-0 bg-champagne-300/20" />
         {CATEGORIES.map((c) => {
           const on = c.id === active;
@@ -43,13 +42,7 @@ function CategoryNav({ active, sizeId }: { active: Category; sizeId: string }) {
 export default function ServiceCategoryPage({ category }: { category: Category }) {
   const info = getCategory(category);
   const list = servicesIn(category);
-  const { search } = useLocation();
-  const [preferredSize, setPreferredSize] = useSizePreference();
-  const [size, setSelectedSize] = useState(() => {
-    const requested = new URLSearchParams(search).get('size');
-    return VEHICLE_SIZES.some((vehicle) => vehicle.id === requested) ? requested! : preferredSize;
-  });
-  const setSize = (id: string) => { setSelectedSize(id); setPreferredSize(id); };
+  const [size, setSize] = useVehicleSelection();
   const index = CATEGORIES.findIndex((c) => c.id === category);
   const next = CATEGORIES[(index + 1) % CATEGORIES.length];
 
@@ -91,7 +84,7 @@ export default function ServiceCategoryPage({ category }: { category: Category }
         </section>
       )}
 
-      {category === 'inside-out' && <PrecisionCompare />}
+      {category === 'inside-out' && <PrecisionCompare sizeId={size} />}
 
       {category === 'maintenance' ? (
         <section className="px-5 pb-20 sm:px-8">

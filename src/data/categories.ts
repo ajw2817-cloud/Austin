@@ -54,7 +54,7 @@ export const CATEGORIES: CategoryInfo[] = [
 export const getCategory = (id: Category) => CATEGORIES.find((c) => c.id === id) ?? CATEGORIES[0];
 export const servicesIn = (id: Category) => SERVICES.filter((s) => s.category === id);
 export const categoryHref = (id: Category) => `/services/${getCategory(id).slug}`;
-export const serviceHref = (s: Service) => `${categoryHref(s.category)}#${s.id}`;
+export const serviceHref = (s: Service, sizeId?: string) => `${categoryHref(s.category)}${sizeId ? `?size=${sizeId}` : ''}#${s.id}`;
 
 const has = (s: Service, addon: string) => s.includedAddons.includes(addon);
 const PROTECTION = ['precision', 'precision-plus'];

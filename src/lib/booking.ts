@@ -129,8 +129,8 @@ export function clearDraft(actor: string) {
 }
 
 export function useSizePreference(): [string, (id: string) => void] {
-  const [size, setSize] = useState(() => {
-    try { return localStorage.getItem('twofold-selected-size') || 'sedan'; } catch { return 'sedan'; }
+  const [size, setSize] = useState<string>(() => {
+    try { const stored = localStorage.getItem('twofold-selected-size'); return VEHICLE_SIZES.find((vehicle) => vehicle.id === stored)?.id ?? 'sedan'; } catch { return 'sedan'; }
   });
   const choose = (id: string) => {
     setSize(id);

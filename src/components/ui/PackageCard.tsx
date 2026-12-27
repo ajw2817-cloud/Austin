@@ -26,7 +26,7 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
   const detailsId = useId();
   const size = getSize(sizeId);
   const prices = usePrices();
-  const price = prices.pkg(service.id, sizeId);
+  const price = prices.pkg(service.id, size.id);
   const featured = !!service.recommended;
   const holiday = useActiveHoliday();
   const skin = packageSkin(holiday?.id, service.id);
@@ -236,16 +236,16 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
               </div>
             </div>
           </div>
-          <Link to={`/book?package=${service.id}&size=${sizeId}`} className="btn-primary w-full">
+          <Link to={`/book?package=${service.id}&size=${size.id}`} className="btn-primary w-full">
             Choose This Detail
           </Link>
           {service.category !== 'maintenance' && (
             <Link
-              to="/memberships"
+              to={`/memberships?size=${size.id}#maintenance`}
               className="group mt-3 flex items-center justify-center gap-2 rounded-full py-2 text-[14px] text-mist transition-colors hover:text-ivory"
             >
               <Crown className="h-4 w-4 text-champagne-300" />
-              Keep it this way with Routine Care from <span className="font-label text-champagne-200 group-hover:text-champagne-100">${prices.member('sedan')}/visit</span>
+              Keep it this way with eligible Routine Care at <span className="font-label text-champagne-200 group-hover:text-champagne-100">${prices.member(size.id)}/visit</span>
             </Link>
           )}
         </div>

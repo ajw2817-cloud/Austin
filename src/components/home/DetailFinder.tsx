@@ -1,7 +1,7 @@
 import { usePrices } from '@/lib/prices';
 import { useState } from 'react';
 import { ArrowRight, Check, RotateCcw } from 'lucide-react';
-import { getService } from '@/data/catalog';
+import { getService, getSize } from '@/data/catalog';
 import { serviceHref } from '@/data/categories';
 import { Link } from '@/lib/router';
 import { Reveal, SectionHeading } from '@/components/ui/Reveal';
@@ -41,8 +41,9 @@ const LIFE_NOTE: Partial<Record<Life, string>> = {
   kids: 'Family miles? The Family Care bundle adds targeted stain and odor care.',
 };
 
-export default function DetailFinder() {
+export default function DetailFinder({ sizeId }: { sizeId: string }) {
   const prices = usePrices();
+  const size = getSize(sizeId);
   const [need, setNeed] = useState<Need | null>(null);
   const [condition, setCondition] = useState<Condition | null>(null);
   const [life, setLife] = useState<Life | null>(null);
@@ -123,7 +124,7 @@ export default function DetailFinder() {
               <p className="eyebrow">We recommend</p>
               <h3 className="mt-3 text-[34px] font-medium text-ivory">{result.name}</h3>
               <p className="mt-1 font-label text-champagne-200">
-                {result.subtitle} &middot; from ${prices.from(result.id)}
+                {result.subtitle} &middot; from ${prices.pkg(result.id, size.id)}
               </p>
               <p className="mt-5 text-mist">{result.bestFor}</p>
               <ul className="mt-5 grid gap-2 sm:grid-cols-3">
@@ -137,12 +138,12 @@ export default function DetailFinder() {
                 </p>
               )}
               {need === 'maintain' && condition !== 'heavy' && (
-                <p className="mt-5 text-[15px] text-mist">Want this on a schedule? Routine Care members pay ${prices.member('sedan')} per sedan visit instead of ${prices.from('second-nature')}.</p>
+                <p className="mt-5 text-[15px] text-mist">Owner-reviewed eligibility required; pay per visit, no subscription. Want this on a schedule? Routine Care members pay ${prices.member(size.id)} per qualifying {size.label.toLowerCase()} visit instead of ${prices.pkg('second-nature', size.id)}.</p>
               )}
               {life && LIFE_NOTE[life] && need !== 'exterior' && <p className="mt-5 text-[15px] text-mist">{LIFE_NOTE[life]}</p>}
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link to={`/book?package=${result.id}`} className="btn-primary">Book This Detail <ArrowRight className="h-4 w-4" /></Link>
-                <Link to={serviceHref(result)} className="btn-ghost">See full details</Link>
+                <Link to={`/book?package=${result.id}&size=${size.id}`} className="btn-primary">Book This Detail <ArrowRight className="h-4 w-4" /></Link>
+                <Link to={serviceHref(result, size.id)} className="btn-ghost">See full details</Link>
                 <button type="button" onClick={reset} className="btn-ghost"><RotateCcw className="h-4 w-4" /> Start over</button>
               </div>
             </div>

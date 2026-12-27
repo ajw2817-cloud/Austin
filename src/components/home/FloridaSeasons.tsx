@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, Bug, CloudLightning, Flower2, Plane, Sun } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { getService } from '@/data/catalog';
+import { getService, getSize } from '@/data/catalog';
 import { usePrices } from '@/lib/prices';
 import { serviceHref } from '@/data/categories';
 import { Link } from '@/lib/router';
@@ -68,9 +68,10 @@ const SEASONS: Season[] = [
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const seasonFor = (m: number) => SEASONS.find((s) => s.months.includes(m)) ?? SEASONS[0];
 
-export default function FloridaSeasons() {
+export default function FloridaSeasons({ sizeId }: { sizeId: string }) {
   const today = new Date().getMonth() + 1;
   const prices = usePrices();
+  const size = getSize(sizeId);
   const [month, setMonth] = useState(today);
   const season = seasonFor(month);
   const service = getService(season.serviceId);
@@ -128,11 +129,11 @@ export default function FloridaSeasons() {
                 <p className="mt-3 max-w-xl text-[16px] text-mist">{season.effect}</p>
               </div>
               {service && (
-                <Link to={serviceHref(service)} className="surface surface-hover group block min-w-[220px] p-5">
+                <Link to={serviceHref(service, size.id)} className="surface surface-hover group block min-w-[220px] p-5">
                   <span className="block font-label text-[12px] uppercase tracking-[0.2em] text-mist/80">We would suggest</span>
                   <span className="mt-2 block font-label text-[18px] text-ivory">{service.name.replace('TWOFOLD ', '')}</span>
                   <span className="mt-1 flex items-center justify-between text-[15px] text-champagne-200">
-                    from ${prices.from(service.id)}
+                    ${prices.pkg(service.id, size.id)} · {size.label}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </span>
                 </Link>

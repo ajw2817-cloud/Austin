@@ -70,7 +70,7 @@ export default function MembershipSpotlight({ sizeId = 'sedan' }: { sizeId?: str
                     </span>
                   </Link>
                 ))}
-                <Link to="/memberships" className="btn-ghost mt-4 w-full justify-center">See everything members get</Link>
+                <Link to={`/memberships?size=${size.id}#tiers`} className="btn-ghost mt-4 w-full justify-center">See everything members get</Link>
               </div>
             </div>
           </div>

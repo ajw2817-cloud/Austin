@@ -164,7 +164,7 @@ export default function ValueCompare({ sizeId }: { sizeId: string }) {
                 <p className="flex items-center gap-2 text-[13px] text-mist/80">
                   <Check className="h-4 w-4 text-success-300" /> {sizeLabel} starting prices before tax{c.equivalent ? ', per visit' : '; reference services are not identical in scope'}. Final price is confirmed after we review your vehicle.
                 </p>
-                <Link to={c.to} className="btn-primary">
+                <Link to={c.to.replace('#', `?size=${getSize(sizeId).id}#`)} className="btn-primary">
                   View {c.name} <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
