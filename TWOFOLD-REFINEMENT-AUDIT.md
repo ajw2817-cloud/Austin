@@ -1,5 +1,39 @@
 # TWOFOLD master refinement — focused pass 1
 
+## V84 shared materials — owner review ledger
+
+Evidence: current source inspection and owner's supplied phone observations, not assistant screenshots. Exact V52 archive and private Lovable/Floot references are unavailable; no visual equivalence is claimed. This is a bounded material pass, not completion of the historical 112-check register. Source checkpoint: `/tmp/twofold-v84-materials-before.tgz`.
+
+| Route / area | Decision and observable source | Shared change / acceptance test |
+| --- | --- | --- |
+| Home exterior / garage | KEEP `GarageEntrance`, `SceneBackdrop`, `Hero`: sunset exterior fades to platform Porsche; native 1424×807 exterior, no van or 4K claim | No scene or geometry changes; actual phone/desktop crop, motion and first-price measurement pending |
+| Home Finder | REFINE `DetailFinder` uses `.concierge-panel`: previously .88–.94 green background and 12px blur obscured art | Onyx/emerald smoked layers and 4px blur; check text, selections, keyboard, busy-photo contrast |
+| Home five collections | REFINE `Collections` / `PackageCard`: warm brown generic backing and yellow trim; KEEP exact 01 Emerald, 02 Pearl, 03 Cognac, 04 Champagne, 05 Black Label | Five distinct tonal bases, softer metal, unchanged card geometry and mobile price order; four-size price/link fixtures and expanded scope |
+| Home Standard / six areas | KEEP `Difference`: six illustrative areas, shared-checklist explanation, not completed-job evidence | Shared champagne text only; no new sign-off capability; reduced-motion marks retained |
+| Home moving strip | KEEP `RecentlyDetailed`: real source rows deduplicated; one row static, multiple rows have pause | Kia job authenticity and owner consent UNVERIFIED; no real showcase reads; not interchangeable with review evidence |
+| Home seasonal / Club / reviews / footer | KEEP `FloridaSeasons`, `HolidayGallery`, `ClubPreview`, `Proof`, `StoryAreaFaq`, `Footer`, safe `HolidayLayer` | Shared controls benefit; no calendar, placement, reward or testimonial changes; reviews and gallery consent remain unverified |
+| Services | REFINE `.surface`, `.chip`, `.gilded` in `ServicesPage`, `CategoryTiles`, `PriceIndex`; KEEP size and native details | Four-size rates, links, terms and closed disclosures; no duplicate price wall |
+| All service categories | REFINE shared `PackageCard`, `CompareTable`, `PrecisionCompare` presentation; KEEP `ServiceCategoryPage` category navigation and scope | Existing category/size/booking fixtures; actual selected/hover/focus/expanded screenshots pending |
+| Business / fleet | KEEP `BusinessPage`: rideshare/fleet/executive scope and quote-first terms already present | Shared surface/CTA only; no new agreement, discount, capacity or invoicing; manual contact paths preserved |
+| Multiple vehicles | KEEP `ContactPage#fleet`: count/photos/location text inquiry, per-car reviewed quote wording | Shared solid surface stays more opaque; future per-vehicle coordination/storage requires separate approval |
+| Memberships | REFINE `.signature-panel` and shared surfaces in `MembershipsPage`, `MaintenanceChoices`; KEEP `TierCards` / `MemberCard` distinct card roles | Four-size and three-cadence rates/savings fixtures, non-saving override, owner-review and initial-detail terms unchanged |
+| My Garage preview | KEEP `GaragePage`: explicit preview, finish switching, real account link; `CARD_FINISHES` untouched | Shared controls only; no invented history, family permissions, inbox, Wallet or earned status |
+| Account | KEEP `AccountPage`, `SavedDetails`, `BookingHistory`: actor-keyed view, loading, saved draft and Book Again | More opaque fields / solid surfaces; privacy and recovery fixtures; real signed-in loading/empty/error views unverified |
+| Book steps 1–5 | KEEP `BookPage`, `VehicleDetailSteps`, `PackagePicker`, `ScheduleContactSteps`, `BookSummary`: vehicle/condition, package/extras, schedule/address, contact, review | Shared field/CTA/radio card materials only; exact estimate/size, keyboard, draft isolation and pending-recovery tests |
+| Book genuine received success | KEEP `BookSummary.Confirmation`, `request-check`: appears only after successful accepted insert response; request is not confirmed appointment/payment | No selection/SUV visual fabricated; existing success/reduced-motion safeguards retained |
+| Story | KEEP `StoryPage`, `PageHero`, values and content | Shared surfaces and champagne; existing illustrative art's “freshly detailed” alt wording needs separate truthful-content review |
+| FAQ | KEEP `FaqPage`, `FaqList`: query filtering and native disclosure | Shared search field, focus and links; actual empty-search and enlarged-text render pending |
+| Contact | REFINE shared `surface`, `surface-solid`, CTA; KEEP channels, service area, hours and inquiry | No call/text sent; owner verification of existing hours and service-area claims remains separate |
+| Privacy / Terms | KEEP `LegalPage`: policy text unchanged, not visually converted into more cards | Shared typography tokens only; existing sedan-only estimate wording and legal accuracy need owner review, no policy rewrite |
+| 404 | KEEP `NotFoundPage`: home/services recovery and noindex | Shared CTA only; actual HTTP status and direct-load rendering remain release checks |
+| Owner HQ | KEEP `OwnerPage` gate, `Dashboard`, `ScheduleOverview`, `RequestDrawer`, settings, stale-write and ET safeguards | Shared fields/solid surfaces retain practical opacity; fictional access/concurrency/time fixtures, no authenticated screenshots or live reads |
+| Owner loading / empty / error | KEEP checking/denied/error gate and dashboard last-loaded/partial/unavailable labels | No current-data claim from stale or missing records; real session/device behavior unverified |
+| Marketing receipt | REMOVE REDUNDANCY already completed in V81; no `ValueCompare` and no replacement | Preserve seasonal→membership adjacency; genuine operational estimates/quotes remain |
+| Approved favorites pending | RESTORE ONLY AFTER VERIFIED GAP: subtle mist, exact-vehicle/SUV selection cue, seasonal spider detail, deeper fleet/My Garage/real HQ workflows | Separate later passes; no new effects, provider/storage contracts, rewards, or fake completion here |
+
+Material changes: warm satin champagne tokens replace saturated yellow trim; `.surface` uses neutral onyx with subtle emerald undertones, `.surface-solid` stays practical, Finder/signature/package blur decreases to 4px, ghost controls have stable dark backing, placeholders become more legible. Five package finish identities retain their numbers and names, with individual tonal bases; existing serif package headings/prices use weight 600 without size/spacing changes. Existing motion remains; no animation/video is added. All scene, pricing, eligibility, policy, data and security behavior is unchanged. Contrast checks cover declared opaque/composited material tokens against a white worst-case image, not every translucent child or real screenshot. Actual 320/390/1440, 200% text, Safari, EN/ES, focus/hover/touch, first-price visibility and authenticated HQ render remain unverified; no browser or capture tool is available.
+
+
 Audit date: 2026-12-27 (owner-provided session date).
 
 ## Preservation and evidence contract

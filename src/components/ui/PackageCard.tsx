@@ -15,7 +15,7 @@ import HolidaySilhouette from './HolidaySilhouette';
 function SpecRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="grid grid-cols-[72px_minmax(0,1fr)] gap-4 sm:grid-cols-[88px_minmax(0,1fr)] border-t border-[rgb(var(--pkg)/0.12)] py-3.5 first:border-t-0">
-      <dt className="pt-0.5 font-label text-[11px] uppercase tracking-[0.2em] text-[rgb(var(--pkg)/0.9)]">{label}</dt>
+      <dt className="pt-0.5 font-label text-[11px] uppercase tracking-[0.2em] text-[rgb(var(--pkg))]">{label}</dt>
       <dd className="text-[15px] leading-relaxed text-ivory/90">{children}</dd>
     </div>
   );
@@ -38,6 +38,7 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
   return (
     <article
       id={service.id}
+      data-finish={finish.no}
       style={{ '--pkg': finish.rgb } as React.CSSProperties}
       className={`pkg-card group/card relative flex h-full scroll-mt-28 flex-col overflow-hidden ${finish.blackLabel ? 'pkg-card-black' : ''} ${featured ? 'pkg-card-featured' : ''}`}
     >
@@ -57,7 +58,7 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
         <div className="package-finish flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
             {finish.no && (
-              <span className="font-display text-[30px] leading-none text-[rgb(var(--pkg)/0.55)]">{finish.no}</span>
+              <span className="font-display text-[30px] leading-none text-[rgb(var(--pkg)/0.85)]">{finish.no}</span>
             )}
             <span className="h-8 w-px bg-[rgb(var(--pkg)/0.3)]" aria-hidden />
             <span>
