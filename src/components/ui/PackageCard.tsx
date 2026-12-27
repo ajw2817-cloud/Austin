@@ -54,7 +54,7 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
       )}
 
       <div className="relative flex flex-1 flex-col p-6 sm:p-8">
-        <div className="flex items-start justify-between gap-4">
+        <div className="package-finish flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
             {finish.no && (
               <span className="font-display text-[30px] leading-none text-[rgb(var(--pkg)/0.55)]">{finish.no}</span>
@@ -78,18 +78,18 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
               {skin.collection}
             </p>
             <h3 className="mt-2 font-display text-[30px] font-medium leading-[1.2] tracking-[-0.02em] text-ivory sm:text-[32px]">{skin.name}</h3>
-            <p className="mt-2 font-label text-[14px] leading-relaxed text-champagne-200">
-              {service.name} <span className="text-mist">&middot; {service.subtitle}</span>
+            <p className="package-service-line mt-2 font-label text-[14px] leading-relaxed text-champagne-200">
+              <span className="package-service-name">{service.name}</span> <span className="package-subtitle text-mist">&middot; {service.subtitle}</span>
             </p>
           </>
         ) : (
           <>
-            <h3 className="mt-6 font-display text-[30px] font-medium leading-[1.2] tracking-[-0.02em] text-ivory sm:text-[32px]">{service.name}</h3>
+            <h3 className="package-service-name mt-6 font-display text-[30px] font-medium leading-[1.2] tracking-[-0.02em] text-ivory sm:text-[32px]">{service.name}</h3>
             <p className="mt-2 font-label text-[14px] leading-relaxed text-champagne-200">{service.subtitle}</p>
           </>
         )}
 
-        <div className="relative mt-8 rounded-2xl border border-[rgb(var(--pkg)/0.22)] bg-gradient-to-br from-[rgb(var(--pkg)/0.08)] to-ink/30 p-5">
+        <div className="package-price relative mt-8 rounded-2xl border border-[rgb(var(--pkg)/0.22)] bg-gradient-to-br from-[rgb(var(--pkg)/0.08)] to-ink/30 p-5">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="font-label text-[11px] uppercase tracking-[0.22em] text-mist/80">From</p>

@@ -161,7 +161,12 @@
   @media (max-width: 639px) {
     .collection-entry .pkg-card > .relative { padding: 16px; }
     .collection-entry .pkg-card h3 { margin-top: 12px; font-size: 26px; }
-    .collection-entry .pkg-card > .relative > .relative.mt-8 { margin-top: 16px; padding: 12px; }
+    .collection-entry .pkg-card .package-service-line { display: contents; }
+    .collection-entry .pkg-card .package-service-name { order: -2; margin-top: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 26px; line-height: 1.2; color: #f4eee1; }
+    .collection-entry .pkg-card .package-price { order: -1; margin-top: 12px; margin-bottom: 16px; padding: 12px; }
+    .collection-entry .pkg-card .package-finish { flex-wrap: wrap; }
+    .collection-entry .pkg-card .package-finish > div { min-width: 0; }
+    .collection-entry .pkg-card .package-subtitle { margin-top: 8px; }
     .collection-entry .surface { padding: 16px; }
     .collection-entry .surface h3 { margin-top: 12px; }
     .collection-entry .surface > .mt-6 { margin-top: 16px; }
