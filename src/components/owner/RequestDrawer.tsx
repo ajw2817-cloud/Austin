@@ -5,6 +5,7 @@ import { NEXT_STATUS, STATUS_META, fetchBooking, updateBooking, type BookingRequ
 import { confirmMessage, formatSchedule, quoteMessage, reminderMessage, reviewMessage, smsLink, telLink } from '@/lib/ownerMessages';
 import { money } from '@/lib/pricing';
 import { TIME_WINDOWS } from '@/lib/booking';
+import EditConflict from '@/components/owner/EditConflict';
 
 interface Props {
   booking: BookingRequest;
@@ -41,6 +42,7 @@ export default function RequestDrawer({ booking, reviewUrl, onClose, onSaved, on
   useEffect(() => {
     if (JSON.stringify(booking) !== JSON.stringify(baseline.current)) {
       refreshGeneration.current += 1;
+      setRecord(booking);
       setBlocked(true);
       setShowRecorded(true);
       setMessage({ ok: false, text: 'This visit refreshed while you were editing. Reload and review; your proposed changes are preserved.' });
@@ -150,6 +152,8 @@ export default function RequestDrawer({ booking, reviewUrl, onClose, onSaved, on
           </button>
         </div>
 
+        {showRecorded && <EditConflict record={b} quote={quote} when={when} notes={notes} action={proposedAction} blocked={blocked} uncertain={uncertain.current} />}
+
         <div className="mt-6 grid grid-cols-3 gap-2">
           <a href={telLink(b)} className="btn-ghost justify-center !px-3"><Phone className="h-4 w-4" /> Call</a>
           <a href={smsLink(b, '')} className="btn-ghost justify-center !px-3"><MessageSquare className="h-4 w-4" /> Text</a>
@@ -197,7 +201,6 @@ export default function RequestDrawer({ booking, reviewUrl, onClose, onSaved, on
             setBlocked(uncertain.current);
             setMessage({ ok: false, text: uncertain.current ? 'Recorded visit reloaded. The earlier save outcome remains uncertain; saving is blocked in this drawer. Check the recorded changes before closing.' : 'Latest visit loaded. Your edited fields remain proposed below. Compare with the recorded values before deliberately saving again.' });
           }}>Reload recorded visit — keep my proposals</button>}
-          {showRecorded && <p className="mt-3 text-[14px] text-mist">Recorded price: {money(b.quoted_total ?? b.estimate_total)} before tax · Start: {b.scheduled_at ? formatSchedule(b.scheduled_at) : 'Not scheduled'} · Status: {STATUS_META[b.status].label}<span className="mt-1 block whitespace-pre-wrap">Recorded notes: {b.owner_notes || 'None'}</span></p>}
           {proposedAction && <div className="mt-4 text-[14px] text-ivory">
             <p>Unsaved proposed action: {proposedAction.status ? STATUS_META[proposedAction.status].label : 'Manual follow-up record (not recorded yet)'}</p>
             {!blocked && <button type="button" disabled={busy} className="btn-ghost mt-3" onClick={() => save(proposedAction, 'Your reviewed action was saved. Any follow-up delivery remains unverified.')}>Apply my proposed action after review</button>}

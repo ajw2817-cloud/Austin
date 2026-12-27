@@ -9,6 +9,7 @@ import { Link } from '@/lib/router';
 import RequestDrawer from '@/components/owner/RequestDrawer';
 import SettingsPanel from '@/components/owner/SettingsPanel';
 import SiteLookPanel from '@/components/owner/SiteLookPanel';
+import RecentUpdates from '@/components/owner/RecentUpdates';
 
 const YEAR_GOAL = 100000;
 const ACTIVE: BookingStatus[] = ['requested', 'quoted', 'approved', 'scheduled'];
@@ -130,6 +131,7 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
             <a href="#hq-overview" className="btn-ghost">Business overview</a>
             <a href="#hq-schedule" className="btn-ghost">Upcoming visits</a>
             <a href="#hq-records" className="btn-ghost">Customers & requests</a>
+            <a href="#hq-updates" className="btn-ghost">Recent updates</a>
             <button type="button" onClick={() => setLookOpen(true)} className="btn-ghost">Site studio</button>
           </nav>
         </section>
@@ -193,6 +195,8 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
             )}
           </div>
         </div>
+
+        <RecentUpdates bookings={bookings} loading={loading} error={error} onOpen={setOpenId} />
 
         <h2 id="hq-records" className="mt-10 scroll-mt-24 font-display text-[28px] text-ivory">Customers & booking requests</h2>
         <p className="mt-2 text-mist">Search your existing booking records, then select a visit to review its details.</p>
