@@ -1,0 +1,95 @@
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const ts = require('typescript');
+const React = require('react');
+const { renderToStaticMarkup } = require('react-dom/server');
+const memory = () => { const values = new Map(); return { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: (key) => values.delete(key), clear: () => values.clear() }; };
+global.localStorage = memory(); global.sessionStorage = memory();
+let actor = 'A'; let token = 'token-A'; let loading = false; let queryResult = null; let waitRead = null; const writes = []; const filters = [];
+const session = () => actor ? { user: { id: actor }, access_token: token } : null;
+const supabase = {
+  auth: { getSession: async () => ({ data: { session: session() }, error: null }), signOut: async () => ({ error: { code: 'fictional-failure' } }) },
+  from: (table) => {
+    const builder = { select: () => builder, eq: (key, value) => { filters.push([table, key, value]); return builder; }, maybeSingle: async () => waitRead ? waitRead : { data: queryResult, error: null }, upsert: async (row) => { writes.push({ table, row, actor }); return { error: null }; }, delete: () => { builder.then = (resolve) => { writes.push({ table, actor, deletion: true }); resolve({ error: null }); }; return builder; } };
+    return builder;
+  },
+};
+const cache = {};
+function load(id) {
+  if (!id.startsWith('@/')) return require(id);
+  if (id === '@/lib/supabase') return { supabase };
+  if (id === '@/lib/lookup') return { fetchModels: () => { throw new Error('Unexpected lookup'); }, fetchAddresses: () => { throw new Error('Unexpected lookup'); } };
+  let path = id.replace('@/', 'src/'); path += fs.existsSync(path + '.tsx') ? '.tsx' : '.ts';
+  if (cache[path]) return cache[path];
+  const module = { exports: {} }; cache[path] = module.exports;
+  const source = ts.transpileModule(fs.readFileSync(path, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+  const relativeLoad = (child) => load(child.startsWith('.') ? '@/' + require('node:path').posix.normalize(require('node:path').posix.dirname(path).replace('src/', '') + '/' + child) : child);
+  new Function('require', 'module', 'exports', source)(relativeLoad, module, module.exports);
+  cache[path] = module.exports; return module.exports;
+}
+const booking = load('@/lib/booking'); const customer = load('@/lib/customer');
+customer.useCustomer = () => ({ user: actor ? { id: actor } : null, loading });
+const Book = load('@/pages/BookPage').default;
+const A = { ...booking.EMPTY_DRAFT, name: 'PERSON_A_ONLY', phone: 'PHONE_A_ONLY', email: 'EMAIL_A_ONLY', addressLine: 'ADDRESS_A_ONLY', vehicleMake: 'MAKE_A_ONLY', vehicleModel: 'MODEL_A_ONLY', concerns: 'NOTES_A_ONLY', packageId: 'precision', sizeId: 'suv2' };
+const privateKeys = ['name', 'phone', 'email', 'addressLine', 'vehicleMake', 'vehicleModel', 'concerns'];
+const assertClean = (draft) => privateKeys.forEach((key) => assert.notEqual(draft[key], A[key]));
+const render = () => renderToStaticMarkup(React.createElement(Book, { search: '?package=precision&size=suv2&plan=three-weeks' }));
+(async () => {
+  localStorage.setItem('twofold-booking-draft', JSON.stringify(A)); localStorage.setItem('twofold-booking-step', '4');
+  assertClean(booking.loadDraft('B')); assert.equal(localStorage.getItem('twofold-booking-draft'), null);
+  booking.saveDraft(A, 'A'); booking.saveStep(4, 'A'); assert.equal(booking.loadDraft('A').name, A.name); assert.equal(booking.loadStep('A'), 4);
+  actor = 'B'; token = 'token-B'; assertClean(booking.loadDraft('B')); assert.equal(booking.loadStep('B'), 0);
+  assert.equal(booking.loadDraft('B').sizeId, 'suv2'); assert.equal(booking.loadDraft('B').packageId, 'precision');
+  let html = render(); for (const key of privateKeys) assert.ok(!html.includes(A[key]));
+  actor = null; assertClean(booking.loadDraft('guest'));
+  const G = { ...A, name: 'SAME_GUEST', vehicleMake: 'GUEST_MAKE', vehicleModel: 'GUEST_MODEL' };
+  booking.saveDraft(G, 'guest'); booking.saveStep(2, 'guest'); assert.equal(booking.loadDraft('guest').name, 'SAME_GUEST'); assert.equal(booking.loadStep('guest'), 2);
+  actor = 'B'; assertClean(booking.loadDraft('B')); assert.notEqual(booking.loadDraft('B').name, G.name);
+  loading = true; html = render(); assert.ok(html.includes('aria-busy')); assert.ok(!html.includes('GUEST_MAKE')); assert.ok(!html.includes('MAKE_A_ONLY')); loading = false;
+  const BProfile = { full_name: 'PERSON_B', phone: 'PHONE_B', email: 'EMAIL_B', address_line: 'ADDRESS_B', city: '', zip: '', access_notes: '', vehicle_year: '', vehicle_make: 'MAKE_B', vehicle_model: 'MODEL_B', contact_preference: 'text', vehicle_size: 'suv2' };
+  const filled = customer.fillFromProfile(booking.loadDraft('B'), BProfile); assert.equal(filled.name, BProfile.full_name); assert.equal(filled.vehicleMake, BProfile.vehicle_make);
+  await customer.saveRemoteDraft('A', A, 4); await customer.clearRemoteDraft('A'); await customer.saveProfile(BProfile, 'A'); assert.equal(writes.length, 0);
+  actor = 'A'; token = 'token-A'; let release;
+  waitRead = new Promise((resolve) => { release = resolve; });
+  const stale = customer.fetchRemoteDraft('A'); await Promise.resolve(); await Promise.resolve();
+  actor = 'B'; token = 'token-B'; release({ data: { draft: A, step: 4, updated_at: '2026-12-27' }, error: null });
+  assert.equal(await stale, null); waitRead = null; assert.ok(filters.some((filter) => filter[1] === 'user_id' && filter[2] === 'A'));
+  actor = 'A'; token = 'token-A'; const error = await customer.signOutCustomer(); assert.ok(error); assert.equal(actor, 'A'); assert.equal(booking.loadDraft('A').name, A.name);
+  await customer.saveRemoteDraft('A', A, 4); assert.equal(writes.length, 1); assert.equal(writes[0].row.user_id, 'A');
+  actor = 'B'; token = 'token-B'; html = render(); for (const key of privateKeys) assert.ok(!html.includes(A[key]));
+  const page = fs.readFileSync('src/pages/BookPage.tsx', 'utf8'); assert.ok(page.includes('if (!alive.current) return;')); assert.ok(page.includes('key={scope}'));
+  actor = 'A'; token = 'token-A';
+  booking.saveDraft({ ...A, vehicleYear: '2026', condition: 'light', phone: '8635550100', email: '', city: 'Fixture City', zip: '33803', preferredDate: '2099-01-01', preferredWindow: 'morning' }, 'A');
+  booking.saveStep(4, 'A');
+  const effects = []; const updates = []; let finishSend; let profileSaves = 0; let draftDeletes = 0;
+  const hooks = { useState: (initial) => [typeof initial === 'function' ? initial() : initial, (value) => updates.push(value)], useRef: (initial) => ({ current: initial }), useEffect: (effect) => effects.push(effect) };
+  const mockCustomer = { ...customer, useCustomer: () => ({ user: { id: actor }, loading: false }), useProfile: () => ({ profile: null, loaded: false }), saveProfile: async () => { profileSaves++; }, clearRemoteDraft: async () => { draftDeletes++; } };
+  const mockBooking = { ...booking, submitBooking: () => new Promise((resolve) => { finishSend = resolve; }) };
+  const compiled = ts.transpileModule(page, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+  const scopedModule = { exports: {} };
+  new Function('require', 'module', 'exports', compiled)((id) => id === 'react' ? hooks : id === '@/lib/customer' ? mockCustomer : id === '@/lib/booking' ? mockBooking : id === '@/lib/prices' ? { usePrices: () => load('@/lib/pricing').DEFAULT_PRICE_BOOK } : load(id), scopedModule, scopedModule.exports);
+  const outer = scopedModule.exports.default({ search: '' }); const tree = outer.type(outer.props);
+  const cleanup = effects[0]();
+  function buttons(element) { if (!element || typeof element !== 'object') return []; const children = element.props?.children; return [...(element.type === 'button' ? [element] : []), ...(Array.isArray(children) ? children.flatMap(buttons) : buttons(children))]; }
+  const sendButton = buttons(tree).find((button) => button.props.onClick?.name === 'submit'); assert.ok(sendButton);
+  const sending = sendButton.props.onClick(); actor = 'B'; token = 'token-B'; cleanup(); finishSend({ reference: 'TF-ABC123' }); await sending;
+  assert.equal(profileSaves, 0); assert.equal(draftDeletes, 0); assert.ok(!updates.some((value) => value && typeof value === 'object' && value.reference));
+  assert.equal(booking.loadDraft('A').name, A.name);
+  actor = 'A'; token = 'token-A'; let releaseProfile;
+  waitRead = new Promise((resolve) => { releaseProfile = resolve; }); const staleProfile = customer.fetchProfile('A'); await Promise.resolve(); await Promise.resolve();
+  actor = 'B'; token = 'token-B'; releaseProfile({ data: BProfile, error: null }); assert.equal(await staleProfile, null); waitRead = null;
+  const authSource = ts.transpileModule(fs.readFileSync('src/lib/auth.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+  const authEffects = []; const authUpdates = []; let releaseInitial; let authEvent;
+  const authHooks = { useState: (value) => [value, (next) => authUpdates.push(next)], useEffect: (effect) => authEffects.push(effect) };
+  const authMock = { auth: { getSession: () => new Promise((resolve) => { releaseInitial = resolve; }), onAuthStateChange: (callback) => { authEvent = callback; return { data: { subscription: { unsubscribe() {} } } }; } } };
+  const authModule = { exports: {} };
+  new Function('require', 'module', 'exports', authSource)((id) => id === 'react' ? authHooks : { supabase: authMock }, authModule, authModule.exports);
+  authModule.exports.useSession(); authEffects[0]();
+  booking.saveDraft(G, 'guest'); localStorage.setItem('twofold-reviewed-attempt', 'opaque-pending-fixture');
+  authEvent('SIGNED_IN', { user: { id: 'B' } });
+  assert.equal(sessionStorage.getItem('twofold-draft:guest'), null); assert.equal(localStorage.getItem('twofold-reviewed-attempt'), 'opaque-pending-fixture');
+  releaseInitial({ data: { session: { user: { id: 'A' } } }, error: null }); await Promise.resolve();
+  assert.ok(!authUpdates.some((value) => value?.user?.id === 'A'));
+  authEvent('SIGNED_OUT', null); assertClean(booking.loadDraft('guest'));
+  console.log('PASS: legacy removal; A→signed out→B; same-actor and guest refresh; guest→account without adoption; selected service/size retention; auth-loading and B rendered HTML contains no A fields; stale remote response suppression; wrong-actor remote writes/delete/profile refused; sign-out failure; keyed send callback cannot confirm/save/delete after unmount; stale profile; auth-event race and guest clearing preserve pending marker. No actual API calls or browser tests.');
+})().catch((error) => { console.error(error); process.exitCode = 1; });

@@ -30,12 +30,19 @@ function applyParams(draft: BookingDraft, search: string): BookingDraft {
 }
 
 export default function BookPage({ search }: { search: string }) {
+  const { user, loading } = useCustomer();
+  if (loading) return <section className="grid min-h-[70vh] place-items-center px-5" aria-busy="true"><Loader2 className="h-6 w-6 animate-spin text-champagne-300" aria-label="Loading your booking" /></section>;
+  const scope = user?.id ?? 'guest';
+  return <ScopedBookPage key={scope} search={search} scope={scope} user={user} />;
+}
+
+function ScopedBookPage({ search, scope, user }: { search: string; scope: string; user: ReturnType<typeof useCustomer>['user'] }) {
   const params = new URLSearchParams(search);
   const again = params.get('again') === '1';
   const fromLink = Boolean(params.get('package') || params.get('plan'));
 
-  const [draft, setDraft] = useState(() => applyParams(loadDraft(), search));
-  const [step, setStep] = useState(() => (again || fromLink ? 0 : resumeStep(loadDraft(), loadStep())));
+  const [draft, setDraft] = useState(() => applyParams(loadDraft(scope), search));
+  const [step, setStep] = useState(() => (again || fromLink ? 0 : resumeStep(loadDraft(scope), loadStep(scope))));
   const [returnToReview, setReturnToReview] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -51,7 +58,8 @@ export default function BookPage({ search }: { search: string }) {
   const draftRef = useRef(draft);
   draftRef.current = draft;
 
-  const { user, loading: authLoading } = useCustomer();
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const actorRef = useRef<string | null>(user?.id ?? null);
   actorRef.current = user?.id ?? null;
   const { profile, loaded: profileLoaded } = useProfile(user?.id);
@@ -59,12 +67,11 @@ export default function BookPage({ search }: { search: string }) {
 
   useEffect(() => {
     if (done) return;
-    saveDraft(draft);
-    saveStep(step);
-  }, [draft, step, done]);
+    saveDraft(draft, scope);
+    saveStep(step, scope);
+  }, [draft, step, done, scope]);
 
   useEffect(() => {
-    if (authLoading) return;
     if (!user) {
       setSyncedUser(null);
       setGreeting(hasProgress(draftRef.current) && !again && !fromLink ? { kind: 'local' } : { kind: 'guest' });
@@ -72,8 +79,8 @@ export default function BookPage({ search }: { search: string }) {
     }
     if (!profileLoaded || syncedUser === user.id) return;
     let active = true;
-    fetchRemoteDraft().then((r) => {
-      if (!active) return;
+    fetchRemoteDraft(user.id).then((r) => {
+      if (!active || !alive.current) return;
       setSyncedUser(user.id);
       const local = draftRef.current;
       if (!again && !fromLink && r && hasProgress(r.draft) && JSON.stringify(r.draft) !== JSON.stringify(local)) {
@@ -87,11 +94,11 @@ export default function BookPage({ search }: { search: string }) {
     return () => {
       active = false;
     };
-  }, [authLoading, user, profileLoaded, profile, syncedUser, again, fromLink, firstName]);
+  }, [user, profileLoaded, profile, syncedUser, again, fromLink, firstName]);
 
   useEffect(() => {
     if (!user || done || syncedUser !== user.id || greeting?.kind === 'resume' || !hasProgress(draft)) return;
-    const t = window.setTimeout(() => saveRemoteDraft(user.id, draft, step), 1200);
+    const t = window.setTimeout(() => { if (alive.current) saveRemoteDraft(user.id, draft, step); }, 1200);
     return () => window.clearTimeout(t);
   }, [user, draft, step, done, syncedUser, greeting]);
 
@@ -121,16 +128,16 @@ export default function BookPage({ search }: { search: string }) {
   };
 
   const startFresh = () => {
-    clearDraft();
+    clearDraft(scope);
     const fresh = applyParams(EMPTY_DRAFT, search);
     setDraft(profile ? fillFromProfile(fresh, profile) : fresh);
     goTo(0);
-    if (user) clearRemoteDraft();
+    if (user) clearRemoteDraft(user.id);
     setGreeting(profile ? { kind: 'filled', firstName } : null);
   };
 
   const submit = async () => {
-    if (submittingRef.current || authLoading) return;
+    if (submittingRef.current || !alive.current) return;
     const actor = user?.id ?? null;
     for (let s = 0; s < 4; s++) {
       if (Object.keys(stepErrors(s, draft)).length > 0) {
@@ -153,6 +160,7 @@ export default function BookPage({ search }: { search: string }) {
       submittingRef.current = false;
       setSubmitting(false);
     }
+    if (!alive.current) return;
     if (actorRef.current !== actor) {
       setSubmitError('The account changed while sending. Please contact us to check the request; it has not been sent again.');
       return;
@@ -165,12 +173,12 @@ export default function BookPage({ search }: { search: string }) {
       setSubmitError('The reviewed request was sent before your latest edits. Please contact us about those changes; they have not been submitted.');
       return;
     }
-    clearDraft();
+    clearDraft(scope);
     setDone({ reference: result.reference, name: draft.name, assessment: needsAssessment(draft) });
     window.scrollTo({ top: 0 });
     if (user) {
-      if (rememberDetails) saveProfile(profileFromDraft(draft));
-      clearRemoteDraft();
+      if (rememberDetails) saveProfile(profileFromDraft(draft), user.id);
+      clearRemoteDraft(user.id);
     }
   };
 

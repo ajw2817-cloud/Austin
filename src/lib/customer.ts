@@ -73,21 +73,38 @@ export async function signUpCustomer(email: string, password: string): Promise<s
   return null;
 }
 
-export async function signOutCustomer() {
-  await supabase.auth.signOut();
+export async function signOutCustomer(): Promise<string | null> {
+  try {
+    const { error } = await supabase.auth.signOut();
+    return error ? 'We could not confirm sign-out. Please try again.' : null;
+  } catch {
+    return 'We could not confirm sign-out. Please try again.';
+  }
 }
 
-export async function fetchProfile(): Promise<CustomerProfile | null> {
-  const { data, error } = await supabase.from('customer_profiles').select(PROFILE_COLUMNS).maybeSingle();
+async function actorSession(userId: string) {
+  const { data, error } = await supabase.auth.getSession();
+  return !error && data.session?.user.id === userId ? data.session : null;
+}
+
+async function sessionStillCurrent(userId: string, token: string) {
+  return (await actorSession(userId))?.access_token === token;
+}
+
+export async function fetchProfile(userId: string): Promise<CustomerProfile | null> {
+  const session = await actorSession(userId);
+  if (!session) return null;
+  const { data, error } = await supabase.from('customer_profiles').select(PROFILE_COLUMNS).eq('user_id', userId).maybeSingle();
+  if (!(await sessionStillCurrent(userId, session.access_token))) return null;
   if (error) console.error('profile fetch failed', error);
   return (data as CustomerProfile | null) ?? null;
 }
 
-export async function saveProfile(p: CustomerProfile): Promise<string | null> {
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) return 'Please sign in again.';
+export async function saveProfile(p: CustomerProfile, userId: string): Promise<string | null> {
+  const session = await actorSession(userId);
+  if (!session) return 'Please sign in again.';
   const { error } = await supabase.from('customer_profiles').upsert({
-    user_id: data.user.id,
+    user_id: userId,
     full_name: p.full_name.trim().slice(0, 120),
     phone: p.phone.trim().slice(0, 30),
     email: p.email.trim().slice(0, 200),
@@ -102,6 +119,7 @@ export async function saveProfile(p: CustomerProfile): Promise<string | null> {
     vehicle_size: VEHICLE_SIZES.some((s) => s.id === p.vehicle_size) ? p.vehicle_size : 'sedan',
     updated_at: new Date().toISOString(),
   });
+  if (!(await sessionStillCurrent(userId, session.access_token))) return 'The account changed. Please review your current account.';
   if (error) {
     console.error('profile save failed', error);
     return GENERIC;
@@ -155,8 +173,11 @@ function sanitizeDraft(raw: unknown): BookingDraft | null {
   return d;
 }
 
-export async function fetchRemoteDraft(): Promise<RemoteDraft | null> {
-  const { data, error } = await supabase.from('booking_drafts').select('draft, step, updated_at').maybeSingle();
+export async function fetchRemoteDraft(userId: string): Promise<RemoteDraft | null> {
+  const session = await actorSession(userId);
+  if (!session) return null;
+  const { data, error } = await supabase.from('booking_drafts').select('draft, step, updated_at').eq('user_id', userId).maybeSingle();
+  if (!(await sessionStillCurrent(userId, session.access_token))) return null;
   if (error) console.error('draft fetch failed', error);
   const draft = sanitizeDraft(data?.draft);
   if (!data || !draft) return null;
@@ -164,19 +185,22 @@ export async function fetchRemoteDraft(): Promise<RemoteDraft | null> {
 }
 
 export async function saveRemoteDraft(userId: string, draft: BookingDraft, step: number) {
+  if (!(await actorSession(userId))) return;
   const { error } = await supabase.from('booking_drafts').upsert({ user_id: userId, draft, step, updated_at: new Date().toISOString() });
   if (error) console.error('draft save failed', error);
 }
 
-export async function clearRemoteDraft() {
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) return;
-  const { error } = await supabase.from('booking_drafts').delete().eq('user_id', data.user.id);
+export async function clearRemoteDraft(userId: string) {
+  if (!(await actorSession(userId))) return;
+  const { error } = await supabase.from('booking_drafts').delete().eq('user_id', userId);
   if (error) console.error('draft clear failed', error);
 }
 
-export async function fetchMyRequests(): Promise<PastRequest[] | null> {
+export async function fetchMyRequests(userId: string): Promise<PastRequest[] | null> {
+  const session = await actorSession(userId);
+  if (!session) return null;
   const { data, error } = await supabase.rpc('my_booking_requests');
+  if (!(await sessionStillCurrent(userId, session.access_token))) return null;
   if (error) {
     console.error('history fetch failed', error);
     return null;
@@ -203,19 +227,17 @@ export function draftFromRequest(r: PastRequest, profile: CustomerProfile | null
 }
 
 export function useProfile(userId: string | undefined) {
-  const [profile, setProfile] = useState<CustomerProfile | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const [result, setResult] = useState<{ actor: string; profile: CustomerProfile | null } | null>(null);
   useEffect(() => {
-    if (!userId) {
-      setProfile(null);
-      setLoaded(true);
-      return;
-    }
-    setLoaded(false);
-    fetchProfile().then((p) => {
-      setProfile(p);
-      setLoaded(true);
-    });
+    if (!userId) return;
+    let active = true;
+    fetchProfile(userId).then((profile) => { if (active) setResult({ actor: userId, profile }); });
+    return () => { active = false; };
   }, [userId]);
-  return { profile, setProfile, loaded };
+  const current = Boolean(result && result.actor === userId);
+  return {
+    profile: current ? result?.profile ?? null : null,
+    loaded: !userId || current,
+    setProfile: (profile: CustomerProfile) => { if (userId) setResult({ actor: userId, profile }); },
+  };
 }

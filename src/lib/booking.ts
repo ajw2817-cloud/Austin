@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { submitReviewedRequest } from '@/lib/bookingAttempt';
-import { getAddon, getService, selectableAddons } from '@/data/catalog';
+import { getAddon, getService, selectableAddons, VEHICLE_SIZES } from '@/data/catalog';
 import { PLANS } from '@/data/club';
 import { buildEstimate, type PriceBook } from '@/lib/pricing';
 import { supabase } from '@/lib/supabase';
@@ -83,10 +83,20 @@ export const TIME_WINDOWS: { id: TimeWindow; label: string; time: string }[] = [
 
 const DRAFT_KEY = 'twofold-booking-draft';
 
-export function loadDraft(): BookingDraft {
+export function loadDraft(actor: string): BookingDraft {
   try {
-    const raw = localStorage.getItem(DRAFT_KEY);
-    if (!raw) return EMPTY_DRAFT;
+    localStorage.removeItem(DRAFT_KEY);
+    localStorage.removeItem(STEP_KEY);
+    const raw = sessionStorage.getItem(`twofold-draft:${actor}`);
+    if (!raw) {
+      const selected = JSON.parse(sessionStorage.getItem('twofold-booking-selection') ?? '{}');
+      return {
+        ...EMPTY_DRAFT,
+        sizeId: VEHICLE_SIZES.some((size) => size.id === selected.sizeId) ? selected.sizeId : 'sedan',
+        packageId: getService(selected.packageId) ? selected.packageId : '',
+        planId: PLANS.some((plan) => plan.id === selected.planId) ? selected.planId : '',
+      };
+    }
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object') return EMPTY_DRAFT;
     const draft = { ...EMPTY_DRAFT, ...(parsed as Partial<BookingDraft>) };
@@ -98,16 +108,19 @@ export function loadDraft(): BookingDraft {
   }
 }
 
-export function saveDraft(draft: BookingDraft) {
+export function saveDraft(draft: BookingDraft, actor: string) {
   try {
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    sessionStorage.setItem(`twofold-draft:${actor}`, JSON.stringify(draft));
+    sessionStorage.setItem('twofold-booking-selection', JSON.stringify({ sizeId: draft.sizeId, packageId: draft.packageId, planId: draft.planId }));
   } catch {
     /* storage may be unavailable in private browsing */
   }
 }
 
-export function clearDraft() {
+export function clearDraft(actor: string) {
   try {
+    sessionStorage.removeItem(`twofold-draft:${actor}`);
+    sessionStorage.removeItem(`twofold-step:${actor}`);
     localStorage.removeItem(DRAFT_KEY);
     localStorage.removeItem(STEP_KEY);
   } catch {
@@ -116,28 +129,30 @@ export function clearDraft() {
 }
 
 export function useSizePreference(): [string, (id: string) => void] {
-  const [size, setSize] = useState(() => loadDraft().sizeId);
+  const [size, setSize] = useState(() => {
+    try { return localStorage.getItem('twofold-selected-size') || 'sedan'; } catch { return 'sedan'; }
+  });
   const choose = (id: string) => {
     setSize(id);
-    saveDraft({ ...loadDraft(), sizeId: id });
+    try { localStorage.setItem('twofold-selected-size', id); } catch { /* Optional nonpersonal preference. */ }
   };
   return [size, choose];
 }
 
 const STEP_KEY = 'twofold-booking-step';
 
-export function loadStep(): number {
+export function loadStep(actor: string): number {
   try {
-    const n = Number(localStorage.getItem(STEP_KEY));
+    const n = Number(sessionStorage.getItem(`twofold-step:${actor}`));
     return Number.isInteger(n) && n >= 0 && n <= 4 ? n : 0;
   } catch {
     return 0;
   }
 }
 
-export function saveStep(step: number) {
+export function saveStep(step: number, actor: string) {
   try {
-    localStorage.setItem(STEP_KEY, String(step));
+    sessionStorage.setItem(`twofold-step:${actor}`, String(step));
   } catch {
     /* storage may be unavailable in private browsing */
   }

@@ -11,7 +11,7 @@ const BLANK: CustomerProfile = {
 
 const PREFS: ContactPreference[] = ['text', 'call', 'email'];
 
-export default function SavedDetails({ profile, fallbackEmail, onSaved }: { profile: CustomerProfile | null; fallbackEmail: string; onSaved: (p: CustomerProfile) => void }) {
+export default function SavedDetails({ userId, profile, fallbackEmail, onSaved }: { userId: string; profile: CustomerProfile | null; fallbackEmail: string; onSaved: (p: CustomerProfile) => void }) {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState<CustomerProfile>(BLANK);
   const [busy, setBusy] = useState(false);
@@ -32,7 +32,7 @@ export default function SavedDetails({ profile, fallbackEmail, onSaved }: { prof
     if (form.zip && !/^\d{5}$/.test(form.zip.trim())) return setError('ZIP code should be 5 digits.');
     if (form.vehicle_year && !/^\d{4}$/.test(form.vehicle_year.trim())) return setError('Vehicle year should be 4 digits.');
     setBusy(true);
-    const err = await saveProfile(form);
+    const err = await saveProfile(form, userId);
     setBusy(false);
     if (err) return setError(err);
     onSaved(form);
