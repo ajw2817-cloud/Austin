@@ -32,16 +32,19 @@
 - Initial detail kept separate from per-visit maintenance; first-visit vs already-qualified path stated truthfully; maintenance eligibility always requires owner review; no live bookings/payments
 - HQ job continuity: appointment carries the service, vehicle, inclusions, pre-tax quote the customer reviewed; later catalog changes never silently substitute
 - Two-owner completion: **Austin checked** / **Jayden checked** with times; "Signed off twice" only when both complete
-- V57 privacy fix (completed): drafts/profile reads/writes scoped to verified current actor/session; legacy unbound drafts quarantined; stale async callbacks can't confirm or auto-save prior account's data; guest→sign-in never adopts another customer's fields
-- Pending-attempt guard (saved ref 9a4b0a49…): no false success, no new submission while outcome unknown, generic recovery notice; no guest lookup or disclosure of prior reference
-- **V59 HQ stale-edit correction (completed, bounded)**: reproduced mocked defect — two owner drawers, B's stale save silently overwrote A's price/date while status stayed scheduled. Fix in `src/lib/owner.ts` `updateBooking` + `RequestDrawer.tsx`: atomic update using existing row revision/updated_at or exact expected-field predicate; fail closed on missing/conflicting/uncertain result; no unconditional retry or auto-overwrite; save only intentionally edited fields; conflicts show reload/review while unsaved proposals stay local for deliberate reconciliation; follow-up drafts separate from recorded follow-ups; duplicate rapid saves and out-of-order callbacks can't replace newer local state; no fake sent/delivered. Role/auth gate intact; no schema/RLS/pricing/signoff changes or new deps
+- V57 privacy fix (completed): drafts/profile scoped to verified current actor/session; legacy unbound drafts quarantined; stale async callbacks can't confirm or auto-save prior account's data; guest→sign-in never adopts another customer's fields
+- Pending-attempt guard (saved ref): no false success, no new submission while outcome unknown, generic recovery notice; no guest lookup or disclosure of prior reference
+- V59 stale-edit correction (completed): atomic update in `src/lib/owner.ts` `updateBooking` + `RequestDrawer.tsx` via revision/updated_at predicate; fail closed on conflict; save only intentionally edited fields; conflicts surface reload/review while unsaved proposals stay local; duplicate/out-of-order saves can't replace newer local state; no fake sent/delivered; role/auth gate intact; no schema/RLS/pricing/signoff changes or new deps
+- Conflict UX (current pass): distinct stale-edit alert banner inside `RequestDrawer` shows side-by-side recorded vs proposed values (price, date, status, notes, follow-up details); reload/review safeguards intact
+- HQ audit trail (current pass): collapsible recent-updates view in owner dashboard listing exact revision and manual follow-up timestamps per visit; presents latest recorded values only — explicitly not a complete historical log, no recorded editor identity, no delivery proof claims
 - Preserve owner sign-in/auth and secure storage references — never store secrets; backend storage survives UI rollbacks
-- Bounded-pass discipline: no real data, live API calls, publishing, redeploy, new deps/branches; isolated mocked fixtures only; stop after the bounded pass (V59 pass stopped as instructed)
+- Bounded-pass discipline: no real data, live API calls, publishing, redeploy, new deps/branches; isolated mocked fixtures only; stop after the bounded pass
 
 ## Open questions & assumptions
 
 - V57 privacy fix verified only via extracted-source/mocked fixtures; real-browser and concurrent/multi-device session behavior unverified
-- V59 stale-edit fix verified only via fictional A/B fixtures (same-timestamp, status/cancellation, timeout/unknown, duplicate follow-up timestamp, conflict recovery); live HQ concurrency unverified
+- V59 stale-edit fix verified only via fictional A/B fixtures; live HQ concurrency unverified
+- Current-pass additions (conflict banner, recent-updates view) verified only via fictional presentation/concurrency mocks; browser appearance and live-data behavior unverified
 - V54 unverified visually/sign-in: Back behavior, EN/ES layout at 320/390/1440, reduced motion, approved-eligibility flow
 - Whether the approved driveway photo shows the natural Florida driveway and gear — unverified
 - Private HQ implementation handoff brief `docs/TWOFOLD-Bolt-Master-Brief.md` on `design/bolt-v43-handoff` still unread; handoffs remain proposals
