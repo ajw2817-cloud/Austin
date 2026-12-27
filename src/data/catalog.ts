@@ -70,7 +70,7 @@ export const EVERY_VISIT = [
 ];
 
 const FABRIC_NOTE =
-  'Extraction is confirmed with you before we begin, so we can make sure your seats and carpets are suitable for it.';
+  'Extraction is subject to owner confirmation of equipment readiness and fabric suitability before an appointment is approved. Stain removal is not guaranteed.';
 
 const WHEELS: ScopeGroup = {
   area: 'Wheels & tires',
@@ -256,7 +256,7 @@ const DEFS: Omit<Service, 'includes'>[] = [
     category: 'inside-out',
     bestFor: 'A vehicle that has carried more of everyday life, where the fabric needs extraction and the finish deserves extra care.',
     message:
-      'Everything in Precision Full Detail, then upholstery extraction of suitable fabric, targeted stain care and upgraded finishing inside and out. Our most thorough visit available today.',
+      'Everything in Precision Full Detail, with upgraded finishing inside and out. Upholstery extraction and targeted stain care are subject to owner confirmation of equipment readiness and fabric suitability.',
     highlights: ['Upholstery and carpet extraction', 'Targeted stain care', 'Upgraded finishing inside and out'],
     scope: [CABIN, EXTRACTION, WHEELS, WASH, SIGNATURE_PROTECTION, UPGRADED_FINISH],
     notIncluded: ['Guaranteed removal of permanent stains or odors', 'Engine bay cleaning', 'Paint correction or ceramic coating'],

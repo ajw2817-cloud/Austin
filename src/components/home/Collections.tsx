@@ -7,14 +7,12 @@ import PackageCard from '@/components/ui/PackageCard';
 import PlanCard from '@/components/ui/PlanCard';
 import SizeSelector from '@/components/ui/SizeSelector';
 import { Reveal, SectionHeading } from '@/components/ui/Reveal';
-import { useSizePreference } from '@/lib/booking';
 
 const ICONS: Record<Collection['icon'], LucideIcon> = { car: Car, users: Users, paw: PawPrint, trophy: Trophy, refresh: RefreshCw };
 
-export default function Collections() {
+export default function Collections({ size, onSizeChange }: { size: string; onSizeChange: (id: string) => void }) {
   const [collectionId, setCollectionId] = useState(COLLECTIONS[0].id);
   const [choiceIndex, setChoiceIndex] = useState(0);
-  const [size, setSize] = useSizePreference();
 
   const collection = COLLECTIONS.find((c) => c.id === collectionId) ?? COLLECTIONS[0];
   const choice = collection.choices[choiceIndex] ?? collection.choices[0];
@@ -70,7 +68,7 @@ export default function Collections() {
 
           {services.length > 0 && (
             <div className="mt-8">
-              <SizeSelector value={size} onChange={setSize} />
+              <SizeSelector value={size} onChange={onSizeChange} />
             </div>
           )}
 

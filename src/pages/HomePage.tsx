@@ -1,3 +1,4 @@
+import { useSizePreference } from '@/lib/booking';
 import Hero from '@/components/home/Hero';
 import RecentlyDetailed from '@/components/home/RecentlyDetailed';
 import Difference from '@/components/home/Difference';
@@ -13,6 +14,7 @@ import StoryAreaFaq from '@/components/home/StoryAreaFaq';
 import FinalCta from '@/components/ui/FinalCta';
 
 export default function HomePage() {
+  const [size, setSize] = useSizePreference();
   return (
     <>
       <Hero />
@@ -20,10 +22,10 @@ export default function HomePage() {
         <RecentlyDetailed />
         <Difference />
         <DetailFinder />
-        <Collections />
+        <Collections size={size} onSizeChange={setSize} />
         <FloridaSeasons />
         <HolidayGallery />
-        <ValueCompare />
+        <ValueCompare sizeId={size} />
         <MembershipSpotlight />
         <ClubPreview />
         <Proof />

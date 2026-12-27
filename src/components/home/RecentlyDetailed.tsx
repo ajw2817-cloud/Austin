@@ -1,4 +1,5 @@
-import { Car } from 'lucide-react';
+import { useState } from 'react';
+import { Car, Pause, Play } from 'lucide-react';
 import { useShowcase, type ShowcaseVehicle } from '@/lib/siteContent';
 
 function Entry({ v, hidden }: { v: ShowcaseVehicle; hidden?: boolean }) {
@@ -19,12 +20,12 @@ function Entry({ v, hidden }: { v: ShowcaseVehicle; hidden?: boolean }) {
 }
 
 export default function RecentlyDetailed() {
-  const rows = useShowcase();
+  const source = useShowcase();
+  const [paused, setPaused] = useState(false);
+  const rows = source.filter((row, index) => source.findIndex((other) => other.id === row.id) === index);
   if (rows.length === 0) return null;
 
-  const loop: ShowcaseVehicle[] = [];
-  while (loop.length < 8) loop.push(...rows);
-  const duration = `${Math.max(30, loop.length * 6)}s`;
+  const duration = `${Math.max(30, rows.length * 6)}s`; 
 
   return (
     <section aria-label="Vehicles we have recently detailed" className="relative border-y border-champagne-300/15 bg-onyx/60 backdrop-blur-sm">
@@ -32,11 +33,14 @@ export default function RecentlyDetailed() {
         <Car className="h-4 w-4 text-champagne-300" />
         <p className="eyebrow">Recently detailed by TWOFOLD</p>
         <span className="hairline ml-2 hidden h-px flex-1 sm:block" />
+        {rows.length > 1 && <button type="button" onClick={() => setPaused((value) => !value)} aria-label={paused ? 'Resume vehicle strip' : 'Pause vehicle strip'} className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-champagne-300/30 text-champagne-200">
+          {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+        </button>}
       </div>
       <div className="marquee-track marquee-mask overflow-hidden py-6">
-        <ul className="anim-marquee flex w-max" style={{ ['--marquee-duration' as string]: duration }}>
-          {loop.map((v, i) => <Entry key={`a-${v.id}-${i}`} v={v} />)}
-          {loop.map((v, i) => <Entry key={`b-${v.id}-${i}`} v={v} hidden />)}
+        <ul className={`${rows.length > 1 ? 'anim-marquee' : ''} flex w-max`} style={{ ['--marquee-duration' as string]: duration, animationPlayState: paused ? 'paused' : 'running' }}>
+          {rows.map((v) => <Entry key={`a-${v.id}`} v={v} />)}
+          {rows.length > 1 && rows.map((v) => <Entry key={`b-${v.id}`} v={v} hidden />)}
         </ul>
       </div>
     </section>

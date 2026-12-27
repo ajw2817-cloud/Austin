@@ -1,0 +1,127 @@
+# TWOFOLD master refinement — focused pass 1
+
+Audit date: 2026-12-27 (owner-provided session date).
+
+## Preservation and evidence contract
+
+Only the current project was edited. No other project, branch, remote records, publishing, payments, access controls or providers were changed. Version 52/53 and the GitHub connection cannot be independently identified from these files. No browser, screenshots, physical iPhone or Version History controls are available in this environment. Pixel equivalence and interaction QA remain unverified; source checks are not visual proof.
+
+A credential-excluding source checkpoint was saved outside the project at `/tmp/twofold-before-focused-pass.tgz`. This is a session-local archive, not a durable Version History checkpoint. No claim is made that Version History was manually saved.
+
+## Current inventory
+
+Routes: home; services; category routes generated from CATEGORIES; business/fleet; memberships; story; FAQ; contact; booking; account; Garage preview; privacy; terms; separate protected `/owner` path; not found.
+
+Pricing: DEFAULT_PRICES feeds makePriceBook; PriceProvider loads owner overrides from price_settings. Built-in Precision/Plus: sedan 249/349; SUV and truck 289/399; XL 329/449. These are source defaults, not verified current live overrides or final owner approval. Tax constant 7%; deposit constant 10% when pre-tax amount reaches 350. Their legal/business approval is pending; unchanged.
+
+Service scope: catalog definitions generate inclusions. Estimate logic excludes already-included add-ons and separates quote-only enhancements. Maintenance plans are every 2/3/4 weeks, per visit, not auto-billed. Club thresholds/benefits are local illustrative policy; Emerald zero-visit number conflicts with first-visit text. Benefits remain provisional.
+
+Public evidence: owner-added showcase_vehicles and testimonials; no consent evidence inspected. The repeated strip was caused partly by filling a minimum eight-item loop. No private rows were retrieved or removed.
+
+Account: customer sign-in, profile, saved details, remote draft, booking history and book-again paths exist in source. This does not establish operational rewards, family sharing, private messages, receipts, Care Passport or verified photos.
+
+Owner: session and claimOwner gate to existing Dashboard, request drawer, settings and site tools. Server grants/policies were not audited this pass; authorization is not certified. No full CRM/CEO, inventory, payment reconciliation or independent two-owner completion is claimed.
+
+Motion: original entrance, fixed scene backgrounds, reveals, animated prices, marquee and seasonal source remain. No motion or CSS redesign was undertaken. Existing app does not expose a verified complete Spanish flow in inspected sources.
+
+## Changes and intentionally untouched areas
+
+- HomePage owns the existing selected-size preference and shares it with Collections and ValueCompare. Booking draft persistence is retained.
+- ValueCompare now prices all package/reference/maintenance lines for the selected vehicle using the existing PriceBook. Monthly wording corrected to per visit. Reference services are explicitly not identical in scope; savings claims only remain for the same Maintenance Detail standard versus qualifying maintenance rate, floored at zero.
+- RecentlyDetailed no longer fabricates a minimum eight-entry primary list. Source IDs are deduplicated; animation duplicates are aria-hidden; one actual entry stays static. Pause/resume is available for multiple entries. Different real job records with similar vehicle descriptions are not deleted or conflated.
+- Catalog and comparison copy now condition extraction on owner confirmation of equipment readiness and fabric suitability. This is a disclosure, not a new server-enforced equipment gate. Prices, scope definitions and included-add-on rules are unchanged.
+
+Untouched: hero, imagery, logo, header, navigation, footer, all CSS, fonts, colors, package-card geometry/materials/engraving/finish numbers, comparison geometry, finder, calendar, checkout, Club cards, maintenance plans, Garage, HQ, auth, rewards, seasonal treatments, database and integrations. HomePage orchestration changed; section order did not.
+
+## Competitor gap / decision matrix
+
+Research observed 2026-12-27. Website claims are not independent proof of workmanship, reviews, economics, deposits or capacity. Different scopes cannot establish equivalent savings or superiority.
+
+| Source | Concrete advertised observation | TWOFOLD decision |
+| --- | --- | --- |
+| PureVisions, Lakeland/Polk County | Full from $199, interior from $149; vehicle size/condition affect quote; biweekly wash/vac $50/service, monthly full $130/month, weekly allowance up to four visits | Keep clear initial service paths; do not compare their monthly allowance with TWOFOLD's every-four-weeks per-visit service. No price changes. |
+| Fred's Mobile Car Detailing, Tampa | Coupe full $499.99, sedan full $599.99; interior from $299.99; published size/condition distinctions and higher SUV pricing | Useful disclosure pattern, not equivalent scope or a basis for premium superiority. |
+| Spiffy Spa Mobile Detailing, Texas | Separate on-location full car detail $275+ versus $225+ elsewhere; trucks $300+ on location | Illustrates travel/service-location differences. Not the national Spiffy chain; national concierge benchmark remains pending. |
+
+Sources:
+- https://purevisionss.com
+- https://fredsmobilecardetailing.com/car-detailing-prices
+- https://spiffy-spa.com/spiffy-pricing-list
+
+Local competitor breadth, national concierge research, operating margins, deposits and appointment terms are incomplete. No competitor copy or assets were added to the customer website.
+
+## Component guardrails
+
+| Component | Allowed | Forbidden | Proof still needed |
+| --- | --- | --- | --- |
+| Hero/logo/scenes | Existing small clarity fixes only | Image/type/portal replacement | Before/after captures |
+| Header/menu/footer | Fix actual navigation defects | New navigation structure | Keyboard/mobile/back |
+| Buttons/forms/disclosures/errors | Correct semantics and feedback | Geometry overhaul | Focus, errors, zoom |
+| Collection/finder/compare/package/size | Shared selection and truthful scope | Pricing changes, new cards | All selections and Back |
+| Reviews/gallery/strip | Hide decorative duplicates; consent-based evidence | Fabricated jobs/reviews | Owner consent and real source |
+| Calendar/checkout/quote/receipt | Exact identity, safe request handling | Invented availability/payments | Fictional end-to-end QA |
+| Maintenance/Club/engraving/Garage | Clarify approved cadence and verified state | Invent benefits/tier changes | Owner policy and live records |
+| HQ/CRM/inventory/finance | Reuse single protected HQ in approved stages | Duplicate dashboard or analytics | Server authorization and mock day |
+| Modals/toasts/seasonal/motion | Existing restrained accessible feedback | Intrusive redesign/forced audio | Reduced motion and expiration |
+
+## 112-check register (14 categories × 8 dimensions)
+
+Each cell is an independent outstanding QA check. P = pending; S = source-reviewed only, runtime unverified; F = focused source fix implemented, runtime unverified. No cell is certified 10/10.
+
+| Category | Accuracy | Clarity | Premium craft | Personalization | Functionality/safety | Accessibility | Performance | Business value |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Entrance/home | S | S | P | P | P | P | P | P |
+| Navigation/motion | S | S | P | P | P | P | P | P |
+| Package/price | F | F | P | F | S | P | P | S |
+| Routine | F | F | P | P | P | P | P | P |
+| Club/card/rewards | S | S | P | P | P | P | P | P |
+| Garage/family | P | P | P | P | P | P | P | P |
+| Booking/quote/calendar/payment | S | P | P | S | P | P | P | P |
+| Service proof/reviews | F | S | P | P | P | F | P | P |
+| HQ/jobs/two-owner inspection | S | S | P | P | P | P | P | P |
+| CRM/communication | P | P | P | P | P | P | P | P |
+| Inventory/costs/finance | P | P | P | P | P | P | P | P |
+| SEO/local trust | P | P | P | P | P | P | P | P |
+| Accessibility/mobile/Spanish | P | P | P | P | P | P | P | P |
+| Security/performance/launch | P | P | P | P | P | P | P | P |
+
+## 30-topic tracking
+
+The actual earlier 30-topic proposal list was not supplied. This provisional indexing of the current brief is not claimed to reproduce it.
+
+1. Existing visual foundation — preserved; visual gate blocked.
+2. Competitor/local research — partial; wider research pending.
+3. Vehicle-specific comparison — implemented; runtime pending.
+4. Catalog approval — owner decision.
+5. Tax/deposit rules — owner decision; unchanged.
+6. Scope/readiness — conditional disclosure implemented; owner equipment decision.
+7. Specialty service gates — pending inspection/owner decision.
+8. Portfolio — decorative repetition corrected; real-job consent pending.
+9. Review authenticity — source-based, independently unverified.
+10. Maintenance cadence — comparison corrected; wider plan consistency pending.
+11. Maintenance eligibility/cancellation — owner decision.
+12. Club thresholds/benefits — owner decision.
+13. Card personalization — proposed; existing cards preserved.
+14. Rewards/redemptions/reversals — pending server design and approval.
+15. Wallet passes — blocked provider prerequisites/permission.
+16. Customer profile/preferences — existing partial source; runtime pending.
+17. Garage/history/care journal — partial existing account; missing flows pending.
+18. Household sharing/revocation — proposed; privacy gate.
+19. Guest booking — existing source; runtime pending.
+20. Duplicate/retry/account isolation — pending security pass.
+21. Schedule/travel/capacity — pending verified operating rules.
+22. Quotes/receipts/payments — partial source; approval/reconciliation pending.
+23. Protected Headquarters — existing source; server audit pending.
+24. Two-owner sign-off/completion — not verified; implementation pending.
+25. CRM/leads/referrals — partial booking field; full workflow pending.
+26. Messaging/automation/consent — pending; no sends authorized.
+27. Inventory/equipment/time/mileage — proposed; owner operating data needed.
+28. Financial cash/projections/splits — pending verified ledger.
+29. Seasonal/accessibility/Spanish/SEO — existing personality preserved; QA pending.
+30. Mock-day/visual/performance/release — blocked browser/device evidence; no release authorized.
+
+## Verification and next gate
+
+Baseline typecheck passed. Focused pass typecheck and production compilation passed. Executable checks passed for all four vehicle-size default Precision/Plus/maintenance prices and verified that included upholstery/stain add-ons are not charged again. These tests do not verify hosted price overrides or runtime booking behavior. Whole-project lint reports an existing unnecessary escaped hyphen in the unchanged lookup function, plus six existing fast-refresh warnings; this is not hidden or certified clean. Build warns about a large bundle. No real customer data, appointment requests, messages or money were used.
+
+Before advancing to consequential stages: obtain current preview captures at 320/390/1440; owner chooses catalog/tax/deposit rules and confirms extractor/training/portfolio consent; perform source and database access review without changing access; inspect request idempotency, account isolation and record continuity. Full Spanish, 200% zoom, Safari, network failure, Web Vitals, live receipt/reward and two-owner mock-day evidence are pending. Do not expand features or claim completion past these gates.
