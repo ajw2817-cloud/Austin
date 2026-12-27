@@ -89,12 +89,42 @@ for (const size of VEHICLE_SIZES) {
 }
 const collectionSource=fs.readFileSync('src/components/home/Collections.tsx','utf8');
 assert.doesNotMatch(collectionSource,/SectionHeading|py-32|py-24|Choose your vehicle size, compare the care/);
-assert.match(collectionSource,/pb-16 pt-8/);
+assert.match(collectionSource,/pb-16 pt-4/);
 assert.match(collectionSource,/COLLECTIONS\.map/);
 assert.match(collectionSource,/collection\.choices\.map/);
 assert.match(collectionSource,/<SizeSelector value=\{size\} onChange=\{onSizeChange\}/);
 assert.match(collectionSource,/<PackageCard key=\{s\.id\} service=\{s\} sizeId=\{size\}/);
-assert.match(collectionSource,/finder-step mt-6 grid gap-6/);
+assert.match(collectionSource,/finder-step mt-4 grid gap-6 sm:mt-6/);
+const {COLLECTIONS} = load('src/data/collections.ts');
+const CollectionEntry = load('src/components/home/Collections.tsx').default;
+const useState = React.useState;
+try {
+  for (const size of VEHICLE_SIZES) {
+    const compact = SizeSelector({value:size.id,onChange:()=>{},compact:true});
+    assert.match(compact.props.className,/grid-cols-2/);
+    for (const button of compact.props.children) assert.ok(button.props['aria-label'].includes(VEHICLE_SIZES.find(s=>s.id===button.key).label));
+    for (const collection of COLLECTIONS) for (let index=0;index<collection.choices.length;index++) {
+      let call=0;
+      React.useState = initial => ++call===1 ? [collection.id,()=>{}] : call===2 ? [index,()=>{}] : useState(initial);
+      const html=renderToStaticMarkup(React.createElement(CollectionEntry,{size:size.id,onSizeChange:()=>{}}));
+      for (const c of COLLECTIONS) assert.ok(html.includes(c.name));
+      for (const id of collection.choices[index].serviceIds) {
+        assert.ok(html.includes(`/book?package=${id}&amp;size=${size.id}`));
+        assert.ok(html.includes(String.fromCharCode(36)+book.pkg(id,size.id)));
+      }
+      for (const id of collection.choices[index].planIds||[]) {
+        assert.ok(html.includes(`/book?plan=${id}&amp;size=${size.id}&amp;package=precision`));
+        assert.ok(html.includes(String.fromCharCode(36)+book.member(size.id)));
+      }
+      assert.ok(html.includes(collection.intro));
+      assert.equal((html.match(/role="radio"/g)||[]).length,4);
+    }
+  }
+} finally { React.useState=useState; }
+assert.match(collectionSource,/onFocus=.*|onFocus=\{/);
+assert.match(collectionSource,/scrollIntoView\(\{ block: 'nearest', inline: 'nearest' \}\)/);
+assert.match(fs.readFileSync('src/index.css','utf8'),/\.collection-tabs \{ scrollbar-width: none;/);
+console.log('PASS: isolated rendered collection fixtures cover every collection/choice × four sizes, exact service/plan rates and handoff links, retained intros and full accessible vehicle labels. No screen measurements.');
 const app=fs.readFileSync('src/App.tsx','utf8');
 assert.match(app,/CATEGORIES\.map/);
 const serviceSource=fs.readFileSync('src/pages/ServicesPage.tsx','utf8');
