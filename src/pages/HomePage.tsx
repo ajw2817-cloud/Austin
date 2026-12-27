@@ -26,7 +26,7 @@ export default function HomePage() {
         <FloridaSeasons />
         <HolidayGallery />
         <ValueCompare sizeId={size} />
-        <MembershipSpotlight />
+        <MembershipSpotlight sizeId={size} />
         <ClubPreview />
         <Proof />
         <StoryAreaFaq />

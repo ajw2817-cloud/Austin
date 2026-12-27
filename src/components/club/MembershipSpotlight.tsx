@@ -1,5 +1,6 @@
 import { ArrowRight, CalendarCheck, Crown, Gift, IdCard } from 'lucide-react';
 import { PLANS } from '@/data/club';
+import { getSize } from '@/data/catalog';
 import { usePrices } from '@/lib/prices';
 import { Link } from '@/lib/router';
 import CountUp from '@/components/ui/CountUp';
@@ -11,10 +12,12 @@ const PERKS = [
   { icon: IdCard, text: 'Your Twofold Club card, from Emerald to Black Label' },
 ];
 
-export default function MembershipSpotlight() {
+export default function MembershipSpotlight({ sizeId = 'sedan' }: { sizeId?: string }) {
   const prices = usePrices();
-  const member = prices.member('sedan');
-  const standard = prices.from('second-nature');
+  const size = getSize(sizeId);
+  const member = prices.member(size.id);
+  const standard = prices.pkg('second-nature', size.id);
+  const saving = Math.max(0, standard - member);
   return (
     <section className="relative px-6 py-24">
       <Reveal className="mx-auto max-w-6xl">
@@ -29,11 +32,11 @@ export default function MembershipSpotlight() {
                   Stop booking. <span className="gilded">Start belonging.</span>
                 </h2>
                 <p className="mt-5 max-w-md text-[17px] leading-relaxed text-mist">
-                  Routine Care keeps your vehicle close to the day we finished. You pay per visit, with no subscription and no automatic billing.
+                  Pay per qualifying visit, before tax; no subscription or automatic billing. Starts after a qualifying full detail or owner approval. Initial detail quoted separately. Already eligible? Select Maintenance Detail in booking for owner review.
                 </p>
                 <div className="mt-8 flex items-end gap-4">
                   <span className="font-display text-[64px] leading-none text-champagne-200"><CountUp value={member} /></span>
-                  <span className="pb-2 font-label text-[14px] uppercase tracking-[0.16em] text-mist">sedan member rate<br />vs ${standard} standard</span>
+                  <span className="pb-2 font-label text-[14px] uppercase tracking-[0.16em] text-mist">{size.label} · per visit<br />vs ${standard} standard / visit</span>
                 </div>
                 <ul className="mt-8 space-y-3">
                   {PERKS.map(({ icon: Icon, text }) => (
@@ -49,18 +52,18 @@ export default function MembershipSpotlight() {
                 {PLANS.map((p, i) => (
                   <Link
                     key={p.id}
-                    to={`/book?plan=${p.id}`}
+                    to={`/book?plan=${p.id}&size=${size.id}&package=precision`}
                     className="surface surface-hover group relative flex items-center justify-between gap-4 p-5 sm:p-6"
                   >
                     {i === 1 && <span className="absolute -top-3 left-5 rounded-full bg-champagne-300 px-3 py-1 font-label text-[11px] uppercase tracking-[0.16em] text-ink">Most balanced</span>}
                     <span>
                       <span className="block font-label text-[18px] text-ivory">{p.short}</span>
                       <span className="block text-[14px] text-mist">{p.cadence}</span>
-                      <span className="mt-1 block text-[13px] text-success-300">Save ${standard - member} per sedan visit</span>
+                      <span className="mt-1 block text-[13px] text-success-300">{saving > 0 ? `Save ${saving} per qualifying ${size.label.toLowerCase()} visit` : 'Qualifying maintenance rate, per visit'}</span>
                     </span>
                     <span className="flex items-center gap-4 text-right">
                       <span>
-                        <span className="block text-[13px] text-mist/70 line-through">${standard}</span>
+                        <span className={`block text-[13px] text-mist/70 ${saving > 0 ? 'line-through' : ''}`}>${standard}/visit</span>
                         <span className="block font-display text-[30px] leading-none text-champagne-200">${member}<span className="font-body text-[14px] text-mist">/visit</span></span>
                       </span>
                       <ArrowRight className="h-5 w-5 text-champagne-300 transition-transform group-hover:translate-x-1" />

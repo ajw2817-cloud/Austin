@@ -125,3 +125,25 @@ The actual earlier 30-topic proposal list was not supplied. This provisional ind
 Baseline typecheck passed. Focused pass typecheck and production compilation passed. Executable checks passed for all four vehicle-size default Precision/Plus/maintenance prices and verified that included upholstery/stain add-ons are not charged again. These tests do not verify hosted price overrides or runtime booking behavior. Whole-project lint reports an existing unnecessary escaped hyphen in the unchanged lookup function, plus six existing fast-refresh warnings; this is not hidden or certified clean. Build warns about a large bundle. No real customer data, appointment requests, messages or money were used.
 
 Before advancing to consequential stages: obtain current preview captures at 320/390/1440; owner chooses catalog/tax/deposit rules and confirms extractor/training/portfolio consent; perform source and database access review without changing access; inspect request idempotency, account isolation and record continuity. Full Spanish, 200% zoom, Safari, network failure, Web Vitals, live receipt/reward and two-owner mock-day evidence are pending. Do not expand features or claim completion past these gates.
+
+## V54 bounded maintenance pass — 2026-12-27
+
+Owner independently reports the actual V54 preview retains the original hero/materials, all four comparisons and matching package booking sizes, with one accessible Kia entry. These are owner-provided visual observations, not assistant-captured screenshots. Preserve that evidence separately from source tests.
+
+Session-local source checkpoint: `/tmp/twofold-v54-maintenance-before.tgz`, excluding credentials, node_modules and dist. No Version History controls were used.
+
+Inspected existing validation issue: `supabase/functions/lookup/index.ts:30` unnecessarily escapes a hyphen in the vehicle make validation regex. This is an unrelated lint issue, not a maintenance rate or booking handoff failure. Left untouched; no function deployment or access change.
+
+Research: 6 Speed Mobile Detailing, Fort Myers, describes a Concierge Maintenance Program requiring a first full detail. Diwal Auto Pros, Jacksonville, explicitly states mobile maintenance follows an initial shop detail. Useful pattern: state the prerequisite beside maintenance, distinguish maintenance from the initial reset. Do not import their shop drop-off policy, rates, billing terms, promises or visuals.
+
+Sources observed in this pass:
+- https://www.6speedmobiledetailing.com/exterior-and-interior-detailing
+- https://diwalautopros.com/car-detailing
+
+Changes: existing homepage Spotlight now receives the same size state as Collections/ValueCompare. Collection PlanCards also receive that size. Both use existing PriceBook member and standard maintenance rates for the same size, explicitly per visit and before tax; savings/strike-through only when standard exceeds member. Schedule links include plan, normalized size and initial Precision service rather than relying on stale stored size/service. Existing components retain their original classes, materials and geometry; no new section, provider or system. Other callers retain their sedan default. No prices, tax, benefits, cadence, eligibility policy, checkout calculations or booking source changed.
+
+Disclosure: rates require a qualifying full detail or owner approval; the initial detail is quoted separately. Already-qualified customers can select the existing Maintenance Detail in booking for owner review. No server-authoritative qualification flag is available in the inspected flow, so no eligibility is granted automatically, and no member discount is injected into the initial or standard maintenance estimate. This preserves schedule-interest behavior rather than inventing a completed membership enrollment.
+
+Focused executable verification passed: all 4 sizes × 3 cadences; rendered Spotlight/Card prices and exact explicit links; missing/stale/invalid stored vehicle plus stale service overwritten by valid link parameters; initial Precision estimates and unchanged 7% tax; maintenance estimates remain standard with no unverified discount; heavy-condition assessment; parameter reapplication is idempotent. Typecheck and lint of the four edited app files passed. No live database, bookings, messages or payment used.
+
+Not verified: physical browser Back, actual history restoration, hosted override values, approved eligibility end-to-end, owner review, mobile visual geometry or Safari. Parameter replay is not a browser Back test. No new claim of failure beyond observed evidence. Shared card copy changes do not certify other pages visually. Stop here after final compilation; do not advance into the broader master brief.

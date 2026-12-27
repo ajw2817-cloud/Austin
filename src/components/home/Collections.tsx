@@ -77,7 +77,7 @@ export default function Collections({ size, onSizeChange }: { size: string; onSi
               <PackageCard key={s.id} service={s} sizeId={size} />
             ))}
             {plans.map((p, i) => (
-              <PlanCard key={p.id} plan={p} featured={i === 1} />
+              <PlanCard key={p.id} plan={p} featured={i === 1} sizeId={size} />
             ))}
           </div>
 
