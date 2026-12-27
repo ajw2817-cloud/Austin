@@ -29,7 +29,16 @@ for (const overrides of [{}, {'member.suv2':177,'pkg.precision.suv2':333,'pkg.pr
   for(const plan of PLANS){
    const card = html(React.createElement(Plan,{plan,sizeId:size.id}));
    const href = `/book?plan=${plan.id}&amp;size=${size.id}&amp;package=precision`;
-   assert.ok(card.includes(href)); assert.ok(membership.includes(href));
+   const original = React.useState;
+   let scheduled;
+   try {
+    React.useState = initial => initial === PLANS[1].id ? [plan.id,()=>{}] : original(initial);
+    scheduled = html(React.createElement(Memberships));
+   } finally { React.useState = original; }
+   assert.ok(card.includes(href)); assert.ok(scheduled.includes(href));
+   assert.ok(scheduled.includes(`/book?plan=${plan.id}&amp;size=${size.id}&amp;package=second-nature`));
+   assert.ok(new RegExp(`<input(?=[^>]*value="${plan.id}")(?=[^>]*checked="")[^>]*>`).test(scheduled));
+   checks+=2;
    assert.ok(card.includes('$'+book.member(size.id)));
    assert.ok(card.includes('$'+book.pkg('second-nature',size.id)));
    assert.ok(card.includes('initial detail quoted separately'));

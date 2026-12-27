@@ -27,7 +27,7 @@ export default function HomePage() {
         <HolidayGallery />
         <ValueCompare sizeId={size} />
         <MembershipSpotlight sizeId={size} />
-        <ClubPreview />
+        <ClubPreview sizeId={size} />
         <Proof />
         <StoryAreaFaq />
         <FinalCta title="Your driveway. Our standard." />

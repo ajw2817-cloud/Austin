@@ -1,11 +1,10 @@
 import { ArrowRight, Info } from 'lucide-react';
 import { type Category } from '@/data/catalog';
 import { CATEGORIES, categoryHref, getCategory, servicesIn } from '@/data/categories';
-import { PLANS } from '@/data/club';
 import { Link } from '@/lib/router';
 import PageHero from '@/components/ui/PageHero';
 import PackageCard from '@/components/ui/PackageCard';
-import PlanCard from '@/components/ui/PlanCard';
+import MaintenanceChoices from '@/components/club/MaintenanceChoices';
 import SizeSelector from '@/components/ui/SizeSelector';
 import FinalCta from '@/components/ui/FinalCta';
 import { Reveal, SectionHeading } from '@/components/ui/Reveal';
@@ -90,13 +89,7 @@ export default function ServiceCategoryPage({ category }: { category: Category }
         <section className="px-5 pb-20 sm:px-8">
           <div className="mx-auto max-w-site">
             <SectionHeading eyebrow="Routine Care" title="Or put upkeep on a schedule" intro="Choose a rhythm and pay the member rate per visit. No subscription and no automatic billing." />
-            <div className="grid gap-6 lg:grid-cols-3">
-              {PLANS.map((p, i) => (
-                <Reveal key={p.id} delay={i * 90}>
-                  <PlanCard plan={p} featured={i === 1} sizeId={size} />
-                </Reveal>
-              ))}
-            </div>
+            <div className="mx-auto max-w-4xl"><MaintenanceChoices sizeId={size} /></div>
           </div>
         </section>
       ) : (

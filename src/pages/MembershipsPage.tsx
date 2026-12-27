@@ -1,8 +1,8 @@
 import { CalendarCheck, Crown, KeyRound } from 'lucide-react';
-import { PLANS, REWARD_RULES, ROUTINE_RULES } from '@/data/club';
+import { REWARD_RULES } from '@/data/club';
 import { FAQ_GROUPS } from '@/data/faq';
 import PageHero from '@/components/ui/PageHero';
-import PlanCard from '@/components/ui/PlanCard';
+import MaintenanceChoices from '@/components/club/MaintenanceChoices';
 import SizeSelector from '@/components/ui/SizeSelector';
 import { useVehicleSelection } from '@/lib/vehicleSelection';
 import FaqList from '@/components/ui/FaqList';
@@ -15,7 +15,7 @@ export default function MembershipsPage() {
   const [size, setSize] = useVehicleSelection();
   return (
     <>
-      <PageHero eyebrow="The Twofold Club" title={<>Regular care. <span className="gilded italic">Earned recognition.</span></>} intro="Maintenance is the service. Membership is the relationship. Choose how often we care for your vehicle, then earn benefits through completed qualifying visits.">
+      <PageHero eyebrow="The Twofold Club" title={<>A private club for the <span className="gilded italic">regulars.</span></>} intro="Maintenance is the service. Membership is the relationship. Choose how often we care for your vehicle, then earn benefits through completed qualifying visits.">
         <div className="flex flex-wrap justify-center gap-3">
           <a href="#tiers" className="btn-primary">Compare the three tiers</a>
           <a href="#maintenance" className="btn-ghost">Maintenance schedules</a>
@@ -55,8 +55,7 @@ export default function MembershipsPage() {
         <div className="mx-auto max-w-site">
           <SectionHeading eyebrow="Maintenance, not tiers" title="Choose your care schedule" intro="The same maintenance service at three intervals. Eligible member pricing is shown below; all visits are confirmed individually." />
           <div className="mb-8"><SizeSelector value={size} onChange={setSize} /></div>
-          <div className="grid gap-6 md:grid-cols-3">{PLANS.map((p) => <PlanCard key={p.id} plan={p} sizeId={size} />)}</div>
-          <details className="surface surface-solid mt-8 p-6"><summary className="cursor-pointer font-label text-champagne-200">How maintenance eligibility and pricing work</summary><ul className="mt-4 list-disc space-y-3 pl-5 text-[15px] text-mist">{ROUTINE_RULES.map((r) => <li key={r}>{r}</li>)}</ul></details>
+          <div className="mx-auto max-w-4xl"><MaintenanceChoices sizeId={size} /></div>
         </div>
       </section>
       <section className="px-5 py-16 sm:px-8"><div className="mx-auto max-w-3xl"><SectionHeading eyebrow="Good to know" title="Your questions, answered" /><FaqList items={FAQ_GROUPS[3].items} /></div></section>

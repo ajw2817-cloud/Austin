@@ -25,13 +25,17 @@ export default function TierCards() {
               </h3>
               <p className="mt-1 font-label text-[15px] text-[rgb(var(--pkg))]">{t.requirement}</p>
               <p className="mt-4 text-[15px] text-mist">{t.summary}</p>
-              <ul className="mt-6 space-y-3 text-[15px]">
+              <p className="mt-5 text-[12px] leading-relaxed text-mist">Earned recognition requires owner approval. Benefits awaiting approval.</p>
+              <details className="mt-5 border-t border-[rgb(var(--pkg)/0.2)] pt-4">
+                <summary className="cursor-pointer font-label text-[14px] text-[rgb(var(--pkg))]">Explore proposed tier benefits</summary>
+              <ul className="mt-5 space-y-3 text-[15px]">
                 {t.benefits.map((b) => (
                   <li key={b} className="flex gap-3 border-b border-[rgb(var(--pkg)/0.12)] pb-3 text-ivory last:border-b-0">
                     <Check className="mt-1 h-4 w-4 shrink-0 text-[rgb(var(--pkg))]" /> {b}
                   </li>
                 ))}
               </ul>
+              </details>
             </div>
           </article>
         </Reveal>

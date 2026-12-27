@@ -213,9 +213,10 @@
   }
   .pkg-card-black {
     background:
-      radial-gradient(120% 55% at 100% 0%, rgba(235,212,154,0.1), transparent 60%),
-      linear-gradient(165deg, rgba(10,10,11,0.68) 0%, rgba(4,4,5,0.8) 100%);
-    box-shadow: inset 0 0 0 4px rgba(4,4,5,0.35), inset 0 0 0 5px rgba(235,212,154,0.16), 0 30px 80px -40px rgba(0,0,0,0.95);
+      linear-gradient(125deg, rgba(235,212,154,0.06), transparent 35%),
+      linear-gradient(165deg, rgba(14,16,15,0.96), rgba(4,5,5,0.98));
+    border-color: rgba(235,212,154,0.38);
+    box-shadow: inset 0 0 0 4px rgba(4,4,5,0.5), inset 0 0 0 5px rgba(235,212,154,0.18), inset 0 1px 0 rgba(255,250,236,0.14), 0 32px 72px -32px rgba(0,0,0,0.95);
   }
   .pkg-card-black:hover {
     box-shadow: inset 0 0 0 4px rgba(4,4,5,0.35), inset 0 0 0 5px rgba(235,212,154,0.3), 0 0 60px -24px rgba(235,212,154,0.55);
@@ -455,6 +456,23 @@ a:hover > .logo-hat { transform: rotate(-14deg) translateY(-2px); }
   .anim-marquee { animation: none !important; }
   .marquee-mask { overflow-x: auto; }
 }
+
+.signature-panel {
+  border: 1px solid rgba(221,187,110,0.36);
+  border-radius: 24px;
+  background: linear-gradient(125deg, rgba(255,248,225,0.045), transparent 35%), linear-gradient(160deg, rgba(9,28,22,0.96), rgba(8,10,10,0.98));
+  box-shadow: inset 0 0 0 3px rgba(4,8,6,0.75), inset 0 0 0 4px rgba(221,187,110,0.12), inset 0 1px 0 rgba(255,248,225,0.16), 0 32px 64px -40px rgba(0,0,0,0.9);
+  backdrop-filter: blur(16px);
+}
+.standard-promise summary { list-style: none; }
+.standard-promise summary::-webkit-details-marker { display: none; }
+.standard-promise summary:focus-visible { outline: 2px solid #DDBB6E; outline-offset: 6px; }
+.process-mark { display: grid; width: 24px; height: 24px; place-items: center; border: 1px solid; border-radius: 50%; }
+.process-detailed { color: #B2E8CD; border-color: #5FAD87; background: #133C2C; }
+.process-inspected { color: #F4E5BC; border-color: #B49A68; background: #30291B; }
+.is-visible .process-mark { animation: process-arrive 320ms ease-out both; }
+@keyframes process-arrive { from { opacity: 0.3; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .is-visible .process-mark { animation: none !important; opacity: 1; } }
 
 .navigation-focus:focus {
   outline: 2px solid #DDBB6E;

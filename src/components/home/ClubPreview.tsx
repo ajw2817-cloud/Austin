@@ -1,10 +1,11 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/lib/router';
+import { getSize } from '@/data/catalog';
 import { SectionHeading } from '@/components/ui/Reveal';
 import TierCards from '@/components/club/TierCards';
 import MemberFeatures from '@/components/club/MemberFeatures';
 
-export default function ClubPreview() {
+export default function ClubPreview({ sizeId }: { sizeId: string }) {
   return (
     <section className="px-5 py-24 sm:px-8 sm:py-32">
       <div className="mx-auto max-w-site">
@@ -19,7 +20,7 @@ export default function ClubPreview() {
           <MemberFeatures limit={4} />
         </div>
         <div className="mt-12 flex flex-col justify-center gap-3 sm:flex-row">
-          <Link to="/memberships" className="btn-primary">Explore Membership <ArrowRight className="h-4 w-4" /></Link>
+          <Link to={`/memberships?size=${getSize(sizeId).id}#tiers`} className="btn-primary">Explore Membership <ArrowRight className="h-4 w-4" /></Link>
           <Link to="/garage" className="btn-ghost">Garage preview</Link>
         </div>
       </div>

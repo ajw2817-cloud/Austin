@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { CalendarClock, Check, ChevronDown, Crown, Gem, Info, Minus, ShieldCheck, Sparkles, Users } from 'lucide-react';
+import { CalendarClock, Check, ChevronDown, Crown, Gem, Info, Minus, ShieldCheck, Users } from 'lucide-react';
 import type { Service } from '@/data/catalog';
 import { EVERY_VISIT, getSize } from '@/data/catalog';
 import { featuresOf, getCategory } from '@/data/categories';
@@ -32,6 +32,8 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
   const skin = packageSkin(holiday?.id, service.id);
   const SkinIcon = skin?.icon;
   const finish = finishFor(service.id);
+  const premiumScope = service.scope.filter((group) => ['Upholstery care', 'Upgraded finishing'].includes(group.area)).flatMap((group) => [group.items[0], group.items[2]]).filter(Boolean);
+  const highlights = finish.blackLabel ? premiumScope : service.highlights;
 
   return (
     <article
@@ -40,7 +42,6 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
       className={`pkg-card group/card relative flex h-full scroll-mt-28 flex-col overflow-hidden ${finish.blackLabel ? 'pkg-card-black' : ''} ${featured ? 'pkg-card-featured' : ''}`}
     >
       <div aria-hidden className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[rgb(var(--pkg))] to-transparent opacity-70" />
-      <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[rgb(var(--pkg)/0.16)] opacity-40 blur-3xl transition-opacity duration-700 group-hover/card:opacity-100" />
       {holiday && (
         <>
           <div aria-hidden className="holiday-card-wash pointer-events-none absolute inset-0" />
@@ -67,16 +68,7 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
               </span>
             </span>
           </div>
-          {featured && (
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[rgb(var(--pkg))] px-3 py-1 font-label text-[11px] uppercase tracking-[0.16em] text-ink">
-              <Sparkles className="h-3.5 w-3.5" /> {service.badge ?? 'Recommended'}
-            </span>
-          )}
-          {!featured && service.badge && (
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[rgb(var(--pkg)/0.5)] bg-ink/40 px-3 py-1 font-label text-[11px] uppercase tracking-[0.16em] text-[rgb(var(--pkg))]">
-              <Gem className="h-3.5 w-3.5" /> {service.badge}
-            </span>
-          )}
+          {featured && <span className="font-label text-[11px] uppercase tracking-[0.12em] text-[rgb(var(--pkg))]">Signature care</span>}
         </div>
 
         {skin && SkinIcon ? (
@@ -98,10 +90,10 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
         )}
 
         <div className="relative mt-6 rounded-2xl border border-[rgb(var(--pkg)/0.22)] bg-gradient-to-br from-[rgb(var(--pkg)/0.08)] to-ink/30 p-5">
-          <div className="flex items-end justify-between gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="font-label text-[11px] uppercase tracking-[0.22em] text-mist/80">From</p>
-              <p className="mt-1 font-display text-[52px] leading-none">
+              <p className="mt-1 font-display text-[44px] leading-none tabular-nums sm:text-[48px]">
                 <span className="gilded"><CountUp value={price} /></span>
               </p>
             </div>
@@ -112,7 +104,7 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[rgb(var(--pkg)/0.12)] pt-4 text-[14px] text-mist">
             <span className="inline-flex items-center gap-2"><Users className="h-4 w-4 text-[rgb(var(--pkg))]" /> 2 detailers</span>
-            <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-[rgb(var(--pkg))]" /> {service.includes.length} steps included</span>
+            <span className="text-ivory/90">{service.hasInterior && service.hasExterior ? 'Inside & out' : service.hasInterior ? 'Interior care' : 'Exterior care'}</span>
           </div>
         </div>
 
@@ -130,7 +122,7 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
         <div className="hairline mt-2" />
         <p className="mt-5 font-label text-[11px] uppercase tracking-[0.2em] text-mist">What you will notice</p>
         <ul className="mt-3 space-y-2.5">
-          {service.highlights.map((h) => (
+          {highlights.map((h) => (
             <li key={h} className="flex gap-3 text-[16px] text-ivory">
               <Check className="mt-1 h-4 w-4 shrink-0 text-[rgb(var(--pkg))]" />
               {h}
@@ -162,12 +154,13 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
           <div
             id={detailsId}
             aria-hidden={!open}
-            className={`grid transition-[grid-template-rows,opacity] duration-500 ease-out ${open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
+            className={`grid transition-[grid-template-rows,opacity] duration-[180ms] ease-out ${open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
           >
             <div className="overflow-hidden">
               <div className="pb-6">
                 <p className="mb-5 text-[16px] italic text-mist">{service.message}</p>
                 <div className="mb-3 rounded-2xl border border-[rgb(var(--pkg)/0.15)] bg-ink/30 p-4">
+                  {finish.blackLabel && <p className="mb-4 text-[14px] leading-relaxed text-mist">{service.highlights.join(' · ')}</p>}
                   <p className="mb-3 font-label text-[12px] uppercase tracking-[0.2em] text-mist">Price by vehicle size, before tax</p>
                   <dl className="grid grid-cols-3 gap-2">
                     {SIZE_TIERS.map((t) => (

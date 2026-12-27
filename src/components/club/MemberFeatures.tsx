@@ -13,7 +13,7 @@ export default function MemberFeatures({ limit }: { limit?: number }) {
           </span>
           <h3 className="mt-5 text-[19px] font-medium text-ivory">{f.title}</h3>
           <p className="mt-2 text-[15px] text-mist">{f.text}</p>
-          <p className="mt-4 font-label text-[12px] uppercase tracking-[0.2em] text-champagne-300/80">Members only</p>
+          <p className="mt-4 font-label text-[12px] uppercase tracking-[0.2em] text-champagne-300/80">Experience preview</p>
         </Reveal>
       ))}
     </div>
