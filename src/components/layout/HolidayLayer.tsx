@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { ChevronDown, ChevronUp, Leaf } from 'lucide-react';
 import { Link, navigate } from '@/lib/router';
 import { HOLIDAYS, type Holiday, type Particle } from '@/data/holidays';
@@ -91,7 +91,6 @@ function PreviewSwitcher({ current }: { current: Holiday | null }) {
 export default function HolidayLayer({ holiday, previewing }: { holiday: Holiday | null; previewing: boolean }) {
   const [shown, setShown] = useState(false);
   const [collapsed, setCollapsed] = useState(() => sessionStorage.getItem(COLLAPSE_KEY) !== '0');
-  const userChose = useRef(sessionStorage.getItem(COLLAPSE_KEY) !== null);
   const holidayId = holiday?.id;
 
   useEffect(() => {
@@ -101,29 +100,10 @@ export default function HolidayLayer({ holiday, previewing }: { holiday: Holiday
   }, [holidayId, previewing]);
 
   const setCollapse = (next: boolean) => {
-    userChose.current = true;
     sessionStorage.setItem(COLLAPSE_KEY, next ? '1' : '0');
     setCollapsed(next);
     playSoft();
   };
-
-  // On phones the card covers the page, so tuck it away the first time package cards come into view.
-  useEffect(() => {
-    if (!shown || collapsed || userChose.current || !window.matchMedia('(max-width: 639px)').matches) return;
-    const cards = document.querySelectorAll('.pkg-card');
-    if (!cards.length) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setCollapsed(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.25 },
-    );
-    cards.forEach((c) => io.observe(c));
-    return () => io.disconnect();
-  }, [shown, collapsed, holidayId]);
 
   if (!holiday && !previewing) return null;
   const Icon = holiday?.icon;
@@ -136,8 +116,8 @@ export default function HolidayLayer({ holiday, previewing }: { holiday: Holiday
         <aside
           key={holiday.id}
           aria-label={`${holiday.name} message`}
-          className={`holiday-glass holiday-unfold fixed bottom-[76px] left-3 z-40 overflow-hidden sm:bottom-6 sm:left-6 ${
-            collapsed ? 'rounded-full' : 'right-3 rounded-[22px] sm:right-auto sm:w-[372px]'
+          className={`holiday-glass holiday-unfold relative z-20 mx-3 mb-[calc(76px+env(safe-area-inset-bottom))] mt-6 max-w-[calc(100%-24px)] overflow-hidden sm:fixed sm:bottom-6 sm:left-6 sm:z-40 sm:m-0 sm:max-w-none ${
+            collapsed ? 'w-fit rounded-full' : 'rounded-[22px] sm:w-[372px]'
           }`}
         >
           {collapsed ? (
@@ -146,7 +126,7 @@ export default function HolidayLayer({ holiday, previewing }: { holiday: Holiday
               onClick={() => setCollapse(false)}
               aria-expanded={false}
               aria-label={`Show ${holiday.name} message`}
-              className="holiday-expand group flex items-center gap-2.5 py-2 pl-2.5 pr-3 text-[var(--holiday-accent)]"
+              className="holiday-expand group flex min-h-11 w-full flex-wrap items-center gap-2.5 py-2 pl-2.5 pr-3 text-[var(--holiday-accent)]"
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--holiday-accent-soft)] bg-[var(--holiday-glow)]">
                 <Icon className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -175,7 +155,7 @@ export default function HolidayLayer({ holiday, previewing }: { holiday: Holiday
                   aria-expanded
                   aria-label="Minimize message"
                   title="Minimize"
-                  className="-mr-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-mist transition-colors hover:bg-white/5 hover:text-ivory"
+                  className="-mr-1 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-mist transition-colors hover:bg-white/5 hover:text-ivory"
                 >
                   <ChevronDown className="h-4 w-4" />
                 </button>
@@ -196,7 +176,7 @@ export default function HolidayLayer({ holiday, previewing }: { holiday: Holiday
       )}
 
       {previewing && !holiday && (
-        <aside className="holiday-glass holiday-unfold fixed inset-x-3 bottom-[76px] z-40 rounded-[22px] p-5 sm:inset-x-auto sm:bottom-6 sm:left-6 sm:w-[372px]">
+        <aside className="holiday-glass holiday-unfold relative z-20 mx-3 mb-[calc(76px+env(safe-area-inset-bottom))] mt-6 max-w-[calc(100%-24px)] rounded-[22px] p-5 sm:fixed sm:bottom-6 sm:left-6 sm:z-40 sm:m-0 sm:w-[372px] sm:max-w-none">
           <p className="text-[14px] text-mist">Holiday themes are off for this preview.</p>
           <PreviewSwitcher current={null} />
         </aside>

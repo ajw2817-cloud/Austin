@@ -82,7 +82,6 @@ export default function App() {
     <div className="relative min-h-screen font-body text-ivory">
       <SceneBackdrop key={path} scenes={route.scenes} videos={videos} entrance={path === '/'} />
       <Spotlight />
-      <HolidayLayer holiday={theme.holiday} previewing={theme.previewing} />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-champagne-300 focus:px-5 focus:py-3 focus:text-ink">
         Skip to content
       </a>
@@ -90,6 +89,7 @@ export default function App() {
       <main id="main" key={path} className="relative z-10">
         {route.render(search)}
       </main>
+      <HolidayLayer holiday={theme.holiday} previewing={theme.previewing} />
       <Footer />
       <MobileActionBar />
     </div>
