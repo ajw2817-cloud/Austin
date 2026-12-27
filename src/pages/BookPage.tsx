@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, CornerDownLeft, Loader2, Phone } from 'lucide-react';
 import { getService, PHONE_DISPLAY, PHONE_TEL, VEHICLE_SIZES } from '@/data/catalog';
 import { PLANS } from '@/data/club';
+import { bookingAttemptNotice } from '@/lib/bookingAttempt';
 import { usePrices } from '@/lib/prices';
 import { clearDraft, EMPTY_DRAFT, hasProgress, needsAssessment, loadDraft, loadStep, resumeStep, saveDraft, saveStep, stepErrors, submitBooking, type BookingDraft } from '@/lib/booking';
 import { clearRemoteDraft, fetchRemoteDraft, fillFromProfile, profileFromDraft, saveProfile, saveRemoteDraft, useCustomer, useProfile, type RemoteDraft } from '@/lib/customer';
@@ -40,7 +41,7 @@ export default function BookPage({ search }: { search: string }) {
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
   const prices = usePrices();
-  const [submitError, setSubmitError] = useState('');
+  const [submitError, setSubmitError] = useState(bookingAttemptNotice);
   const [done, setDone] = useState<{ reference: string; name: string; assessment: boolean } | null>(null);
   const [greeting, setGreeting] = useState<Greeting | null>(null);
   const [remote, setRemote] = useState<RemoteDraft | null>(null);
@@ -51,6 +52,8 @@ export default function BookPage({ search }: { search: string }) {
   draftRef.current = draft;
 
   const { user, loading: authLoading } = useCustomer();
+  const actorRef = useRef<string | null>(user?.id ?? null);
+  actorRef.current = user?.id ?? null;
   const { profile, loaded: profileLoaded } = useProfile(user?.id);
   const firstName = (profile?.full_name ?? '').trim().split(/\s+/)[0] ?? '';
 
@@ -127,7 +130,8 @@ export default function BookPage({ search }: { search: string }) {
   };
 
   const submit = async () => {
-    if (submittingRef.current) return;
+    if (submittingRef.current || authLoading) return;
+    const actor = user?.id ?? null;
     for (let s = 0; s < 4; s++) {
       if (Object.keys(stepErrors(s, draft)).length > 0) {
         goTo(s, true);
@@ -140,17 +144,25 @@ export default function BookPage({ search }: { search: string }) {
     setSubmitError('');
     let result: Awaited<ReturnType<typeof submitBooking>>;
     try {
-      result = await submitBooking(draft, prices);
-    } catch (cause) {
-      console.error('Booking request failed', cause);
-      setSubmitError('We could not send your request. Please try again, or call or text us.');
+      result = await submitBooking(draft, prices, actor, rememberDetails);
+    } catch {
+      console.error('Booking request recovery failed');
+      setSubmitError('Your request outcome could not be checked. Please do not resend; call or text us to check whether it arrived.');
       return;
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
     }
+    if (actorRef.current !== actor) {
+      setSubmitError('The account changed while sending. Please contact us to check the request; it has not been sent again.');
+      return;
+    }
     if ('error' in result) {
       setSubmitError(result.error);
+      return;
+    }
+    if (JSON.stringify(draftRef.current) !== JSON.stringify(draft)) {
+      setSubmitError('The reviewed request was sent before your latest edits. Please contact us about those changes; they have not been submitted.');
       return;
     }
     clearDraft();

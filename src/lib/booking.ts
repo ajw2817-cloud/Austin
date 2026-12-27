@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { submitReviewedRequest } from '@/lib/bookingAttempt';
 import { getAddon, getService, selectableAddons } from '@/data/catalog';
 import { PLANS } from '@/data/club';
 import { buildEstimate, type PriceBook } from '@/lib/pricing';
@@ -187,13 +188,7 @@ export function stepErrors(step: number, d: BookingDraft): Record<string, string
   return e;
 }
 
-function makeReference(): string {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const bytes = crypto.getRandomValues(new Uint8Array(6));
-  return `TF-${Array.from(bytes, (b) => chars[b % chars.length]).join('')}`;
-}
-
-export async function submitBooking(d: BookingDraft, book: PriceBook): Promise<{ reference: string } | { error: string }> {
+export async function submitBooking(d: BookingDraft, book: PriceBook, actor: string | null, rememberDetails: boolean): Promise<{ reference: string } | { error: string }> {
   const estimate = buildEstimate({ serviceId: d.packageId, sizeId: d.sizeId, addonIds: d.addonIds }, book);
   const plan = PLANS.find((p) => p.id === d.planId);
   const flags = CONDITION_FLAGS.filter((f) => d.conditionFlags.includes(f.id)).map((f) => f.label);
@@ -210,10 +205,7 @@ export async function submitBooking(d: BookingDraft, book: PriceBook): Promise<{
     .slice(0, 1500);
   const service = getService(d.packageId);
 
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const reference = makeReference();
-    const { error } = await supabase.from('booking_requests').insert({
-      reference,
+  return submitReviewedRequest({
       vehicle_year: d.vehicleYear.trim(),
       vehicle_make: d.vehicleMake.trim().slice(0, 60),
       vehicle_model: d.vehicleModel.trim().slice(0, 60),
@@ -237,11 +229,9 @@ export async function submitBooking(d: BookingDraft, book: PriceBook): Promise<{
       estimate_subtotal: estimate.subtotal,
       estimate_discount: estimate.discount,
       estimate_total: estimate.total,
-    });
-    if (!error) return { reference };
-    if (error.code !== '23505') {
-      return { error: 'We could not send your request just now. Please try again, or call or text us and we will book you personally.' };
-    }
-  }
-  return { error: 'We could not send your request just now. Please try again in a moment.' };
+    }, actor, async (row) => {
+    const { data, error } = await supabase.auth.getSession();
+    if (error || (data.session?.user.id ?? null) !== actor) return { error: { code: '42501' } };
+    return supabase.from('booking_requests').insert(row);
+  }, { draft: d, estimate, rememberDetails: actor ? rememberDetails : false });
 }
