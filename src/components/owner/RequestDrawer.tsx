@@ -6,6 +6,7 @@ import { confirmMessage, formatSchedule, quoteMessage, reminderMessage, reviewMe
 import { money } from '@/lib/pricing';
 import { TIME_WINDOWS } from '@/lib/booking';
 import EditConflict from '@/components/owner/EditConflict';
+import { toLocalInput, resolveScheduleInput, validSchedule } from '@/lib/ownerTime';
 
 interface Props {
   booking: BookingRequest;
@@ -14,12 +15,6 @@ interface Props {
   onSaved: (b: BookingRequest) => void;
   onOpenSettings: () => void;
 }
-
-const toLocalInput = (iso: string | null) => {
-  if (!iso) return '';
-  const d = new Date(iso);
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-};
 
 export default function RequestDrawer({ booking, reviewUrl, onClose, onSaved, onOpenSettings }: Props) {
   const [b, setRecord] = useState(booking);
@@ -33,6 +28,7 @@ export default function RequestDrawer({ booking, reviewUrl, onClose, onSaved, on
   const uncertain = useRef(false);
   const [quote, setQuote] = useState(String(b.quoted_total ?? b.estimate_total));
   const [when, setWhen] = useState(toLocalInput(b.scheduled_at));
+  const [timeError, setTimeError] = useState('');
   const [notes, setNotes] = useState(b.owner_notes ?? '');
   const [busy, setBusy] = useState(false);
   const [followUpAllowed, setFollowUpAllowed] = useState(false);
@@ -65,7 +61,14 @@ export default function RequestDrawer({ booking, reviewUrl, onClose, onSaved, on
     const patch: BookingUpdate = { ...extra };
     if (!extra.review_requested_at) {
       if (quote !== String(baseline.current.quoted_total ?? baseline.current.estimate_total)) patch.quoted_total = Math.round(price * 100) / 100;
-      if (when !== toLocalInput(baseline.current.scheduled_at)) patch.scheduled_at = when ? new Date(when).toISOString() : null;
+      const schedule = resolveScheduleInput(when, baseline.current.scheduled_at, extra.status === 'scheduled');
+      if ('error' in schedule) {
+        setTimeError(schedule.error);
+        setMessage({ ok: false, text: schedule.error });
+        return false;
+      }
+      setTimeError('');
+      if (when !== toLocalInput(baseline.current.scheduled_at)) patch.scheduled_at = schedule.value;
       if (notes !== (baseline.current.owner_notes ?? '')) patch.owner_notes = notes.slice(0, 3000);
     }
     if (inFlight.current || blocked) return false;
@@ -102,10 +105,6 @@ export default function RequestDrawer({ booking, reviewUrl, onClose, onSaved, on
   const next = NEXT_STATUS[b.status];
   const advance = () => {
     if (!next) return;
-    if (next.to === 'scheduled' && !when) {
-      setMessage({ ok: false, text: 'Set the appointment time first.' });
-      return;
-    }
     save({ status: next.to }, `Moved to ${STATUS_META[next.to].label}.`);
   };
 
@@ -134,7 +133,7 @@ export default function RequestDrawer({ booking, reviewUrl, onClose, onSaved, on
 
   const texts = [
     { label: 'Send quote', body: quoteMessage(b) },
-    ...(b.scheduled_at ? [{ label: 'Send confirmation', body: confirmMessage(b) }, { label: 'Send reminder', body: reminderMessage(b) }] : []),
+    ...(validSchedule(b.scheduled_at) ? [{ label: 'Send confirmation', body: confirmMessage(b) }, { label: 'Send reminder', body: reminderMessage(b) }] : []),
   ];
 
   return (
@@ -185,8 +184,9 @@ export default function RequestDrawer({ booking, reviewUrl, onClose, onSaved, on
               <input id="rq" type="number" min={0} step="1" inputMode="decimal" disabled={busy} className="field" value={quote} onChange={(e) => setQuote(e.target.value)} />
             </div>
             <div>
-              <label htmlFor="rw" className="field-label">Appointment start</label>
-              <input id="rw" type="datetime-local" disabled={busy} className="field" value={when} onChange={(e) => setWhen(e.target.value)} />
+              <label htmlFor="rw" className="field-label">Appointment start · Lakeland (ET)</label>
+              <input id="rw" type="datetime-local" disabled={busy} className="field" value={when} aria-invalid={!!timeError} aria-describedby="rw-help" onChange={(e) => { setWhen(e.target.value); setTimeError(''); }} />
+              <p id="rw-help" role={timeError ? 'alert' : undefined} className={`mt-2 text-[13px] ${timeError ? 'text-danger-300' : 'text-mist'}`}>{timeError || (b.scheduled_at && !validSchedule(b.scheduled_at) ? 'The recorded time is invalid. Enter a valid Lakeland (ET) appointment time before confirming.' : 'All appointment times use Lakeland time (ET), regardless of your device location.')}</p>
             </div>
           </div>
           <label htmlFor="rn" className="field-label mt-4">Private notes</label>

@@ -86,8 +86,10 @@ const original = {id:'fictional-1', updated_at:'2026-12-27T10:00:00.000Z', statu
     useRef(initial){const i=cursor++;if(!(i in slots))slots[i]={current:initial};return slots[i];},
     useEffect(fn,deps){const i=effectCursor++;if(!effects[i]||deps.some((d,j)=>d!==effects[i].deps[j]))pending.push(()=>{effects[i]?.cleanup?.();effects[i]={deps,cleanup:fn()};});}
   };
-  const make=new Function('useState','useRef','useEffect','toLocalInput','updateBooking','NEXT_STATUS','STATUS_META','smsLink','reviewMessage','window',compiled+';return RequestDrawer;');
-  const draw=make(hooks.useState,hooks.useRef,hooks.useEffect,x=>x||'',async(expected,patch)=>{calls.push({expected:clone(expected),patch:clone(patch)});return new Promise(r=>resolveSave=r);},{approved:{to:'scheduled'}},{scheduled:{label:'Scheduled'}},()=>'',()=>'',{addEventListener(){},removeEventListener(){},location:{}});
+  const timeModule={exports:{}};
+  new Function('module','exports',ts.transpileModule(fs.readFileSync('src/lib/ownerTime.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(timeModule,timeModule.exports);
+  const make=new Function('useState','useRef','useEffect','toLocalInput','resolveScheduleInput','updateBooking','NEXT_STATUS','STATUS_META','smsLink','reviewMessage','window',compiled+';return RequestDrawer;');
+  const draw=make(hooks.useState,hooks.useRef,hooks.useEffect,timeModule.exports.toLocalInput,timeModule.exports.resolveScheduleInput,async(expected,patch)=>{calls.push({expected:clone(expected),patch:clone(patch)});return new Promise(r=>resolveSave=r);},{approved:{to:'scheduled'}},{scheduled:{label:'Scheduled'}},()=>'',()=>'',{addEventListener(){},removeEventListener(){},location:{}});
   let props={booking:clone(original),reviewUrl:'',onClose(){},onSaved(){callbacks++;},onOpenSettings(){}};
   function render(){cursor=0;effectCursor=0;const h=draw(props);pending.splice(0).forEach(fn=>fn());return h;}
   let h=render();h.setNotes('only notes');h=render();const first=h.save();const double=h.save();

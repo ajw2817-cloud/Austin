@@ -16,7 +16,7 @@ interface Props {
 export default function EditConflict({ record, quote, when, notes, action, blocked, uncertain }: Props) {
   const rows = [
     ['Price before tax', money(record.quoted_total ?? record.estimate_total), quote ? `$${quote}` : 'Empty proposal'],
-    ['Appointment start', record.scheduled_at ? formatSchedule(record.scheduled_at) : 'Not scheduled', when ? when.replace('T', ' at ') : 'Not scheduled'],
+    ['Appointment start', record.scheduled_at ? formatSchedule(record.scheduled_at) : 'Not scheduled', when ? `${when.replace('T', ' at ')} ET (Lakeland)` : 'Not scheduled'],
     ['Status', STATUS_META[record.status].label, action?.status ? STATUS_META[action.status].label : 'No status change proposed'],
     ['Private notes', record.owner_notes || 'None', notes || 'None'],
     ['Manual follow-up', record.review_requested_at ? formatSchedule(record.review_requested_at) : 'No record', action?.review_requested_at ? `${formatSchedule(action.review_requested_at)} — unsaved proposal` : 'No new record proposed'],
