@@ -116,7 +116,7 @@ export default function HolidayLayer({ holiday, previewing }: { holiday: Holiday
         <aside
           key={holiday.id}
           aria-label={`${holiday.name} message`}
-          className={`holiday-glass holiday-unfold relative z-20 mx-3 mb-[calc(76px+env(safe-area-inset-bottom))] mt-6 max-w-[calc(100%-24px)] overflow-hidden sm:fixed sm:bottom-6 sm:left-6 sm:z-40 sm:m-0 sm:max-w-none ${
+          className={`holiday-glass holiday-unfold relative z-20 mx-3 mb-[calc(76px+env(safe-area-inset-bottom))] mt-6 max-w-[calc(100%-24px)] overflow-hidden sm:mx-6 sm:mb-6 sm:max-w-none ${
             collapsed ? 'w-fit rounded-full' : 'rounded-[22px] sm:w-[372px]'
           }`}
         >
@@ -176,7 +176,7 @@ export default function HolidayLayer({ holiday, previewing }: { holiday: Holiday
       )}
 
       {previewing && !holiday && (
-        <aside className="holiday-glass holiday-unfold relative z-20 mx-3 mb-[calc(76px+env(safe-area-inset-bottom))] mt-6 max-w-[calc(100%-24px)] rounded-[22px] p-5 sm:fixed sm:bottom-6 sm:left-6 sm:z-40 sm:m-0 sm:w-[372px] sm:max-w-none">
+        <aside className="holiday-glass holiday-unfold relative z-20 mx-3 mb-[calc(76px+env(safe-area-inset-bottom))] mt-6 max-w-[calc(100%-24px)] rounded-[22px] p-5 sm:mx-6 sm:mb-6 sm:w-[372px] sm:max-w-none">
           <p className="text-[14px] text-mist">Holiday themes are off for this preview.</p>
           <PreviewSwitcher current={null} />
         </aside>

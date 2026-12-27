@@ -24,7 +24,7 @@ for(const [id,name,no] of [['second-nature','Emerald','01'],['first-impression',
  assert.ok(contrast(fg,bg)>=4.5,'Finish labels');count+=4;
 }
 const css=fs.readFileSync('src/index.css','utf8');
-assert.match(css,/blur\(4px\) saturate\(0.95\)/);
+assert.match(css,/blur\(8px\) saturate\(1.15\) brightness\(0.78\)/);
 const block=selector=>css.slice(css.indexOf(`  ${selector} {`),css.indexOf('\n  }',css.indexOf(`  ${selector} {`)));
 const primary=block('.btn-primary');
 assert.ok(primary.includes('#ebd49a 0%, #ddbb6e 45%, #c9a24b 100%'));
@@ -34,10 +34,15 @@ const featured=block('.pkg-card-featured');
 for(const cue of ['rgba(221,187,110,0.10)','rgba(22,20,17,0.58)','rgba(12,12,13,0.66)','rgba(8,8,9,0.76)','rgba(221,187,110,0.50)'])assert.ok(featured.includes(cue));
 const black=block('.pkg-card-black');
 for(const cue of ['rgba(235,212,154,0.10)','rgba(10,10,11,0.68)','rgba(4,4,5,0.80)','inset 0 0 0 4px','inset 0 0 0 5px'])assert.ok(black.includes(cue));
-assert.match(css,/blur\(4px\) saturate\(1.15\) brightness\(0.78\)/);
-assert.match(css,/background: rgba\(6,9,9,0.55\)/);
+assert.match(css,/blur\(16px\) saturate\(1.15\) brightness\(0.78\)/);
+assert.doesNotMatch(css,/background: rgba\(6,9,9,0.55\)/);
+assert.doesNotMatch(css,/\.pkg-card-featured > \.relative/);
+assert.match(css,/rgba\(235,212,154,0.26\)/);
+assert.match(css,/package-heading \{ display: contents/);
+assert.match(css,/#f5e9c8, #ddbb6e 40%, #ebd49a/);
+assert.doesNotMatch(css,/\[data-holiday='christmas'\] \.gilded/);
 for(const [tone,opacity,glow] of [[[22,20,17],.58,[221,187,110]],[[10,10,11],.68,[235,212,154]]]){
- const background=blend([6,9,9],blend(glow,blend(tone,[255*.78,255*.78,255*.78],opacity),.1),.55);
+ const background=blend([10,10,11],blend(glow,blend(tone,[255*.78,255*.78,255*.78],opacity),.1),.58);
  for(const [hex,alpha] of [[colors.ivory,.9],[colors.mist,.7],[colors.champagne[200],1],[colors.champagne[300],.8]])assert.ok(contrast(blend(rgb(hex),background,alpha),background)>=4.5,`${hex}/${alpha} on signature glass`);
  for(const id of ['precision','precision-plus']){
   const finish=finishFor(id).rgb.split(' ').map(Number);
@@ -50,6 +55,12 @@ assert.match(css,/:focus-visible/);
 assert.match(css,/package-service-name \{ order: -2/);
 assert.match(css,/package-price \{ order: -1/);
 for(const no of ['01','02','03','04','05'])assert.ok(css.includes(`data-finish='${no}'`));
+const home=fs.readFileSync('src/pages/HomePage.tsx','utf8');
+assert.match(home,/<RecentlyDetailed \/>\s*<Difference \/>\s*<DetailFinder sizeId=\{size\} \/>\s*<Collections/);
+assert.doesNotMatch(fs.readFileSync('src/components/layout/HolidayLayer.tsx','utf8'),/sm:fixed/);
+const card=fs.readFileSync('src/components/ui/PackageCard.tsx','utf8');
+assert.ok(card.indexOf('SpecRow label="Covers"')>card.indexOf('id={detailsId}'));
+assert.match(card,/highlights\.slice\(0, 4\)/);
 assert.ok(fs.readFileSync('src/App.tsx','utf8').includes("scenes: ['platform', 'showroom', 'sunset']"));
 assert.ok(fs.readFileSync('src/components/layout/GarageEntrance.tsx','utf8').includes('SCENE_IMAGE.lakeside'));
 console.log(`PASS: ${count} declared/composited material contrast and finish checks; all five identities, unchanged mobile price ordering and exterior/indoor scene sources. Not screenshot, computed-browser, EN/ES or authenticated HQ evidence.`);

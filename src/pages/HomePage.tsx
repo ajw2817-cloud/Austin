@@ -18,10 +18,10 @@ export default function HomePage() {
     <>
       <Hero />
       <div id="garage" role="region" tabIndex={-1} aria-label="Inside the Twofold garage" className="scroll-mt-[76px] outline-none">
+        <RecentlyDetailed />
+        <Difference />
         <DetailFinder sizeId={size} />
         <Collections size={size} onSizeChange={setSize} />
-        <Difference />
-        <RecentlyDetailed />
         <FloridaSeasons sizeId={size} />
         <HolidayGallery />
         <MembershipSpotlight sizeId={size} />

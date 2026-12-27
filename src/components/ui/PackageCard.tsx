@@ -55,6 +55,7 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
       )}
 
       <div className="relative flex flex-1 flex-col p-6 sm:p-8">
+        <div className="package-heading">
         <div className="package-finish flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
             {finish.no && (
@@ -90,6 +91,7 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
           </>
         )}
 
+        </div>
         <div className="package-price relative mt-8 rounded-2xl border border-[rgb(var(--pkg)/0.22)] bg-gradient-to-br from-[rgb(var(--pkg)/0.08)] to-ink/30 p-5">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -109,21 +111,15 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
           </div>
         </div>
 
-        <dl className="mt-8">
+        <div className="package-copy mt-8 rounded-xl">
+        <dl>
           <SpecRow label="Best for">{service.bestFor}</SpecRow>
-          <SpecRow label="Covers">
-            <span className="flex flex-wrap gap-1.5">
-              {featuresOf(service).map((f) => (
-                <span key={f} className="rounded-full border border-[rgb(var(--pkg)/0.25)] bg-[rgb(var(--pkg)/0.07)] px-2.5 py-0.5 text-[12px] text-ivory/90">{f}</span>
-              ))}
-            </span>
-          </SpecRow>
         </dl>
 
         <div className="hairline mt-2" />
         <p className="mt-5 font-label text-[11px] uppercase tracking-[0.2em] text-mist">What you will notice</p>
         <ul className="mt-4 space-y-3">
-          {highlights.map((h) => (
+          {highlights.slice(0, 4).map((h) => (
             <li key={h} className="flex gap-3 text-[15px] leading-relaxed text-ivory">
               <Check className="mt-1 h-4 w-4 shrink-0 text-[rgb(var(--pkg))]" />
               {h}
@@ -139,6 +135,7 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
           </p>
         )}
 
+        </div>
         <div className="mt-auto pt-7">
           <button
             type="button"
@@ -159,6 +156,10 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
           >
             <div className="overflow-hidden">
               <div className="pb-6">
+                <dl className="mb-5">
+                  <SpecRow label="Covers">{featuresOf(service).join(' · ')}</SpecRow>
+                </dl>
+                {highlights.length > 4 && <p className="mb-5 text-[15px] text-ivory">{highlights.slice(4).join(' · ')}</p>}
                 <p className="mb-5 text-[16px] italic text-mist">{service.message}</p>
                 <div className="mb-3 rounded-2xl border border-[rgb(var(--pkg)/0.15)] bg-ink/30 p-4">
                   {finish.blackLabel && <p className="mb-4 text-[14px] leading-relaxed text-mist">{service.highlights.join(' · ')}</p>}

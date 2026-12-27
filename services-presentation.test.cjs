@@ -47,7 +47,9 @@ assert.match(entranceSource,/1 - progress \* progress \* \(3 - 2 \* progress\)/)
 assert.ok(fs.readFileSync('src/data/scenes.ts','utf8').includes('/scenes/garage-premium-platform.jpg'));
 const homeSource=fs.readFileSync('src/pages/HomePage.tsx','utf8');
 assert.ok(homeSource.indexOf('<DetailFinder') < homeSource.indexOf('<Collections'));
-assert.ok(homeSource.indexOf('<Collections') < homeSource.indexOf('<Difference'));
+assert.ok(homeSource.indexOf('<RecentlyDetailed') < homeSource.indexOf('<Difference'));
+assert.ok(homeSource.indexOf('<Difference') < homeSource.indexOf('<DetailFinder'));
+assert.ok(homeSource.indexOf('<DetailFinder') < homeSource.indexOf('<Collections'));
 assert.ok(fs.readFileSync('src/components/home/Hero.tsx','utf8').includes('to="#collections"'));
 assert.doesNotMatch(entrance,/hero-gold-studio|clip-path|transform-origin/);
 let assertions = 3;
