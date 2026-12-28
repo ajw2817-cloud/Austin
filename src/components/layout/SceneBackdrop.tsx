@@ -96,8 +96,8 @@ export default function SceneBackdrop({ scenes, videos, entrance, showroomLighti
         <div ref={veil} className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(10,10,11,0.55),rgba(10,10,11,0.95))]" style={{ opacity: 0 }} />
         {entrance && <GarageEntrance />}
       </div>
-      <div className="absolute inset-0" style={{ background: showroomLighting ? 'radial-gradient(ellipse at center, transparent 0%, rgba(10,10,11,0.32) 70%, rgba(10,10,11,0.62) 100%)' : 'radial-gradient(ellipse at center, transparent 0%, rgba(10,10,11,0.45) 70%, rgba(10,10,11,0.85) 100%)' }} />
-      <div className="absolute inset-0" style={{ background: showroomLighting ? 'linear-gradient(to bottom, rgba(10,10,11,0.38), rgba(10,10,11,0.15) 50%, rgba(10,10,11,0.60))' : 'linear-gradient(to bottom, rgba(10,10,11,0.55), rgba(10,10,11,0.15) 50%, rgba(10,10,11,0.80))' }} />
+      <div className="absolute inset-0" style={{ background: showroomLighting ? 'radial-gradient(ellipse at center, transparent 0%, rgba(10,10,11,0.22) 70%, rgba(10,10,11,0.22) 100%)' : 'radial-gradient(ellipse at center, transparent 0%, rgba(10,10,11,0.45) 70%, rgba(10,10,11,0.85) 100%)' }} />
+      <div className="absolute inset-0" style={{ background: showroomLighting ? 'linear-gradient(to bottom, rgba(10,10,11,0.28), rgba(10,10,11,0.15) 50%, rgba(10,10,11,0.48))' : 'linear-gradient(to bottom, rgba(10,10,11,0.55), rgba(10,10,11,0.15) 50%, rgba(10,10,11,0.80))' }} />
     </div>
   );
 }

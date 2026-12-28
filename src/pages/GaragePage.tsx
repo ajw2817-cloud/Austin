@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { CalendarClock, Camera, Car, Inbox, KeyRound, Lock, MessageSquare } from 'lucide-react';
 import { PHONE_SMS } from '@/data/catalog';
 import { CARD_FINISHES } from '@/data/club';
@@ -15,6 +15,34 @@ const PREVIEW = [
 
 export default function GaragePage() {
   const [finish, setFinish] = useState(CARD_FINISHES[0]);
+  const card = useRef<HTMLDivElement>(null);
+  const resetReflection = useCallback(() => {
+    const element = card.current;
+    if (!element) return;
+    element.style.setProperty('--rx', '0deg');
+    element.style.setProperty('--ry', '0deg');
+    element.style.setProperty('--gx', '30%');
+    element.style.setProperty('--gy', '20%');
+  }, []);
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    media.addEventListener('change', resetReflection);
+    return () => media.removeEventListener('change', resetReflection);
+  }, [resetReflection]);
+  const reflect = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'touch' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      resetReflection();
+      return;
+    }
+    const element = event.currentTarget;
+    const bounds = element.getBoundingClientRect();
+    const x = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
+    const y = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
+    element.style.setProperty('--rx', `${(0.5 - y) * 10}deg`);
+    element.style.setProperty('--ry', `${(x - 0.5) * 10}deg`);
+    element.style.setProperty('--gx', `${x * 100}%`);
+    element.style.setProperty('--gy', `${y * 100}%`);
+  };
 
   return (
     <>
@@ -27,19 +55,31 @@ export default function GaragePage() {
         <div className="mx-auto grid max-w-site items-center gap-12 lg:grid-cols-2">
           <Reveal>
             <div
-              className="light-sweep relative mx-auto aspect-[1.586] w-full max-w-md overflow-hidden rounded-[22px] border border-white/10 p-7 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8)] transition-[background] duration-700"
-              style={{ background: finish.bg, color: finish.ink }}
+              ref={card}
+              onPointerMove={reflect}
+              onPointerLeave={resetReflection}
+              onPointerCancel={resetReflection}
+              className="member-card relative mx-auto aspect-[1.586] w-full max-w-md overflow-hidden rounded-[22px] border border-white/10 p-5 sm:p-7 motion-reduce:!transform-none motion-reduce:!transition-none"
+              style={{ background: finish.bg, color: finish.ink, boxShadow: `inset 0 0 0 1px ${finish.edge}, inset 0 1px 0 rgba(255,248,232,0.2), 0 40px 80px -30px rgba(0,0,0,0.8)` }}
             >
-              <div className="flex items-start justify-between">
-                <img src="/logo.png" alt="" className="h-9 w-auto" style={{ filter: finish.ink === '#0A0A0B' ? 'brightness(0.15)' : 'none' }} />
-                <span className="font-label text-[11px] uppercase tracking-[0.3em] opacity-80">Member</span>
-              </div>
-              <div className="absolute inset-x-7 bottom-7">
-                <p className="font-display text-[24px] italic">Two Sets of Eyes.</p>
-                <div className="mt-4 flex items-end justify-between font-label text-[12px] uppercase tracking-[0.2em] opacity-80">
-                  <span>Your name here</span>
-                  <span>Member since 2026</span>
+              <div aria-hidden className="member-card-glare pointer-events-none absolute inset-0" />
+              <div aria-hidden className="pointer-events-none absolute inset-[8px] rounded-[16px]" style={{ boxShadow: `inset 0 0 0 1px ${finish.edge}`, background: 'repeating-linear-gradient(110deg, transparent 0px, transparent 3px, rgba(255,248,232,0.025) 4px)' }} />
+              <div className="relative flex items-start justify-between gap-3">
+                <div>
+                  <p className="font-label text-[14px] tracking-[0.28em] sm:text-[18px]">TWOFOLD</p>
+                  <p className="mt-1 font-label text-[8px] uppercase tracking-[0.14em] sm:text-[10px]">Precision Auto Detailing</p>
                 </div>
+                <div className="text-right font-label">
+                  <p className="text-[10px] uppercase tracking-[0.14em] sm:text-[12px]">{finish.label}</p>
+                  <p className="mt-1 text-[9px] tracking-[0.08em]">Tier preview</p>
+                </div>
+              </div>
+              <svg aria-hidden viewBox="0 0 400 90" fill="none" className="pointer-events-none absolute inset-x-5 top-[35%] h-[28%] w-[calc(100%-40px)]" style={{ color: finish.ink }}>
+                <path d="M12 66 C40 62 59 53 94 51 L142 22 C158 13 197 13 221 20 L267 46 C305 47 343 51 385 63 M142 22 L158 46 L252 46 M35 70 L78 70 M126 70 L282 70 M330 70 L377 70" stroke="currentColor" strokeWidth="1" opacity="0.55" strokeLinecap="round" />
+                <path d="M80 70 C80 43 124 43 124 70 M284 70 C284 43 328 43 328 70" stroke="currentColor" strokeWidth="1" opacity="0.55" />
+              </svg>
+              <div className="absolute inset-x-5 bottom-5 sm:inset-x-7 sm:bottom-7">
+                <p className="font-display text-[22px] italic tracking-[0.02em] sm:text-[28px]" style={{ textShadow: '0 1px 0 rgba(255,248,232,0.12)' }}>Sample Member</p>
               </div>
             </div>
             <p className="mt-8 text-center font-label text-[14px] uppercase tracking-[0.2em] text-mist">Three signature finishes</p>

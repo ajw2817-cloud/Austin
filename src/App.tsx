@@ -33,7 +33,7 @@ interface Route extends RouteMetadata {
 }
 
 const ROUTES: Record<string, Route> = {
-  '/': { title: 'Mobile Auto Detailing in Lakeland, FL', description: 'Mobile driveway detailing in Lakeland and Polk County, Florida, by Austin and Jayden. TWOFOLD brings its own water and power.', scenes: ['platform', 'showroom', 'sunset'], render: () => <HomePage /> },
+  '/': { title: 'Mobile Auto Detailing in Lakeland, FL', description: 'Mobile driveway detailing in Lakeland and Polk County, Florida, by Austin and Jayden. TWOFOLD brings its own water and power.', scenes: ['sunset', 'showroom', 'platform'], render: () => <HomePage /> },
   '/services': { title: 'Services & Prices', description: 'Compare TWOFOLD interior, exterior and full detailing services, vehicle-size prices, included care and optional extras for mobile driveway visits.', scenes: ['platform', 'atelier', 'lakeside'], render: () => <ServicesPage /> },
   ...Object.fromEntries(
     CATEGORIES.map((c): [string, Route] => [

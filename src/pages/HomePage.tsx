@@ -18,6 +18,12 @@ export default function HomePage() {
     <>
       <Hero />
       <div id="garage" role="region" tabIndex={-1} aria-label="Inside the Twofold garage" className="scroll-mt-[76px] outline-none">
+        <div data-entrance-threshold className="pointer-events-none relative border-y border-[#dcc6a1]/30 bg-ink/65 px-5 py-4 text-center">
+          <span aria-hidden className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[#f4e8d1]/70 to-transparent" />
+          <span aria-hidden className="absolute inset-x-8 bottom-0 h-px bg-gradient-to-r from-transparent via-[#dcc6a1]/40 to-transparent" />
+          <span aria-hidden className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(244,232,209,0.09), transparent 65%)' }} />
+          <p className="relative font-label text-[11px] uppercase tracking-[0.24em] text-[#f4e8d1]">THE TWOFOLD SHOWROOM</p>
+        </div>
         <RecentlyDetailed />
         <Difference />
         <DetailFinder sizeId={size} />
