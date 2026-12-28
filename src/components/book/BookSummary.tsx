@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { CheckCircle2, ChevronDown, MessageSquare, Pencil, Phone } from 'lucide-react';
 import { getAddon, getService, getSize, PHONE_DISPLAY, PHONE_SMS, PHONE_TEL } from '@/data/catalog';
 import { buildEstimate, money, type PriceBook } from '@/lib/pricing';
@@ -117,13 +117,19 @@ export function EstimatePanel({ draft }: { draft: BookingDraft }) {
 
 export function MobileEstimate({ draft }: { draft: BookingDraft }) {
   const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
   const id = useId();
+  useLayoutEffect(() => {
+    if (open && root.current && root.current.getBoundingClientRect().top < 84) {
+      root.current.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  }, [open]);
   const prices = usePrices();
   const service = getService(draft.packageId);
   const est = draftEstimate(draft, prices);
 
   return (
-    <div className="sticky top-[84px] z-30 lg:hidden">
+    <div ref={root} className={`scroll-mt-[84px] lg:hidden ${open ? 'relative' : 'sticky top-[84px] z-30'}`}>
       <div className="surface surface-solid overflow-hidden shadow-[0_20px_40px_-20px_rgba(0,0,0,0.8)]">
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls={id} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left">
           <span className="min-w-0">
@@ -132,11 +138,11 @@ export function MobileEstimate({ draft }: { draft: BookingDraft }) {
           </span>
           <span className="flex shrink-0 items-center gap-3">
             {service && <span className="text-right"><span className="block font-display text-[24px] text-ivory">{money(est.total)}</span><span className="block text-[11px] text-mist">before tax</span></span>}
-            <ChevronDown className={`h-5 w-5 text-champagne-200 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
+            <ChevronDown className={`h-5 w-5 text-champagne-200 transition-transform duration-300 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
           </span>
         </button>
         <div id={id} hidden={!open}>
-          <div className="min-h-0 max-h-[60vh] overflow-y-auto">
+          <div>
             <div className="border-t border-champagne-300/15 px-5 pb-5">
               <EstimateBreakdown draft={draft} />
               <p className="mt-5 text-[13px] text-mist/80">Nothing is charged when you send a request.</p>
