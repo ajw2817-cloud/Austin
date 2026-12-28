@@ -1,4 +1,4 @@
-import { CalendarCheck, Crown, KeyRound } from 'lucide-react';
+import { CalendarCheck, Clock, Crown, KeyRound, ShieldCheck, Wallet } from 'lucide-react';
 import { REWARD_RULES } from '@/data/club';
 import { FAQ_GROUPS } from '@/data/faq';
 import PageHero from '@/components/ui/PageHero';
@@ -21,6 +21,22 @@ export default function MembershipsPage() {
           <a href="#maintenance" className="btn-ghost">Maintenance schedules</a>
         </div>
       </PageHero>
+      <section aria-label="The Twofold Club pillars" className="px-5 pb-16 sm:px-8">
+        <div className="mx-auto grid max-w-site overflow-hidden rounded-2xl border border-champagne-200/25 bg-[linear-gradient(135deg,rgba(12,37,28,0.94),rgba(8,18,14,0.96))] backdrop-blur-xl sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { title: 'Pay-Per-Visit Care', icon: Wallet, text: 'Pay per completed visit. No subscription or automatic billing.' },
+            { title: 'Two-Owner Inspection', icon: ShieldCheck, text: 'Two Sets of Eyes. One Standard. Verified completion requires both owners’ recorded checks.' },
+            { title: 'Earned Tier Recognition', icon: Crown, text: 'Qualifying paid visits and owner approval—not your maintenance cadence.' },
+            { title: 'Priority Scheduling', icon: Clock, text: 'Benefits awaiting approval. Preferred requests depend on the calendar; no guaranteed time.' },
+          ].map(({ title, icon: Icon, text }, index) => (
+            <article key={title} className={`relative p-6 sm:p-8 ${index > 0 ? 'border-t border-champagne-200/20' : ''} ${index === 1 ? 'sm:border-t-0 sm:border-l' : ''} ${index === 2 ? 'lg:border-t-0 lg:border-l' : ''} ${index === 3 ? 'sm:border-l lg:border-t-0' : ''}`}>
+              <Icon aria-hidden="true" strokeWidth={1.25} className="h-6 w-6 text-champagne-100" />
+              <h2 className="mt-4 font-label text-[17px] leading-snug text-ivory">{title}</h2>
+              <p className="mt-3 text-[14px] leading-relaxed text-ivory/80">{text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
       <section className="px-5 pb-16 sm:px-8">
         <div className="mx-auto grid max-w-site gap-6 md:grid-cols-2">
           <article className="surface surface-solid p-8">
