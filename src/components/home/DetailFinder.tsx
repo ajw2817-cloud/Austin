@@ -52,7 +52,7 @@ export default function DetailFinder({ sizeId }: { sizeId: string }) {
   const step = editing ?? (!need ? 1 : !condition ? 2 : !life && need !== 'exterior' ? 3 : 4);
   const chooseNeed = (value: Need) => { if (value !== need) { setCondition(null); setLife(null); } setNeed(value); setEditing(null); };
   const chooseCondition = (value: Condition) => { setCondition(value); setEditing(null); };
-  const choiceClass = (selected: boolean) => `min-h-[64px] concierge-choice rounded-2xl border p-5 text-left text-ivory transition-colors duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne-200 ${selected ? 'border-champagne-200 bg-champagne-300/10' : 'border-champagne-300/25 bg-black/20 hover:border-champagne-200/60 hover:bg-white/5'}`;
+  const choiceClass = (selected: boolean) => `min-h-[64px] concierge-choice relative rounded-2xl border p-5 text-left text-ivory shadow-[inset_0_1px_0_rgba(244,232,209,0.12)] transition-[transform,background-color,border-color,box-shadow] duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne-200 ${selected ? 'border-[#dcc6a1] bg-[#14372b]/90 shadow-[inset_0_1px_0_rgba(244,232,209,0.2),0_8px_24px_-16px_rgba(220,198,161,0.35)]' : 'border-[#dcc6a1]/30 bg-[#091c16]/85 hover:-translate-y-0.5 hover:border-[#dcc6a1]/70 hover:bg-[#123328]/95 hover:shadow-[inset_0_1px_0_rgba(244,232,209,0.2),0_12px_28px_-18px_rgba(220,198,161,0.3)]'}`;
   const result = need && condition && step === 4 ? getService(recommend(need, condition)) : undefined;
 
   return (
@@ -63,14 +63,15 @@ export default function DetailFinder({ sizeId }: { sizeId: string }) {
           title="The right care, without the guesswork."
           intro="A short, thoughtful consultation. Tell us what matters to you, and we’ll guide you to the right care."
         />
-        <Reveal className="concierge-panel mx-auto max-w-4xl rounded-3xl p-6 sm:p-10">
+        <Reveal className="concierge-panel relative mx-auto max-w-4xl rounded-3xl !border-[#dcc6a1]/35 !bg-[linear-gradient(135deg,rgba(13,35,27,0.94),rgba(6,15,12,0.97))] p-6 sm:p-10">
+          <span aria-hidden className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[#f4e8d1]/60 to-transparent" />
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-champagne-300/20 pb-5">
             <p className="font-label text-[11px] uppercase tracking-[0.2em] text-champagne-200">Your care consultation</p>
             <p className="text-[14px] text-ivory">{size.label}</p>
           </div>
           <div className="mb-6 flex items-center gap-3" aria-hidden>
             {Array.from({ length: questions }, (_, i) => i + 1).map((n) => (
-              <span key={n} className={`h-1 flex-1 rounded-full transition-colors duration-150 motion-reduce:transition-none ${step > n ? 'bg-champagne-300' : step === n ? 'bg-champagne-300/50' : 'bg-champagne-300/15'}`} />
+              <span key={n} className="h-1 flex-1 overflow-hidden rounded-full bg-champagne-300/15"><span className="block h-full origin-left rounded-full bg-[#dcc6a1] transition-transform duration-500 motion-reduce:transition-none" style={{ transform: `scaleX(${step > n ? 1 : step === n ? 0.5 : 0})` }} /></span>
             ))}
           </div>
 
@@ -123,9 +124,10 @@ export default function DetailFinder({ sizeId }: { sizeId: string }) {
           )}
 
           {result && (
-            <div className="finder-step">
+            <div className="finder-step relative rounded-2xl border border-[#dcc6a1]/40 bg-[linear-gradient(135deg,rgba(18,48,36,0.96),rgba(6,19,14,0.98))] p-5 shadow-[inset_0_1px_0_rgba(244,232,209,0.16),0_24px_48px_-32px_rgba(0,0,0,0.85)] sm:p-8">
+              <span aria-hidden className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#f4e8d1]/65 to-transparent" />
               <p className="eyebrow">We recommend</p>
-              <h3 className="mt-3 text-[34px] font-medium text-ivory">{result.name}</h3>
+              <h3 className="mt-3 text-[28px] font-medium leading-[1.2] text-ivory sm:text-[34px]">{result.name}</h3>
               <p className="mt-1 font-label text-champagne-200">
                 {size.label} &middot; from ${prices.pkg(result.id, size.id)} before tax
               </p>
