@@ -105,22 +105,22 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
   ];
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,rgba(36,70,54,0.32),transparent_65%)] [&_.surface]:border-champagne-200/25 [&_.surface]:bg-[linear-gradient(145deg,rgba(19,40,31,0.96),rgba(12,20,16,0.98))] [&_.surface]:shadow-[inset_0_1px_0_rgba(244,232,209,0.10),0_16px_40px_-28px_rgba(0,0,0,0.7)]">
       <header className="sticky top-0 z-30 border-b border-champagne-300/15 bg-ink/90 backdrop-blur-md">
         <div className="mx-auto flex h-[72px] max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-8">
-          <div className="flex items-center gap-4">
-            <Link to="/"><img src="/logo.png" alt="TWOFOLD home" className="h-9 w-auto" /></Link>
+          <div className="flex min-w-0 items-center gap-4">
+            <Link to="/" className="min-w-0"><img src="/logo.png" alt="TWOFOLD home" className="h-auto max-h-9 w-auto max-w-full" /></Link>
             <span className="hidden font-label text-[13px] uppercase tracking-[0.24em] text-champagne-300 sm:block">Headquarters</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="hidden text-[14px] text-mist md:block">{email}</span>
-            <button type="button" onClick={load} disabled={loading} aria-label="Refresh" className="flex h-10 w-10 items-center justify-center rounded-full border border-champagne-300/30 text-ivory transition-colors hover:border-champagne-300/70">
+            <button type="button" onClick={load} disabled={loading} aria-label="Refresh" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-champagne-300/30 text-ivory transition-colors hover:border-champagne-300/70">
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
             <button type="button" onClick={() => setLookOpen(true)} className="btn-ghost !min-h-[40px] !px-4">
               <Palette className="h-4 w-4" /> <span className="hidden sm:inline">Site & prices</span>
             </button>
-            <button type="button" onClick={() => setSettingsOpen(true)} aria-label="Settings" className="flex h-10 w-10 items-center justify-center rounded-full border border-champagne-300/30 text-ivory transition-colors hover:border-champagne-300/70">
+            <button type="button" onClick={() => setSettingsOpen(true)} aria-label="Settings" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-champagne-300/30 text-ivory transition-colors hover:border-champagne-300/70">
               <Settings className="h-4 w-4" />
             </button>
             <button type="button" onClick={() => supabase.auth.signOut()} className="btn-ghost !min-h-[40px] !px-4"><LogOut className="h-4 w-4" /> <span className="hidden sm:inline">Sign out</span></button>
@@ -219,7 +219,7 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
             <ul className="divide-y divide-champagne-300/10">
               {shown.map((b) => (
                 <li key={b.id}>
-                  <button type="button" onClick={() => setOpenId(b.id)} className="grid w-full gap-2 p-5 text-left transition-colors hover:bg-champagne-300/5 md:grid-cols-[1.3fr_1.3fr_1fr_110px_130px] md:items-center md:gap-4">
+                  <button type="button" onClick={() => setOpenId(b.id)} className="grid w-full min-w-0 gap-2 p-5 text-left transition-colors hover:bg-champagne-300/5 [&>span]:min-w-0 [&>span]:break-words md:grid-cols-[minmax(0,1.3fr)_minmax(0,1.3fr)_minmax(0,1fr)_110px_130px] md:items-center md:gap-4">
                     <span>
                       <span className="block font-label text-[16px] text-ivory">{b.customer_name}</span>
                       <span className="block text-[13px] text-mist">{b.reference} &middot; {new Date(b.created_at).toLocaleDateString()}</span>
@@ -227,6 +227,8 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
                     <span>
                       <span className="block text-[15px] text-ivory">{packageName(b.package_id)}</span>
                       <span className="block text-[13px] text-mist">{b.vehicle_year} {b.vehicle_make} {b.vehicle_model}</span>
+                      <span className="mt-1 block text-[13px] text-champagne-100">Contact preference: {b.contact_preference || 'Not recorded'}</span>
+                      {b.access_notes && <span className="mt-1 block text-[13px] text-mist">Access: {b.access_notes}</span>}
                     </span>
                     <span className="text-[14px] text-mist">
                       {b.status === 'scheduled' || b.scheduled_at ? scheduleLabel(b.scheduled_at, now) : `Wants ${new Date(`${b.preferred_date}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}, ${b.preferred_window}`}

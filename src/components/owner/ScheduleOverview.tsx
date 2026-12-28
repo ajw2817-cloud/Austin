@@ -26,10 +26,12 @@ export default function ScheduleOverview({ bookings, now, loading, error, loaded
           {group.rows.length === 0 ? <p className="mt-3 text-[14px] text-mist">None in {loading || error ? 'the last loaded' : 'these loaded'} records.</p> : <>
             <ul className="mt-3 space-y-1">
               {group.rows.slice(0, 5).map(booking => <li key={booking.id}>
-                <button type="button" onClick={() => onOpen(booking.id)} className="min-h-11 w-full rounded-xl px-2 py-3 text-left transition-colors hover:bg-champagne-300/5">
+                <button type="button" onClick={() => onOpen(booking.id)} className="min-h-11 w-full min-w-0 break-words rounded-xl px-2 py-3 text-left transition-colors hover:bg-champagne-300/5">
                   <span className="block text-[15px] text-ivory">{booking.customer_name} · {booking.city}</span>
                   <span className="mt-1 block text-[14px] text-champagne-100">{booking.vehicle_year} {booking.vehicle_make} {booking.vehicle_model}</span>
                   <span className="block text-[13px] text-mist">{packageName(booking.package_id)} · {scheduleLabel(booking.scheduled_at, now)}</span>
+                  <span className="mt-2 block text-[13px] text-ivory">Service address: {[booking.address_line, booking.city, booking.zip].filter(Boolean).join(', ') || 'Not recorded'}</span>
+                  {booking.access_notes && <span className="mt-1 block text-[13px] text-mist">Access: {booking.access_notes}</span>}
                 </button>
               </li>)}
             </ul>
