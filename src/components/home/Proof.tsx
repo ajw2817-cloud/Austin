@@ -3,6 +3,8 @@ import { Reveal, SectionHeading } from '@/components/ui/Reveal';
 import { useTestimonials } from '@/lib/siteContent';
 import TestimonialCarousel from '@/components/home/TestimonialCarousel';
 import ExperienceInvite from '@/components/home/ExperienceInvite';
+import ImageComparison from '@/components/ui/ImageComparison';
+import { CURATED_RESULT_PAIRS } from '@/data/results';
 
 const STEPS = [
   { n: '01', title: 'We finish together', text: 'Both of us walk around the vehicle with you before we pack up.' },
@@ -62,15 +64,23 @@ export default function Proof() {
               <HowWeEarn />
             </Reveal>
           )}
-          <Reveal delay={120} className="surface flex flex-col items-center justify-center p-8 text-center sm:p-10">
+          <Reveal delay={120} className="surface flex min-w-0 flex-col justify-center p-6 sm:p-8">
+            {CURATED_RESULT_PAIRS.length > 0 ? (
+              <div className="space-y-8">
+                <h3 className="text-[26px] font-medium text-ivory">Before & after gallery</h3>
+                {CURATED_RESULT_PAIRS.map((pair) => <ImageComparison key={pair.id} pair={pair} />)}
+              </div>
+            ) : (
+            <div className="flex flex-col items-center text-center">
             <span className="flex h-16 w-16 items-center justify-center rounded-full border border-champagne-300/40 bg-champagne-300/10">
               <Camera className="h-7 w-7 text-champagne-200" />
             </span>
             <h3 className="mt-6 text-[26px] font-medium text-ivory">Before & after gallery</h3>
             <p className="mt-3 max-w-sm text-[16px] text-mist">
-              Coming soon. With your permission, we will share real results from Lakeland driveways here.
+              No approved before-and-after pairs to share yet. Only matched photos of the same vehicle and visit, shared with permission, will appear here.
             </p>
-            <p className="mt-6 font-label text-[13px] uppercase tracking-[0.24em] text-champagne-300">Coming soon</p>
+            </div>
+            )}
           </Reveal>
         </div>
         <ExperienceInvite />
