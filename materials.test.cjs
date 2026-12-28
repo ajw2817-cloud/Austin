@@ -89,12 +89,12 @@ for(const tone of ['#f4e8d1','#dcc6a1']){
  assert.ok(contrast(rgb(tone),background)>=3,'Large price gradient on worst-case localized backing');
 }
 
-assert.ok(fs.readFileSync('src/App.tsx','utf8').includes("scenes: ['platform', 'showroom', 'sunset']"));
+assert.ok(fs.readFileSync('src/App.tsx','utf8').includes("scenes: ['lakeside', 'showroom', 'platform']"));
 assert.ok(fs.readFileSync('src/components/layout/GarageEntrance.tsx','utf8').includes('SCENE_IMAGE.lakeside'));
 const backdrop=fs.readFileSync('src/components/layout/SceneBackdrop.tsx','utf8');
 assert.match(backdrop,/showroomLighting = false/);
 assert.match(backdrop,/showroomLighting \? 0\.24 : 0\.4/);
-assert.ok(backdrop.includes('rgba(10,10,11,0.62) 100%'));
+assert.ok(backdrop.includes('rgba(10,10,11,0.22) 100%'));
 assert.ok(backdrop.includes('rgba(10,10,11,0.85) 100%'));
 const app=fs.readFileSync('src/App.tsx','utf8');
 assert.ok(app.includes("showroomLighting={['/', '/services', '/memberships'].includes(path)"));

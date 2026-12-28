@@ -24,6 +24,7 @@ interface Props {
 export default function SceneBackdrop({ scenes, videos, entrance, showroomLighting = false }: Props) {
   const layers = useRef<(HTMLDivElement | null)[]>([]);
   const veil = useRef<HTMLDivElement>(null);
+  const opening = useRef<HTMLDivElement>(null);
   const motion = usePrefersMotion();
 
   useEffect(() => {
@@ -35,6 +36,17 @@ export default function SceneBackdrop({ scenes, videos, entrance, showroomLighti
       const progress = Math.min(1, window.scrollY / max);
       const span = scenes.length - 1;
       const pos = progress * span;
+      const garage = entrance ? document.getElementById('garage') : null;
+      const boundary = garage ? garage.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(garage).scrollMarginTop) || 76) : 0;
+      const approach = Math.min(Math.max(1, boundary), window.innerHeight * 0.65);
+      const indoor = garage ? (motion ? ease(Math.min(1, Math.max(0, (window.scrollY - boundary + approach) / approach))) : Number(window.scrollY >= boundary)) : 0;
+      const collections = entrance ? document.getElementById('collections') : null;
+      const platformEnd = collections ? Math.max(boundary + window.innerHeight, collections.getBoundingClientRect().top + window.scrollY - 76) : boundary + window.innerHeight * 2;
+      const platform = garage ? (motion ? ease(Math.min(1, Math.max(0, (window.scrollY - boundary) / Math.max(1, platformEnd - boundary)))) : Number(window.scrollY >= platformEnd)) : 0;
+      if (opening.current) {
+        opening.current.style.opacity = String(1 - indoor);
+        opening.current.style.visibility = indoor === 1 ? 'hidden' : 'visible';
+      }
       let dip = 0;
       layers.current.forEach((el, i) => {
         if (!el) return;
@@ -42,12 +54,12 @@ export default function SceneBackdrop({ scenes, videos, entrance, showroomLighti
           el.style.opacity = '1';
           return;
         }
-        const enter = ease(Math.min(1, Math.max(0, (pos - (i - 1) - 0.05) / 0.9)));
+        const enter = entrance ? (i === 1 ? indoor : platform) : ease(Math.min(1, Math.max(0, (pos - (i - 1) - 0.05) / 0.9)));
         el.style.opacity = enter.toFixed(3);
         el.style.transform = 'none';
         dip = Math.max(dip, Math.sin(Math.PI * enter));
       });
-      if (veil.current) veil.current.style.opacity = (dip * (showroomLighting ? 0.24 : 0.4)).toFixed(3);
+      if (veil.current) veil.current.style.opacity = (entrance ? 0 : dip * (showroomLighting ? 0.24 : 0.4)).toFixed(3);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -55,12 +67,15 @@ export default function SceneBackdrop({ scenes, videos, entrance, showroomLighti
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
+    const observer = entrance ? new ResizeObserver(onScroll) : null;
+    if (observer) observer.observe(document.getElementById('main') ?? document.documentElement);
     return () => {
+      observer?.disconnect();
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [scenes, showroomLighting]);
+  }, [scenes, showroomLighting, entrance, motion]);
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-ink">
@@ -94,7 +109,7 @@ export default function SceneBackdrop({ scenes, videos, entrance, showroomLighti
           );
         })}
         <div ref={veil} className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(10,10,11,0.55),rgba(10,10,11,0.95))]" style={{ opacity: 0 }} />
-        {entrance && <GarageEntrance />}
+        {entrance && <GarageEntrance openingRef={opening} />}
       </div>
       <div className="absolute inset-0" style={{ background: showroomLighting ? 'radial-gradient(ellipse at center, transparent 0%, rgba(10,10,11,0.22) 70%, rgba(10,10,11,0.22) 100%)' : 'radial-gradient(ellipse at center, transparent 0%, rgba(10,10,11,0.45) 70%, rgba(10,10,11,0.85) 100%)' }} />
       <div className="absolute inset-0" style={{ background: showroomLighting ? 'linear-gradient(to bottom, rgba(10,10,11,0.28), rgba(10,10,11,0.15) 50%, rgba(10,10,11,0.48))' : 'linear-gradient(to bottom, rgba(10,10,11,0.55), rgba(10,10,11,0.15) 50%, rgba(10,10,11,0.80))' }} />
