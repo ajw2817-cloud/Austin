@@ -37,13 +37,19 @@ export default function BookPage({ search }: { search: string }) {
   const { user, loading } = useCustomer();
   if (loading) return <section className="grid min-h-[70vh] place-items-center px-5" aria-busy="true"><Loader2 className="h-6 w-6 animate-spin text-champagne-300" aria-label="Loading your booking" /></section>;
   const scope = user?.id ?? 'guest';
-  return <ScopedBookPage key={scope} search={search} scope={scope} user={user} />;
+  return <ScopedBookPage key={`${scope}:${search}`} search={search} scope={scope} user={user} />;
 }
 
 function ScopedBookPage({ search, scope, user }: { search: string; scope: string; user: ReturnType<typeof useCustomer>['user'] }) {
   const params = new URLSearchParams(search);
   const again = params.get('again') === '1';
-  const fromLink = Boolean(params.get('package') || params.get('plan'));
+  const fromLink = !again && Boolean(
+    (params.get('package') && getService(params.get('package')!))
+    || PLANS.some((p) => p.id === params.get('plan'))
+  );
+  const isolated = fromLink;
+  const [reviewSaved, setReviewSaved] = useState(() => fromLink && hasProgress(loadDraft(scope)));
+  const [saveNotice, setSaveNotice] = useState('');
 
   const sizeChosen = useRef((() => {
     if (VEHICLE_SIZES.some((s) => s.id === params.get('size'))) return true;
@@ -56,7 +62,7 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
         || Boolean(!local && selection.sizeId !== 'sedan' && VEHICLE_SIZES.some((s) => s.id === selection.sizeId));
     } catch { return false; }
   })());
-  const [draft, setDraft] = useState(() => applyParams(loadDraft(scope), search));
+  const [draft, setDraft] = useState(() => applyParams(fromLink ? EMPTY_DRAFT : loadDraft(scope), search));
   const [step, setStep] = useState(() => (again || fromLink ? 0 : resumeStep(loadDraft(scope), loadStep(scope))));
   const [returnToReview, setReturnToReview] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
@@ -81,15 +87,16 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
   const firstName = (profile?.full_name ?? '').trim().split(/\s+/)[0] ?? '';
 
   useEffect(() => {
-    if (done) return;
+    if (done || isolated || reviewSaved) return;
     saveDraft(draft, scope);
     saveStep(step, scope);
-  }, [draft, step, done, scope]);
+  }, [draft, step, done, scope, isolated, reviewSaved]);
 
   useEffect(() => {
+    if (isolated) return;
     if (!user) {
       setSyncedUser(null);
-      setGreeting(hasProgress(draftRef.current) && !again && !fromLink ? { kind: 'local' } : { kind: 'guest' });
+      setGreeting(hasProgress(draftRef.current) && !again ? { kind: 'local' } : { kind: 'guest' });
       return;
     }
     if (!profileLoaded || syncedUser === user.id) return;
@@ -98,7 +105,7 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
       if (!active || !alive.current) return;
       setSyncedUser(user.id);
       const local = draftRef.current;
-      if (!again && !fromLink && r && hasProgress(r.draft) && JSON.stringify(r.draft) !== JSON.stringify(local)) {
+      if (!again && r && hasProgress(r.draft) && JSON.stringify(r.draft) !== JSON.stringify(local)) {
         setRemote(r);
         setGreeting({ kind: 'resume', firstName, packageName: getService(r.draft.packageId)?.name ?? '', updatedAt: r.updatedAt });
         return;
@@ -109,13 +116,13 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
     return () => {
       active = false;
     };
-  }, [user, profileLoaded, profile, syncedUser, again, fromLink, firstName]);
+  }, [user, profileLoaded, profile, syncedUser, again, isolated, firstName]);
 
   useEffect(() => {
-    if (!user || done || syncedUser !== user.id || greeting?.kind === 'resume' || !hasProgress(draft)) return;
+    if (isolated || reviewSaved || !user || done || syncedUser !== user.id || greeting?.kind === 'resume' || !hasProgress(draft)) return;
     const t = window.setTimeout(() => { if (alive.current) saveRemoteDraft(user.id, draft, step); }, 1200);
     return () => window.clearTimeout(t);
-  }, [user, draft, step, done, syncedUser, greeting]);
+  }, [user, draft, step, done, syncedUser, greeting, isolated, reviewSaved]);
 
   const errors = showErrors ? stepErrors(step, draft) : {};
   const update = (patch: Partial<BookingDraft>) => {
@@ -146,6 +153,12 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
   };
 
   const startFresh = () => {
+    if (isolated) {
+      setDraft(applyParams(EMPTY_DRAFT, search));
+      goTo(0);
+      setGreeting(null);
+      return;
+    }
     clearDraft(scope);
     const fresh = applyParams(EMPTY_DRAFT, search);
     sizeChosen.current = VEHICLE_SIZES.some((s) => s.id === params.get('size'));
@@ -156,7 +169,7 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
   };
 
   const submit = async () => {
-    if (submittingRef.current || !alive.current) return;
+    if (reviewSaved || submittingRef.current || !alive.current) return;
     const actor = user?.id ?? null;
     for (let s = 0; s < 4; s++) {
       if (Object.keys(stepErrors(s, draft)).length > 0) {
@@ -192,10 +205,10 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
       setSubmitError('The reviewed request was sent before your latest edits. Please contact us about those changes; they have not been submitted.');
       return;
     }
-    clearDraft(scope);
+    if (!isolated) clearDraft(scope);
     setDone({ reference: result.reference, name: draft.name, assessment: needsAssessment(draft) });
     window.scrollTo({ top: 0 });
-    if (user) {
+    if (user && !isolated) {
       if (rememberDetails) saveProfile(profileFromDraft(draft), user.id);
       clearRemoteDraft(user.id);
     }
@@ -221,10 +234,30 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
           <p className="eyebrow">Book your detail</p>
           <h1 className="mt-3 text-[32px] font-medium text-ivory sm:text-[44px]">Request an appointment</h1>
           <p className="mx-auto mt-4 max-w-xl text-mist">
-            A few quick steps. {user ? 'Your progress is saved to your account.' : 'Your progress is saved on this device.'}
+            A few quick steps. {isolated ? 'This separate request stays in memory only. Reloading starts it again; your saved draft is unchanged. / Esta solicitud queda solo en memoria. Al recargar comienza de nuevo; su borrador guardado no cambia.' : user ? 'Account saving is attempted after your saved draft is checked.' : 'Device saving is attempted as you continue.'}
           </p>
         </div>
 
+        {reviewSaved && (
+          <div role="region" aria-label="Review saved request / Revisar solicitud guardada" className="mx-auto mt-6 max-w-2xl rounded-2xl border border-champagne-300/25 bg-ink/90 p-5">
+            <p className="text-ivory">You have saved progress. Review it or start a separate request without changing it. / Tiene progreso guardado. Revíselo o empiece una solicitud separada sin modificarlo.</p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <button type="button" className="btn-ghost" onClick={() => {
+                const saved = loadDraft(scope);
+                setDraft(saved);
+                setStep(resumeStep(saved, loadStep(scope)));
+                setReviewSaved(false);
+                setSaveNotice('Saved draft shown without changes. Reload returns to the separate link. / Borrador guardado mostrado sin cambios. Al recargar vuelve al enlace separado.');
+              }}>Review saved / Revisar guardado</button>
+              <button type="button" className="btn-primary" onClick={() => {
+                setDraft(applyParams(EMPTY_DRAFT, search));
+                setStep(0);
+                setReviewSaved(false);
+              }}>Start separate / Empezar separado</button>
+            </div>
+          </div>
+        )}
+        {saveNotice && <p role="status" className="mx-auto mt-4 max-w-2xl text-mist">{saveNotice}</p>}
         {!VEHICLE_SIZES.some((s) => s.id === draft.sizeId) && (
           <p role="alert" className="mx-auto mt-4 max-w-2xl text-center text-[15px] text-mist">Confirm your vehicle size below before continuing.</p>
         )}
@@ -264,7 +297,7 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
                 {step === 4 && <ReviewStep draft={draft} goTo={(n) => goTo(n, true)} />}
               </div>
 
-              {step === 4 && user && (
+              {step === 4 && user && !isolated && (
                 <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-2xl border border-champagne-300/15 bg-ink/40 p-4 text-[15px] text-ivory">
                   <input type="checkbox" checked={rememberDetails} onChange={(e) => setRememberDetails(e.target.checked)} className="mt-1 h-4 w-4 accent-champagne-300" />
                   <span>
@@ -295,7 +328,7 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
                     <button type="button" onClick={() => advance(step + 1)} className="btn-primary">Continue <ArrowRight className="h-4 w-4" /></button>
                   </div>
                 ) : (
-                  <button type="button" onClick={submit} disabled={submitting} className="btn-primary">
+                  <button type="button" onClick={submit} disabled={submitting || reviewSaved} className="btn-primary">
                     {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Sending</> : <>Send My Request <ArrowRight className="h-4 w-4" /></>}
                   </button>
                 )}

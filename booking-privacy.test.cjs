@@ -137,7 +137,7 @@ const render = () => renderToStaticMarkup(React.createElement(Book, { search: '?
   actor = 'A'; token = 'token-A'; const error = await customer.signOutCustomer(); assert.ok(error); assert.equal(actor, 'A'); assert.equal(booking.loadDraft('A').name, A.name);
   await customer.saveRemoteDraft('A', A, 4); assert.equal(writes.length, 1); assert.equal(writes[0].row.user_id, 'A');
   actor = 'B'; token = 'token-B'; html = render(); for (const key of privateKeys) assert.ok(!html.includes(A[key]));
-  const page = fs.readFileSync('src/pages/BookPage.tsx', 'utf8'); assert.ok(page.includes('if (!alive.current) return;')); assert.ok(page.includes('key={scope}'));
+  const page = fs.readFileSync('src/pages/BookPage.tsx', 'utf8'); assert.ok(page.includes('if (!alive.current) return;')); assert.ok(page.includes('key={`${scope}:${search}`}')); assert.ok(page.includes('if (done || isolated || reviewSaved) return;')); assert.ok(page.includes('if (!isolated) clearDraft(scope)'));
   actor = 'A'; token = 'token-A';
   booking.saveDraft({ ...A, vehicleYear: '2026', condition: 'light', phone: '8635550100', email: '', city: 'Fixture City', zip: '33803', preferredDate: '2099-01-01', preferredWindow: 'morning' }, 'A');
   booking.saveStep(4, 'A');
