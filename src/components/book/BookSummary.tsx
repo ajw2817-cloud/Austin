@@ -40,7 +40,6 @@ function EstimateBreakdown({ draft }: { draft: BookingDraft }) {
   const service = getService(draft.packageId);
   const est = draftEstimate(draft, prices);
   const assess = needsAssessment(draft);
-  const plan = draftPlan(draft);
   const size = getSize(draft.sizeId);
 
   if (!service) {
@@ -89,12 +88,20 @@ function EstimateBreakdown({ draft }: { draft: BookingDraft }) {
         <p className="mt-4 rounded-xl bg-champagne-300/10 p-3 text-[14px] text-champagne-100">Visits of $350 or more: a {money(est.deposit)} deposit (10%) holds the date once we confirm. It comes off your total. Nothing is charged today.</p>
       )}
       {assess && <p className="mt-4 rounded-xl bg-warning-500/10 p-3 text-[14px] text-warning-300"><span className="font-label text-ivory">Additional assessment required.</span> We send an itemized quote for your approval before confirming.</p>}
-      {plan && (
-        <p className="mt-4 rounded-xl border border-champagne-300/30 p-3 text-[14px] text-champagne-100">
-          Routine Care interest: {plan.short.toLowerCase()}, {money(prices.member(draft.sizeId))} per scheduled Maintenance Detail. Not part of this estimate.
-        </p>
-      )}
+
     </div>
+  );
+}
+
+function RoutineCareRates({ draft }: { draft: BookingDraft }) {
+  const prices = usePrices();
+  const plan = draftPlan(draft);
+  if (!plan) return null;
+  return (
+    <p className="mt-4 text-[14px] leading-relaxed text-mist">
+      <span className="block">Routine Care standard: {money(prices.pkg('second-nature', draft.sizeId))}/visit before tax · {plan.short.toLowerCase()}.</span>
+      <span className="block">Possible future eligible return rate: {money(prices.member(draft.sizeId))}/visit before tax, subject to owner approval and existing eligibility rules. Future visits are not part of this estimate.</span>
+    </p>
   );
 }
 
@@ -106,6 +113,7 @@ export function EstimatePanel({ draft }: { draft: BookingDraft }) {
       <p className="eyebrow">Your estimate</p>
       <p className="mt-3 text-ivory">{getSize(draft.sizeId).label}</p>
       {service && <p className="mt-2 font-display text-[32px] text-ivory">{money(draftEstimate(draft, prices).total)} <span className="font-label text-[13px] text-mist">before tax</span></p>}
+      <RoutineCareRates draft={draft} />
       <details className="mt-4">
         <summary className="min-h-[44px] cursor-pointer py-3 text-champagne-200">Price breakdown &amp; terms</summary>
         <EstimateBreakdown draft={draft} />
@@ -141,6 +149,7 @@ export function MobileEstimate({ draft }: { draft: BookingDraft }) {
             <ChevronDown className={`h-5 w-5 text-champagne-200 transition-transform duration-300 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
           </span>
         </button>
+        <div className="px-5 pb-4"><RoutineCareRates draft={draft} /></div>
         <div id={id} hidden={!open}>
           <div>
             <div className="border-t border-champagne-300/15 px-5 pb-5">

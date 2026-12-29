@@ -12,6 +12,14 @@ const Package = load('src/components/ui/PackageCard.tsx').default;
 const Plan = load('src/components/ui/PlanCard.tsx').default;
 const Compare = load('src/components/services/PrecisionCompare.tsx').default;
 const Memberships = load('src/pages/MembershipsPage.tsx').default;
+const Maintenance = load('src/components/club/MaintenanceChoices.tsx').default;
+function assertRoutineRates(markup, book, sizeId) {
+ const standard = markup.indexOf(String.fromCharCode(36)+book.pkg('second-nature',sizeId));
+ const future = markup.indexOf('Possible future eligible return rate:');
+ assert.ok(standard >= 0 && future > standard);
+ assert.ok(markup.slice(future).includes(String.fromCharCode(36)+book.member(sizeId)+'/visit before tax'));
+ assert.ok(markup.includes('subject to owner approval and existing eligibility rules'));
+}
 const Seasonal = load('src/components/home/FloridaSeasons.tsx').default;
 const {useVehicleSelection} = load('src/lib/vehicleSelection.ts');
 function Selection(){ const [id] = useVehicleSelection(); return React.createElement('span',null,id); }
@@ -23,6 +31,7 @@ for (const overrides of [{}, {'member.suv2':177,'pkg.precision.suv2':333,'pkg.pr
  for(const size of VEHICLE_SIZES){
   select('sedan',size.id);
   assert.equal(render(React.createElement(Selection)),`<span>${size.id}</span>`);
+  assertRoutineRates(html(React.createElement(Maintenance,{sizeId:size.id})),book,size.id);
   const membership = html(React.createElement(Memberships));
   assert.ok(membership.includes(`package=second-nature&amp;size=${size.id}`));
   for(const plan of PLANS){
@@ -46,7 +55,8 @@ for (const overrides of [{}, {'member.suv2':177,'pkg.precision.suv2':333,'pkg.pr
   for(const id of ['precision','precision-plus']){
    const card=html(React.createElement(Package,{service:getService(id),sizeId:size.id}));
    assert.ok(card.includes(`/memberships?size=${size.id}#maintenance`));
-   assert.ok(card.includes('$'+book.member(size.id)+'/visit'));
+   assertRoutineRates(card,book,size.id);
+   assert.ok(card.includes(String.fromCharCode(36)+book.member(size.id)+'/visit'));
    assert.ok(card.includes(`package=${id}&amp;size=${size.id}`)); checks+=3;
   }
   const comparison=html(React.createElement(Compare,{sizeId:size.id}));

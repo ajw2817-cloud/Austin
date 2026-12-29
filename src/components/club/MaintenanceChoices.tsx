@@ -14,19 +14,15 @@ export default function MaintenanceChoices({ sizeId }: { sizeId: string }) {
   const plan = PLANS.find((item) => item.id === planId) ?? PLANS[1];
   const rate = prices.member(size.id);
   const standard = prices.pkg('second-nature', size.id);
-  const saving = Math.max(0, Math.round((standard - rate) * 100) / 100);
   return (
     <div className="signature-panel p-6 sm:p-8">
       <div className="flex flex-wrap items-end justify-between gap-5 border-b border-champagne-300/20 pb-6">
         <div>
           <p className="eyebrow">Routine Care · {size.label}</p>
-          <p className="mt-3 font-display text-[40px] leading-none text-ivory tabular-nums">{money(rate)}<span className="ml-2 font-body text-[15px] text-mist">/ eligible visit</span></p>
-        </div>
-        <div className="text-[14px] text-mist">
-          <p>Standard Maintenance Detail: {money(standard)}/visit</p>
-          <p className="mt-1 text-champagne-200">{saving > 0 ? `${money(saving)} less per qualifying visit` : 'Owner-reviewed qualifying rate'} · before tax</p>
+          <p className="mt-3 font-display text-[40px] leading-none text-ivory tabular-nums">{money(standard)}<span className="ml-2 font-body text-[15px] text-mist">/ standard visit before tax</span></p>
         </div>
       </div>
+      <p className="mt-4 text-[14px] leading-relaxed text-mist">Possible future eligible return rate: {money(rate)}/visit before tax, subject to owner approval and existing eligibility rules.</p>
       <fieldset className="mt-6">
         <legend className="font-label text-[15px] text-ivory">Choose how often we return</legend>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">

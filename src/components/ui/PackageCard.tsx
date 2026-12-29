@@ -220,7 +220,10 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
               className="group mt-3 flex items-center justify-center gap-2 rounded-full py-2 text-[14px] text-mist transition-colors hover:text-ivory"
             >
               <Crown className="h-4 w-4 text-champagne-300" />
-              Keep it this way with eligible Routine Care at <span className="font-label text-champagne-200 group-hover:text-champagne-100">${prices.member(size.id)}/visit</span>
+              <span>
+                <span className="block">Routine Care standard: <span className="font-label text-champagne-200 group-hover:text-champagne-100">${prices.pkg('second-nature', size.id)}/visit before tax</span></span>
+                <span className="block">Possible future eligible return rate: ${prices.member(size.id)}/visit before tax, subject to owner approval and existing eligibility rules.</span>
+              </span>
             </Link>
           )}
         </div>
