@@ -76,6 +76,7 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
   const [syncedUser, setSyncedUser] = useState<string | null>(null);
   const [rememberDetails, setRememberDetails] = useState(true);
   const topRef = useRef<HTMLDivElement>(null);
+  const focusChosenStep = useRef(false);
   const draftRef = useRef(draft);
   draftRef.current = draft;
 
@@ -241,22 +242,26 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
         {reviewSaved && (
           <div role="region" aria-label="Review saved request / Revisar solicitud guardada" className="mx-auto mt-6 max-w-2xl rounded-2xl border border-champagne-300/25 bg-ink/90 p-5">
             <p className="text-ivory">You have saved progress. Review it or start a separate request without changing it. / Tiene progreso guardado. Revíselo o empiece una solicitud separada sin modificarlo.</p>
+            <EstimatePanel draft={draft} />
             <div className="mt-4 flex flex-wrap gap-3">
               <button type="button" className="btn-ghost" onClick={() => {
                 const saved = loadDraft(scope);
                 setDraft(saved);
                 setStep(resumeStep(saved, loadStep(scope)));
+                focusChosenStep.current = true;
                 setReviewSaved(false);
                 setSaveNotice('Saved draft shown without changes. Reload returns to the separate link. / Borrador guardado mostrado sin cambios. Al recargar vuelve al enlace separado.');
               }}>Review saved / Revisar guardado</button>
               <button type="button" className="btn-primary" onClick={() => {
                 setDraft(applyParams(EMPTY_DRAFT, search));
                 setStep(0);
+                focusChosenStep.current = true;
                 setReviewSaved(false);
               }}>Start separate / Empezar separado</button>
             </div>
           </div>
         )}
+        {!reviewSaved && <>
         {saveNotice && <p role="status" className="mx-auto mt-4 max-w-2xl text-mist">{saveNotice}</p>}
         {!VEHICLE_SIZES.some((s) => s.id === draft.sizeId) && (
           <p role="alert" className="mx-auto mt-4 max-w-2xl text-center text-[15px] text-mist">Confirm your vehicle size below before continuing.</p>
@@ -289,7 +294,12 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
           <div className="space-y-4">
             <MobileEstimate draft={draft} />
             <div className="rounded-3xl border border-champagne-300/25 bg-[#081b14]/90 p-5 shadow-[0_20px_60px_-40px_rgba(0,0,0,0.8)] backdrop-blur-sm sm:p-8">
-              <div key={step} className="finder-step">
+              <div key={step} className="finder-step" tabIndex={-1} role="group" aria-label={`Step ${step + 1}: ${STEPS[step]}`} ref={(node) => {
+                if (node && focusChosenStep.current) {
+                  focusChosenStep.current = false;
+                  node.focus({ preventScroll: true });
+                }
+              }}>
                 {step === 0 && <VehicleStep draft={draft} update={update} errors={errors} />}
                 {step === 1 && <DetailStep draft={draft} update={update} errors={errors} />}
                 {step === 2 && <ScheduleStep draft={draft} update={update} errors={errors} />}
@@ -339,6 +349,7 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
             <EstimatePanel draft={draft} />
           </div>
         </div>
+        </>}
       </div>
     </section>
   );

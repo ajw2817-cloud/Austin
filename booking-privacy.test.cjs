@@ -138,6 +138,25 @@ const render = () => renderToStaticMarkup(React.createElement(Book, { search: '?
   await customer.saveRemoteDraft('A', A, 4); assert.equal(writes.length, 1); assert.equal(writes[0].row.user_id, 'A');
   actor = 'B'; token = 'token-B'; html = render(); for (const key of privateKeys) assert.ok(!html.includes(A[key]));
   const page = fs.readFileSync('src/pages/BookPage.tsx', 'utf8'); assert.ok(page.includes('if (!alive.current) return;')); assert.ok(page.includes('key={`${scope}:${search}`}')); assert.ok(page.includes('if (done || isolated || reviewSaved) return;')); assert.ok(page.includes('if (!isolated) clearDraft(scope)'));
+  const guestBefore = sessionStorage.getItem('twofold-draft:guest');
+  const guestStepBefore = sessionStorage.getItem('twofold-step:guest');
+  actor = null;
+  for (const width of [320, 390]) {
+    const pending = renderToStaticMarkup(React.createElement(Book, { search: '?size=suv2&package=precision' }));
+    assert.ok(pending.includes('Review saved / Revisar guardado'));
+    assert.ok(pending.includes('Start separate / Empezar separado'));
+    assert.ok(!pending.includes('aria-label="Booking steps"'));
+    assert.ok(!pending.includes('Continue'));
+    assert.ok(!pending.includes('finder-step'));
+    assert.ok(pending.includes('289'), `Selected estimate at ${width}px fixture`);
+  }
+  assert.equal(sessionStorage.getItem('twofold-draft:guest'), guestBefore);
+  assert.equal(sessionStorage.getItem('twofold-step:guest'), guestStepBefore);
+  const resumed = renderToStaticMarkup(React.createElement(Book, { search: '' }));
+  assert.ok(resumed.includes('aria-label="Booking steps"'));
+  assert.ok(page.includes('node.focus({ preventScroll: true })'));
+  assert.equal((page.match(/focusChosenStep.current = true/g) || []).length, 2);
+  console.log('PASS: pending choice excludes fields/navigation, keeps selected estimate and saved draft/step; ordinary resume remains ungated; both choices request non-scrolling focus. SSR/source fixtures, not browser width tests.');
   actor = 'A'; token = 'token-A';
   booking.saveDraft({ ...A, vehicleYear: '2026', condition: 'light', phone: '8635550100', email: '', city: 'Fixture City', zip: '33803', preferredDate: '2099-01-01', preferredWindow: 'morning' }, 'A');
   booking.saveStep(4, 'A');
