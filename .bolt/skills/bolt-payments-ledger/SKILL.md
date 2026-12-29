@@ -1,0 +1,6 @@
+---
+name: bolt-payments-ledger
+description: "Use when working on payment calculations, deposits, refunds, processor callbacks, receipt records, or reconciliation in the existing TWOFOLD project. Apply only to the requested scope."
+---
+
+Treat quote, authorization, payment, completion and receipt delivery as separate states. Preserve approved pricing and conditional deposit rules. Recompute in cents server-side against the accepted scope revision. Keep secrets server-side and use approved processor libraries. Reconcile unknown outcomes against the original transaction before retry. Use unique operation keys and authenticated, deduplicated provider events. Store charges, refunds, fees and balances separately. A success URL cannot establish payment. Exercise timeout, out-of-order callbacks, duplicate receipt events, partial refund and offline resubmission with mocks. Require one ledger effect per operation, an auditable balance, one original receipt and a separate refund history. Never label a demonstration as a successful payment. Preserve newer safeguards. In Plan mode provide review only. This skill never authorizes builds, restores, deployment, live data, charges, sends or spending. Report actual checks separately from proposals and open tests.
