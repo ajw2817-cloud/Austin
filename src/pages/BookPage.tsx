@@ -238,20 +238,20 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
   return (
     <section className="booking-flow px-5 pb-24 pt-28 sm:px-8 sm:pt-36">
       <div ref={topRef} className="mx-auto max-w-site scroll-mt-28">
-        <div className="anim-fade-up text-center">
+        {!reviewSaved && <div className="anim-fade-up text-center">
           <p className="eyebrow">Book your detail</p>
           <h1 className="mt-3 text-[32px] font-medium text-ivory sm:text-[44px]">Request an appointment</h1>
           <p className="mx-auto mt-4 max-w-xl text-mist">
             A few quick steps. {isolated ? 'This separate request stays in memory only. Reloading starts it again; your saved draft is unchanged. / Esta solicitud queda solo en memoria. Al recargar comienza de nuevo; su borrador guardado no cambia.' : user ? 'Account saving is attempted after your saved draft is checked.' : 'Device saving is attempted as you continue.'}
           </p>
-        </div>
+        </div>}
 
         {reviewSaved && (
-          <div role="region" aria-label="Review saved request / Revisar solicitud guardada" className="mx-auto mt-6 max-w-2xl rounded-2xl border border-champagne-300/25 bg-ink/90 p-5">
-            <p className="text-ivory">You have saved progress. Review it or start a separate request without changing it. / Tiene progreso guardado. Revíselo o empiece una solicitud separada sin modificarlo.</p>
-            <EstimatePanel draft={draft} />
-            <div className="mt-4 flex flex-wrap gap-3">
-              <button type="button" className="btn-ghost" onClick={() => {
+          <div role="region" aria-label="Review saved request / Revisar solicitud guardada" className="mx-auto max-w-2xl rounded-2xl border border-champagne-300/25 bg-ink p-4 sm:p-5">
+            <h1 className="text-xl font-medium leading-tight text-ivory">Choose your request / Elija su solicitud</h1>
+            <p className="mt-2 text-sm leading-relaxed text-ivory">Saved draft unchanged. Separate progress is lost on reload. / El borrador guardado no cambia. El progreso separado se pierde al recargar.</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button type="button" className="btn-ghost min-h-[44px] w-full whitespace-normal px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-200 sm:w-auto" onClick={() => {
                 const saved = loadDraft(scope);
                 setDraft(saved);
                 setStep(resumeStep(saved, loadStep(scope)));
@@ -259,13 +259,15 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
                 setReviewSaved(false);
                 setSaveNotice('Saved draft shown without changes. Reload returns to the separate link. / Borrador guardado mostrado sin cambios. Al recargar vuelve al enlace separado.');
               }}>Review saved / Revisar guardado</button>
-              <button type="button" className="btn-primary" onClick={() => {
+              <button type="button" className="btn-primary min-h-[44px] w-full whitespace-normal px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-200 sm:w-auto" onClick={() => {
                 setDraft(applyParams(EMPTY_DRAFT, search));
                 setStep(0);
                 focusChosenStep.current = true;
                 setReviewSaved(false);
               }}>Start separate / Empezar separado</button>
             </div>
+            <h2 className="mt-6 text-base font-medium text-ivory">New request estimate / Estimación de la nueva solicitud</h2>
+            <EstimatePanel draft={draft} />
           </div>
         )}
         {!reviewSaved && <>

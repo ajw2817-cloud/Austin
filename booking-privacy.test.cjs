@@ -169,6 +169,11 @@ const render = () => renderToStaticMarkup(React.createElement(Book, { search: '?
     const pending = renderToStaticMarkup(React.createElement(Book, { search: '?size=suv2&package=precision' }));
     assert.ok(pending.includes('Review saved / Revisar guardado'));
     assert.ok(pending.includes('Start separate / Empezar separado'));
+    assert.ok(pending.indexOf('Start separate / Empezar separado') < pending.indexOf('New request estimate'));
+    assert.ok(!pending.includes('A few quick steps.'));
+    assert.ok(pending.includes('Separate progress is lost on reload'));
+    assert.ok(pending.includes('bg-ink p-4'));
+    assert.ok(pending.includes('min-h-[44px] w-full whitespace-normal'));
     assert.ok(!pending.includes('aria-label="Booking steps"'));
     assert.ok(!pending.includes('Continue'));
     assert.ok(!pending.includes('finder-step'));
