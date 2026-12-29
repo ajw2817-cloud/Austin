@@ -1,0 +1,6 @@
+---
+name: bolt-media-provenance
+description: "Use when preparing before-and-after galleries, handling private uploads, seasonal artwork, posters, video or customer photo permissions in the existing TWOFOLD project. Apply only to the requested scope."
+---
+
+Track the original asset, permitted purpose, approval and fallback in a private record. Publish only approved matched images of the same vehicle and visit. Keep uploads private by default. Suppress plate, address and location details. Handle revocation and missing or expired media without exposing originals. Never substitute concepts or generated scenes for customer results. Preserve the V52 poster and mobile focal point. Reserve dimensions, defer heavy video, respect reduced motion and allow pause. Keep demonstrations separate from live inspection records. Test missing consent, revoked permission, slow or broken media, EN/ES alternative text and static rendering. Leave an honest empty state when evidence is absent. Preserve newer safeguards. In Plan mode provide review only. This skill never authorizes builds, restores, deployment, live data, charges, sends or spending. Report actual checks separately from proposals and open tests.
