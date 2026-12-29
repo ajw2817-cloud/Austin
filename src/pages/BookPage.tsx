@@ -266,7 +266,7 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
                 setReviewSaved(false);
               }}>Start separate / Empezar separado</button>
             </div>
-            <h2 className="mt-6 text-base font-medium text-ivory">New request estimate / Estimación de la nueva solicitud</h2>
+            <h2 className="mt-6 text-base font-medium text-ivory">New request estimate / Estimación de la nueva solicitud<span className="block">{getService(draft.packageId)?.name}</span></h2>
             <EstimatePanel draft={draft} />
           </div>
         )}

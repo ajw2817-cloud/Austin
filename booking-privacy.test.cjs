@@ -170,6 +170,9 @@ const render = () => renderToStaticMarkup(React.createElement(Book, { search: '?
     assert.ok(pending.includes('Review saved / Revisar guardado'));
     assert.ok(pending.includes('Start separate / Empezar separado'));
     assert.ok(pending.indexOf('Start separate / Empezar separado') < pending.indexOf('New request estimate'));
+    const newEstimate = pending.slice(pending.indexOf('New request estimate'));
+    assert.ok(newEstimate.includes(load('@/data/catalog').getService('precision').name));
+    assert.ok(newEstimate.includes('289'));
     assert.ok(!pending.includes('A few quick steps.'));
     assert.ok(pending.includes('Separate progress is lost on reload'));
     assert.ok(pending.includes('bg-ink p-4'));
