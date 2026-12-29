@@ -1,0 +1,6 @@
+---
+name: bolt-local-service-facts
+description: "Use when maintaining the Lakeland and Polk County service pages, listing consistency, reviews, public schema or crawl boundaries in the existing TWOFOLD project. Apply only to the requested scope."
+---
+
+Cross-check public TWOFOLD business facts against the approved service-area record before SEO work. Keep name, opening hours, contact details, languages, coverage and service availability consistent across pages and visible structured data. Avoid invented storefronts, home addresses, unsupported cities, untrained services, artificial review scores, incentivized testimonials and repetitive city pages. Require equivalent English and Spanish public links, canonical and sitemap coverage and helpful error pages. Exclude account, Garage, private photos, draft URLs, HQ and previews from public discovery. Access control remains separate. Check a real public page and a fictional private path against expected visibility, no personal data in analytics, and no unsupported claims. Never modify an external listing on this basis. Preserve newer safeguards. In Plan mode provide review only. This skill never authorizes builds, restores, deployment, live data, charges, sends or spending. Report actual checks separately from proposals and open tests.
