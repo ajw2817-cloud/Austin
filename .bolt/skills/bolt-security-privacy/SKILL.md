@@ -1,0 +1,6 @@
+---
+name: bolt-security-privacy
+description: "Use when maintaining sign-in, permissions, storage rules, photos, personal information, server endpoints or external integrations in the existing TWOFOLD project. Apply only to the requested scope."
+---
+
+Map each route and data operation to guest, customer, authorized household member, owner or service process. Require server-side role and ownership checks, private storage policies and short-lived authorized media access. Public UI hiding is insufficient. Prevent identity crossover during sign-in, sign-out, recovery and delayed reads. Limit connectors to approved scopes. Keep keys and privileged operations server-side. Redact names, addresses, codes, contact data, vehicle details and payment references from prompts, telemetry and errors. Use existing libraries and the smallest change. With synthetic identities verify only intended records appear, missing permissions fail safely, session changes clear private views and revoked access stays revoked. Identify each control and unverified dependency. Never change live privileges or use production data for tests. Preserve newer safeguards. In Plan mode provide review only. This skill never authorizes builds, restores, deployment, live data, charges, sends or spending. Report actual checks separately from proposals and open tests.
