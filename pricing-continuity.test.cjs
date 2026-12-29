@@ -24,8 +24,16 @@ const Seasonal = load('src/components/home/FloridaSeasons.tsx').default;
 const {useVehicleSelection} = load('src/lib/vehicleSelection.ts');
 function Selection(){ const [id] = useVehicleSelection(); return React.createElement('span',null,id); }
 let checks = 0;
-for (const overrides of [{}, {'member.suv2':177,'pkg.precision.suv2':333,'pkg.precision-plus.suv2':444}]) {
+for (const overrides of [{}, {'member.suv':177,'pkg.precision.suv':333,'pkg.precision-plus.suv':444,'pkg.second-nature.suv':199}]) {
  const book = makePriceBook(overrides);
+ if (overrides['member.suv']) {
+  for (const id of ['suv2','truck']) {
+   assert.equal(book.member(id),177);
+   assert.equal(book.pkg('second-nature',id),199);
+   assert.equal(book.pkg('precision',id),333);
+   assert.equal(book.pkg('precision-plus',id),444);
+  }
+ }
  setBook(book);
  const html = element => render(element);
  for(const size of VEHICLE_SIZES){
@@ -36,6 +44,8 @@ for (const overrides of [{}, {'member.suv2':177,'pkg.precision.suv2':333,'pkg.pr
   assert.ok(membership.includes(`package=second-nature&amp;size=${size.id}`));
   for(const plan of PLANS){
    const card = html(React.createElement(Plan,{plan,sizeId:size.id}));
+   assertRoutineRates(card,book,size.id);
+   assert.ok(!card.includes('line-through'));
    const href = `/book?plan=${plan.id}&amp;size=${size.id}&amp;package=precision`;
    const original = React.useState;
    let scheduled;

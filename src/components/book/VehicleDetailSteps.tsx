@@ -177,7 +177,7 @@ export function DetailStep({ draft, update, errors }: StepProps) {
       <div className="mt-10">
         <p className="field-label">Routine Care <span className="normal-case tracking-normal text-mist">(optional, we plan it together after this visit)</span></p>
         <div role="radiogroup" aria-label="Routine Care" className="grid gap-3 sm:grid-cols-2">
-          {[{ id: '', label: 'Just this visit', sub: 'No schedule for now', price: '' }, ...PLANS.map((p) => ({ id: p.id, label: p.short, sub: p.cadence, price: `${money(prices.member(draft.sizeId))}/visit` }))].map((o) => {
+          {[{ id: '', label: 'Just this visit', sub: 'No schedule for now', price: '' }, ...PLANS.map((p) => ({ id: p.id, label: p.short, sub: p.cadence, price: `${money(prices.pkg('second-nature', draft.sizeId))}/visit before tax` }))].map((o) => {
             const selected = draft.planId === o.id;
             return (
               <button
@@ -193,7 +193,7 @@ export function DetailStep({ draft, update, errors }: StepProps) {
                   <span className="block font-label text-[16px] text-ivory">{o.label}</span>
                   <span className="block text-[13px] text-mist">{o.sub}</span>
                 </span>
-                {o.price && <span className="shrink-0 font-label text-[15px] text-champagne-200">{o.price}</span>}
+                {o.price && <span className="min-w-0 text-[13px] text-mist"><span className="block font-label text-[15px] text-champagne-200">Routine Care standard: {o.price}.</span><span className="block">Possible future eligible return rate: {money(prices.member(draft.sizeId))}/visit before tax, subject to owner approval and existing eligibility rules.</span></span>}
               </button>
             );
           })}

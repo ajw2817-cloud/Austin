@@ -12,6 +12,8 @@ import CompareTable from '@/components/services/CompareTable';
 import PrecisionCompare from '@/components/services/PrecisionCompare';
 import MembershipSpotlight from '@/components/club/MembershipSpotlight';
 import { useVehicleSelection } from '@/lib/vehicleSelection';
+import { usePrices } from '@/lib/prices';
+import { money } from '@/lib/pricing';
 
 function CategoryNav({ active, sizeId }: { active: Category; sizeId: string }) {
   return (
@@ -42,6 +44,7 @@ export default function ServiceCategoryPage({ category }: { category: Category }
   const info = getCategory(category);
   const list = servicesIn(category);
   const [size, setSize] = useVehicleSelection();
+  const prices = usePrices();
   const index = CATEGORIES.findIndex((c) => c.id === category);
   const next = CATEGORIES[(index + 1) % CATEGORIES.length];
 
@@ -88,7 +91,7 @@ export default function ServiceCategoryPage({ category }: { category: Category }
       {category === 'maintenance' ? (
         <section className="px-5 pb-20 sm:px-8">
           <div className="mx-auto max-w-site">
-            <SectionHeading eyebrow="Routine Care" title="Or put upkeep on a schedule" intro="Choose a rhythm and pay the member rate per visit. No subscription and no automatic billing." />
+            <SectionHeading eyebrow="Routine Care" title="Or put upkeep on a schedule" intro={`Routine Care standard: ${money(prices.pkg('second-nature', size))}/visit before tax. Possible future eligible return rates require owner approval and existing eligibility rules. No subscription and no automatic billing.`} />
             <div className="mx-auto max-w-4xl"><MaintenanceChoices sizeId={size} /></div>
           </div>
         </section>

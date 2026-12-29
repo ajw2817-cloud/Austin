@@ -69,7 +69,7 @@ export default function MembershipsPage() {
       </section>
       <section id="maintenance" className="scroll-mt-24 px-5 py-16 sm:px-8">
         <div className="mx-auto max-w-site">
-          <SectionHeading eyebrow="Maintenance, not tiers" title="Choose your care schedule" intro="The same maintenance service at three intervals. Eligible member pricing is shown below; all visits are confirmed individually." />
+          <SectionHeading eyebrow="Maintenance, not tiers" title="Choose your care schedule" intro="The same maintenance service at three intervals. Standard pricing is shown first; possible future eligible return rates require owner approval and existing eligibility rules. All visits are confirmed individually." />
           <div className="mb-8"><SizeSelector value={size} onChange={setSize} /></div>
           <div className="mx-auto max-w-4xl"><MaintenanceChoices sizeId={size} /></div>
         </div>

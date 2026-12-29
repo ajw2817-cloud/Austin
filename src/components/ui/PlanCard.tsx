@@ -21,11 +21,12 @@ export default function PlanCard({ plan, featured, sizeId = 'sedan' }: { plan: P
       </div>
       <h3 className="mt-4 text-[24px] font-medium text-ivory">{plan.short}</h3>
       <p className="mt-6 font-display text-[44px] font-medium leading-none text-ivory">
-        ${member}
-        <span className="ml-1 font-body text-[16px] text-mist">/ visit</span>
+        ${standard}
+        <span className="ml-1 font-body text-[16px] text-mist">/ visit before tax</span>
       </p>
       <p className="mt-3 text-[14px] text-mist">
-        {size.label} qualifying rate before tax. Standard Maintenance Detail: <span className={`text-mist/70 ${standard > member ? 'line-through decoration-champagne-300/60' : ''}`}>${standard}/visit</span>
+        <span className="block">Routine Care standard: ${standard}/visit before tax.</span>
+        <span className="block">Possible future eligible return rate: ${member}/visit before tax, subject to owner approval and existing eligibility rules.</span>
       </p>
       <p className="mt-3 font-label text-[15px] text-champagne-200">{plan.cadence}</p>
       <p className="mt-5 text-[16px] text-mist">{plan.description}</p>

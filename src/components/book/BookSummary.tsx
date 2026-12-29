@@ -149,11 +149,11 @@ export function MobileEstimate({ draft }: { draft: BookingDraft }) {
             <ChevronDown className={`h-5 w-5 text-champagne-200 transition-transform duration-300 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
           </span>
         </button>
-        <div className="px-5 pb-4"><RoutineCareRates draft={draft} /></div>
         <div id={id} hidden={!open}>
           <div>
             <div className="border-t border-champagne-300/15 px-5 pb-5">
               <EstimateBreakdown draft={draft} />
+              <RoutineCareRates draft={draft} />
               <p className="mt-5 text-[13px] text-mist/80">Nothing is charged when you send a request.</p>
             </div>
           </div>

@@ -18,8 +18,8 @@ export default function MaintenanceChoices({ sizeId }: { sizeId: string }) {
     <div className="signature-panel p-6 sm:p-8">
       <div className="flex flex-wrap items-end justify-between gap-5 border-b border-champagne-300/20 pb-6">
         <div>
-          <p className="eyebrow">Routine Care · {size.label}</p>
-          <p className="mt-3 font-display text-[40px] leading-none text-ivory tabular-nums">{money(standard)}<span className="ml-2 font-body text-[15px] text-mist">/ standard visit before tax</span></p>
+          <p className="eyebrow">Routine Care standard · {size.label}</p>
+          <p className="mt-3 font-display text-[40px] leading-none text-ivory tabular-nums"><span className="font-body text-[15px] text-mist">Routine Care standard: </span>{money(standard)}<span className="ml-2 font-body text-[15px] text-mist">/visit before tax.</span></p>
         </div>
       </div>
       <p className="mt-4 text-[14px] leading-relaxed text-mist">Possible future eligible return rate: {money(rate)}/visit before tax, subject to owner approval and existing eligibility rules.</p>
