@@ -1,0 +1,6 @@
+---
+name: bolt-bilingual-parity
+description: "Use when maintaining English and Spanish labels, forms, estimate disclosures, errors or translations in the existing TWOFOLD project. Apply only to the requested scope."
+---
+
+Use a single set of factual service and price values in both languages. Keep English and natural US Spanish aligned on conditions, taxes, cadence, approvals and next action. Distinguish a request from a confirmed visit and an estimate from a payment. Preserve selected size, vehicle, step, consent, URL and focus when switching. Respect V52 hero wording and icon hierarchy. Translate accessible names, loading, empty, error and recovery messages, date formatting and screen reader announcements. No partial language switch or fallback text that reverses meaning. Check short and long strings at 320px, 390px, 430px and desktop with 200% text, keyboard and reduced motion. Flag missing translations or clipped controls without rewriting unrelated text. Preserve newer safeguards. In Plan mode provide review only. This skill never authorizes builds, restores, deployment, live data, charges, sends or spending. Report actual checks separately from proposals and open tests.
