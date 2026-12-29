@@ -177,15 +177,33 @@ function sanitizeDraft(raw: unknown): BookingDraft | null {
   return d;
 }
 
+export type RemoteDraftRead = { verified: true; value: RemoteDraft | null } | { verified: false };
+
+export async function readRemoteDraft(userId: string): Promise<RemoteDraftRead> {
+  try {
+    const session = await actorSession(userId);
+    if (!session) return { verified: false };
+    const { data, error } = await supabase.from('booking_drafts').select('draft, step, updated_at').eq('user_id', userId).maybeSingle();
+    if (!(await sessionStillCurrent(userId, session.access_token)) || error) return { verified: false };
+    if (data === null) return { verified: true, value: null };
+    const raw = data?.draft;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)
+      || Object.entries(EMPTY_DRAFT).some(([key, value]) => Array.isArray(value)
+        ? !Array.isArray(raw[key]) || raw[key].some((item: unknown) => typeof item !== 'string')
+        : typeof raw[key] !== typeof value)
+      || !Number.isInteger(data.step) || data.step < 0 || data.step > 4
+      || typeof data.updated_at !== 'string' || !Number.isFinite(Date.parse(data.updated_at))) return { verified: false };
+    const draft = sanitizeDraft(raw);
+    if (!draft) return { verified: false };
+    return { verified: true, value: { draft, step: data.step, updatedAt: data.updated_at } };
+  } catch {
+    return { verified: false };
+  }
+}
+
 export async function fetchRemoteDraft(userId: string): Promise<RemoteDraft | null> {
-  const session = await actorSession(userId);
-  if (!session) return null;
-  const { data, error } = await supabase.from('booking_drafts').select('draft, step, updated_at').eq('user_id', userId).maybeSingle();
-  if (!(await sessionStillCurrent(userId, session.access_token))) return null;
-  if (error) console.error('draft fetch failed', error);
-  const draft = sanitizeDraft(data?.draft);
-  if (!data || !draft) return null;
-  return { draft, step: typeof data.step === 'number' ? Math.min(Math.max(data.step, 0), 4) : 0, updatedAt: data.updated_at };
+  const result = await readRemoteDraft(userId);
+  return result.verified ? result.value : null;
 }
 
 export async function saveRemoteDraft(userId: string, draft: BookingDraft, step: number) {

@@ -5,12 +5,12 @@ const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const memory = () => { const values = new Map(); return { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: (key) => values.delete(key), clear: () => values.clear() }; };
 global.localStorage = memory(); global.sessionStorage = memory();
-let actor = 'A'; let token = 'token-A'; let loading = false; let queryResult = null; let waitRead = null; const writes = []; const filters = [];
+let actor = 'A'; let token = 'token-A'; let loading = false; let queryResult = null; let readError = null; let rejectRead = false; let waitRead = null; const writes = []; const filters = [];
 const session = () => actor ? { user: { id: actor }, access_token: token } : null;
 const supabase = {
   auth: { getSession: async () => ({ data: { session: session() }, error: null }), signOut: async () => ({ error: { code: 'fictional-failure' } }) },
   from: (table) => {
-    const builder = { select: () => builder, eq: (key, value) => { filters.push([table, key, value]); return builder; }, maybeSingle: async () => waitRead ? waitRead : { data: queryResult, error: null }, upsert: async (row) => { writes.push({ table, row, actor }); return { error: null }; }, delete: () => { builder.then = (resolve) => { writes.push({ table, actor, deletion: true }); resolve({ error: null }); }; return builder; } };
+    const builder = { select: () => builder, eq: (key, value) => { filters.push([table, key, value]); return builder; }, maybeSingle: async () => { if (rejectRead) throw new Error('fictional read rejection'); return waitRead ? waitRead : { data: queryResult, error: readError }; }, upsert: async (row) => { writes.push({ table, row, actor }); return { error: null }; }, delete: () => { builder.then = (resolve) => { writes.push({ table, actor, deletion: true }); resolve({ error: null }); }; return builder; } };
     return builder;
   },
 };
@@ -129,7 +129,31 @@ const render = () => renderToStaticMarkup(React.createElement(Book, { search: '?
   const BProfile = { full_name: 'PERSON_B', phone: 'PHONE_B', email: 'EMAIL_B', address_line: 'ADDRESS_B', city: '', zip: '', access_notes: '', vehicle_year: '', vehicle_make: 'MAKE_B', vehicle_model: 'MODEL_B', contact_preference: 'text', vehicle_size: 'suv2' };
   const filled = customer.fillFromProfile(booking.loadDraft('B'), BProfile); assert.equal(filled.name, BProfile.full_name); assert.equal(filled.vehicleMake, ''); assert.equal(filled.sizeId, 'suv2');
   await customer.saveRemoteDraft('A', A, 4); await customer.clearRemoteDraft('A'); await customer.saveProfile(BProfile, 'A'); assert.equal(writes.length, 0);
-  actor = 'A'; token = 'token-A'; let release;
+  actor = 'A'; token = 'token-A';
+  const beforeReadWrites = writes.length;
+  queryResult = null;
+  readError = { code: 'fictional-database-error' };
+  assert.deepEqual(await customer.readRemoteDraft('A'), { verified: false });
+  readError = null;
+  rejectRead = true;
+  assert.deepEqual(await customer.readRemoteDraft('A'), { verified: false });
+  rejectRead = false;
+  queryResult = { draft: { name: 42 }, step: 0, updated_at: '2026-12-29' };
+  assert.deepEqual(await customer.readRemoteDraft('A'), { verified: false });
+  queryResult = null;
+  assert.deepEqual(await customer.readRemoteDraft('A'), { verified: true, value: null });
+  queryResult = { draft: A, step: 2, updated_at: '2026-12-29T12:00:00Z' };
+  const found = await customer.readRemoteDraft('A');
+  assert.equal(found.verified, true); assert.equal(found.value.draft.name, A.name);
+  assert.equal(writes.length, beforeReadWrites);
+  queryResult = null;
+  const guardedPage = fs.readFileSync('src/pages/BookPage.tsx', 'utf8');
+  assert.ok(guardedPage.includes('if (!result.verified)'));
+  assert.ok(guardedPage.indexOf('if (!result.verified)') < guardedPage.indexOf('setSyncedUser(user.id)'));
+  assert.ok(guardedPage.includes('if (user && syncedUser !== user.id) return;'));
+  assert.ok(guardedPage.includes('if (syncedUser === user.id) clearRemoteDraft(user.id)'));
+  console.log('PASS: failed, rejected, malformed, empty and found account reads distinguished; read fixtures make no writes; reset/success guards inspected.');
+  let release;
   waitRead = new Promise((resolve) => { release = resolve; });
   const stale = customer.fetchRemoteDraft('A'); await Promise.resolve(); await Promise.resolve();
   actor = 'B'; token = 'token-B'; release({ data: { draft: A, step: 4, updated_at: '2026-12-27' }, error: null });

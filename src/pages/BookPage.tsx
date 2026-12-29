@@ -5,7 +5,7 @@ import { PLANS } from '@/data/club';
 import { bookingAttemptNotice } from '@/lib/bookingAttempt';
 import { usePrices } from '@/lib/prices';
 import { clearDraft, EMPTY_DRAFT, hasProgress, needsAssessment, loadDraft, loadStep, resumeStep, saveDraft, saveStep, stepErrors, submitBooking, type BookingDraft } from '@/lib/booking';
-import { clearRemoteDraft, fetchRemoteDraft, fillFromProfile, profileFromDraft, saveProfile, saveRemoteDraft, useCustomer, useProfile, type RemoteDraft } from '@/lib/customer';
+import { clearRemoteDraft, readRemoteDraft, fillFromProfile, profileFromDraft, saveProfile, saveRemoteDraft, useCustomer, useProfile, type RemoteDraft } from '@/lib/customer';
 import { Link } from '@/lib/router';
 import { VehicleStep, DetailStep } from '@/components/book/VehicleDetailSteps';
 import { ScheduleStep, ContactStep } from '@/components/book/ScheduleContactSteps';
@@ -102,8 +102,14 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
     }
     if (!profileLoaded || syncedUser === user.id) return;
     let active = true;
-    fetchRemoteDraft(user.id).then((r) => {
-      if (!active || !alive.current) return;
+    readRemoteDraft(user.id).then((result) => {
+      if (!active || !alive.current || actorRef.current !== user.id) return;
+      if (!result.verified) {
+        setSaveNotice('Your account draft could not be checked. Local progress is kept; account saving and clearing are paused. Reload to retry. / No se pudo comprobar el borrador de su cuenta. Su progreso local se conserva; guardar y borrar en la cuenta está pausado. Recargue para reintentar.');
+        return;
+      }
+      setSaveNotice('');
+      const r = result.value;
       setSyncedUser(user.id);
       const local = draftRef.current;
       if (!again && r && hasProgress(r.draft) && JSON.stringify(r.draft) !== JSON.stringify(local)) {
@@ -121,7 +127,7 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
 
   useEffect(() => {
     if (isolated || reviewSaved || !user || done || syncedUser !== user.id || greeting?.kind === 'resume' || !hasProgress(draft)) return;
-    const t = window.setTimeout(() => { if (alive.current) saveRemoteDraft(user.id, draft, step); }, 1200);
+    const t = window.setTimeout(() => { if (alive.current && actorRef.current === user.id) saveRemoteDraft(user.id, draft, step); }, 1200);
     return () => window.clearTimeout(t);
   }, [user, draft, step, done, syncedUser, greeting, isolated, reviewSaved]);
 
@@ -160,12 +166,13 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
       setGreeting(null);
       return;
     }
+    if (user && syncedUser !== user.id) return;
     clearDraft(scope);
     const fresh = applyParams(EMPTY_DRAFT, search);
     sizeChosen.current = VEHICLE_SIZES.some((s) => s.id === params.get('size'));
     setDraft(profile ? fillFromProfile(fresh, profile, sizeChosen.current) : fresh);
     goTo(0);
-    if (user) clearRemoteDraft(user.id);
+    if (user && syncedUser === user.id) clearRemoteDraft(user.id);
     setGreeting(profile ? { kind: 'filled', firstName } : null);
   };
 
@@ -211,7 +218,7 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
     window.scrollTo({ top: 0 });
     if (user && !isolated) {
       if (rememberDetails) saveProfile(profileFromDraft(draft), user.id);
-      clearRemoteDraft(user.id);
+      if (syncedUser === user.id) clearRemoteDraft(user.id);
     }
   };
 
