@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { KeyRound, Menu, Phone, UserRound, X } from 'lucide-react';
 import { Link } from '@/lib/router';
 import { PHONE_DISPLAY, PHONE_TEL } from '@/data/catalog';
@@ -46,6 +46,7 @@ const MENU_GROUPS = [
 export default function Header({ path }: { path: string }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -57,9 +58,14 @@ export default function Header({ path }: { path: string }) {
   useEffect(() => setOpen(false), [path]);
 
   useEffect(() => {
+    if (!open) return;
     const previousOverflow = document.body.style.overflow;
-    if (open) document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      setOpen(false);
+      menuButton.current?.focus({ preventScroll: true });
+    };
     window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = previousOverflow;
@@ -127,6 +133,7 @@ export default function Header({ path }: { path: string }) {
           </Link>
           <button
             type="button"
+            ref={menuButton}
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
             aria-controls="site-menu"
