@@ -1,0 +1,6 @@
+---
+name: bolt-garage-routine-care
+description: "Use when maintaining My Garage, Book Again, household sharing, Routine Care, membership history or personalized cards in the existing TWOFOLD project. Apply only to the requested scope."
+---
+
+Keep customer, vehicle, appointment and visit identifiers distinct. Bind Book Again to the exact selected vehicle, request a fresh scope and verify ownership when loading and saving. Clear stale previews on sign-out or household switch. Separate per-vehicle 2/3/4-week pay-per-visit eligibility from earned Emerald, Champagne and Black Label membership. Card color, engraving and Wallet must never assign a tier. Keep demos labeled, and only show verified service history, permissioned photos and approved benefits. Test fictional households with two cars, revoked access, stale deep links, repeat events and a changed service interval. Confirm no private crossover, duplicate rewards, stacking or automatic billing. Preserve newer safeguards. In Plan mode provide review only. This skill never authorizes builds, restores, deployment, live data, charges, sends or spending. Report actual checks separately from proposals and open tests.
