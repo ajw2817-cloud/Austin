@@ -1,0 +1,6 @@
+---
+name: bolt-regression-review
+description: "Use when independently reviewing a TWOFOLD fix, reproducing a browser bug or challenging a claimed passing test in the existing TWOFOLD project. Apply only to the requested scope."
+---
+
+Start from the specific observed defect, user path, environment and build. Keep the smallest realistic negative case and a known-good control. Recheck existing behavior before interpreting a proposed change. Use fictional records. Distinguish automated tests at 320, 390 and 430 by 812 from exact heights 568, 844 and 932 respectively. Escape focus return alone cannot prove focus containment or unchanged manual scroll. Check Tab after the final Call action, reverse Tab, sticky controls, normal link navigation, EN/ES and 200% scaling when relevant. For data flows compare original and separate drafts, delayed responses, actor switches and duplicate events. Return reproducible steps, observed result, expected result, scope of evidence and the smallest pending test. Recognize regressions even if compilation succeeds. Do not broaden a narrowly approved change. Preserve newer safeguards. In Plan mode provide review only. This skill never authorizes builds, restores, deployment, live data, charges, sends or spending. Report actual checks separately from proposals and open tests.
