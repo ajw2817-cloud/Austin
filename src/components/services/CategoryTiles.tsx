@@ -72,10 +72,10 @@ export function PriceIndex({ sizeId = 'sedan' }: { sizeId?: string }) {
                   {c.id === 'maintenance' &&
                     PLANS.map((p) => (
                       <li key={p.id}>
-                        <Link to={`/memberships?size=${sizeId}#maintenance`} className="group flex items-baseline gap-3 py-2.5">
+                        <Link to={`/memberships?size=${sizeId}#maintenance`} className="group flex min-w-0 flex-col gap-1 py-2.5">
                           <span className="text-[16px] text-ivory transition-colors group-hover:text-champagne-100">{p.name}</span>
-                          <span aria-hidden className="flex-1 translate-y-[-4px] border-b border-dotted border-champagne-300/25" />
-                          <span className="font-display text-[19px] text-champagne-200">${prices.member(sizeId)}<span className="font-body text-[13px] text-mist">/visit</span></span>
+                          <span className="max-w-full break-words font-display text-[19px] text-champagne-200">Routine Care standard: ${prices.pkg('second-nature', sizeId)}<span className="font-body text-[13px] text-mist">/visit before tax.</span></span>
+                          <span className="max-w-full break-words text-[13px] leading-relaxed text-mist">Possible future eligible return rate: ${prices.member(sizeId)}/visit before tax, subject to owner approval and existing eligibility rules.</span>
                         </Link>
                       </li>
                     ))}
