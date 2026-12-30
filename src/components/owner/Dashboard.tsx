@@ -105,7 +105,7 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
   ];
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,rgba(36,70,54,0.32),transparent_65%)] [&_.surface]:border-champagne-200/25 [&_.surface]:bg-[linear-gradient(145deg,rgba(19,40,31,0.96),rgba(12,20,16,0.98))] [&_.surface]:shadow-[inset_0_1px_0_rgba(244,232,209,0.10),0_16px_40px_-28px_rgba(0,0,0,0.7)]">
+    <div className="owner-workspace min-h-screen bg-[radial-gradient(ellipse_at_top,rgba(36,70,54,0.32),transparent_65%)] [&_.surface]:border-champagne-200/25 [&_.surface]:bg-[linear-gradient(145deg,rgba(19,40,31,0.96),rgba(12,20,16,0.98))] [&_.surface]:shadow-[inset_0_1px_0_rgba(244,232,209,0.10),0_16px_40px_-28px_rgba(0,0,0,0.7)]">
       <header className="sticky top-0 z-30 border-b border-champagne-300/15 bg-ink/90 backdrop-blur-md">
         <div className="mx-auto flex h-[72px] max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-8">
           <div className="flex min-w-0 items-center gap-4">
@@ -114,7 +114,7 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
           </div>
           <div className="flex items-center gap-2">
             <span className="hidden text-[14px] text-mist md:block">{email}</span>
-            <button type="button" onClick={load} disabled={loading} aria-label="Refresh" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-champagne-300/30 text-ivory transition-colors hover:border-champagne-300/70">
+            <button type="button" onClick={load} disabled={loading} aria-label={loading ? 'Refreshing records' : 'Refresh records'} aria-busy={loading} className="owner-refresh flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors">
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
             <button type="button" onClick={() => setLookOpen(true)} className="btn-ghost !min-h-[40px] !px-4">
@@ -130,7 +130,7 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
 
       <main className="mx-auto flex max-w-[1320px] flex-col px-5 py-10 sm:px-8 lg:block">
         <section className="order-[-2] mb-8 border-b border-champagne-300/20 pb-8 lg:order-none">
-          <p className="eyebrow">TWOFOLD · Owner Headquarters</p>
+          <p className="eyebrow">Austin & Jayden · Owner Headquarters</p>
           <h1 className="mt-3 font-display text-[32px] leading-[1.2] text-ivory sm:text-[44px]">One standard. A clearer day.</h1>
           <p className="mt-4 max-w-2xl text-mist">Review requests, prepare for upcoming visits, and open the exact customer and vehicle record from one place.</p>
           <nav aria-label="Headquarters workspace" className="mt-6 flex flex-wrap gap-3">
@@ -143,7 +143,7 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
         </section>
         <p role="status" className="mb-4 text-[13px] text-mist">{loading ? 'Refreshing records; summary counts are unavailable until loading finishes.' : error ? 'Records could not refresh; any retained rows are last loaded, not confirmed current.' : loadedAt !== null ? `${bookings.length} records loaded, latest up to 500 only. Summaries reflect loaded records, not all appointments.` : 'Records have not loaded yet.'}</p>
         {!loading && !error && (stats.fresh > 0 || stats.reviewsPending > 0) && (
-          <section aria-labelledby="hq-attention" className="surface mb-8 p-5 sm:p-6">
+          <section aria-labelledby="hq-attention" className="owner-ivory owner-attention order-[-1] mb-8 rounded-[20px] p-5 sm:p-6 lg:order-none">
             <h2 id="hq-attention" className="font-label text-[18px] text-champagne-100">Needs attention</h2>
             <p className="mt-2 text-[14px] text-mist">Your next actions, without searching through every record.</p>
             <div className="mt-4 flex flex-wrap gap-3">

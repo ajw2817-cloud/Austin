@@ -139,9 +139,9 @@ export default function RequestDrawer({ booking, reviewUrl, onClose, onSaved, on
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={`Request ${b.reference}`}>
       <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-ink/70 backdrop-blur-sm" />
-      <div className="anim-fade-up relative h-full w-full max-w-xl overflow-y-auto border-l border-champagne-300/20 bg-onyx p-6 sm:p-8">
+      <div className="owner-request anim-fade-up relative h-full w-full min-w-0 max-w-xl overflow-y-auto border-l border-champagne-300/20 bg-onyx p-6 sm:p-8">
         <div className="flex items-start justify-between gap-4">
-          <div>
+          <div className="min-w-0 break-words">
             <span className={`inline-block rounded-full border px-3 py-0.5 font-label text-[13px] ${STATUS_META[b.status].tone}`}>{STATUS_META[b.status].label}</span>
             <h2 className="mt-3 text-[30px] font-medium text-ivory">{b.customer_name}</h2>
             <p className="text-[14px] text-mist">{b.reference} &middot; received {new Date(b.created_at).toLocaleDateString()}</p>
@@ -158,25 +158,25 @@ export default function RequestDrawer({ booking, reviewUrl, onClose, onSaved, on
           <a href={smsLink(b, '')} className="btn-ghost justify-center !px-3"><MessageSquare className="h-4 w-4" /> Text</a>
           <a href={`mailto:${b.email}`} className="btn-ghost justify-center !px-3"><Mail className="h-4 w-4" /> Email</a>
         </div>
-        <p className="mt-3 text-[14px] text-mist">{b.phone} &middot; {b.email}</p>
+        <p className="mt-3 break-words text-[14px] text-mist">{b.phone} &middot; {b.email}</p>
 
-        <dl className="mt-6 divide-y divide-champagne-300/10 rounded-2xl border border-champagne-300/15 bg-ink/40">
+        <dl className="owner-ivory mt-6 divide-y divide-[#B99A70]/40 rounded-2xl">
           {details.map(([k, v]) => (
-            <div key={k} className="grid grid-cols-[130px_1fr] gap-3 px-4 py-3 text-[15px]">
+            <div key={k} className="grid grid-cols-[minmax(0,96px)_minmax(0,1fr)] sm:grid-cols-[130px_minmax(0,1fr)] gap-3 px-4 py-3 text-[15px]">
               <dt className="text-mist">{k}</dt>
               <dd className="break-words text-ivory first-letter:uppercase">{v}</dd>
             </div>
           ))}
         </dl>
 
-        <section aria-label="Shared final inspection" className="mt-6 rounded-2xl border border-champagne-300/15 bg-ink/40 p-5">
+        <section aria-label="Shared final inspection" className="owner-ivory mt-6 rounded-2xl p-5">
           <p className="eyebrow">Shared final inspection</p>
-          <p className="mt-3 text-[14px] leading-relaxed text-ivory">One shared checklist for this exact visit and vehicle, completed together. Austin and Jayden must each confirm once with their own signed-in account.</p>
+          <p className="mt-3 text-[14px] leading-relaxed text-ivory">The TWOFOLD standard requires a shared checklist for this exact visit and vehicle, plus separate Austin and Jayden inspections under their own signed-in accounts. Separate inspections are unavailable here; no saved checks are shown.</p>
           <p className="mt-3 text-[14px] leading-relaxed text-mist">Verified sign-off is unavailable: shared checklist storage, individual confirmation records and a server completion guard are not connected. No confirmation count can be verified. New completion is blocked here; this does not enforce completion outside this app.</p>
           {b.status === 'completed' && <p className="mt-3 text-[14px] leading-relaxed text-warning-300">This existing completed status is administrative only, not proof of TWOFOLD sign-off. Manual follow-up records remain separate.</p>}
         </section>
 
-        <div className="mt-6 rounded-2xl border border-champagne-300/15 bg-ink/40 p-5">
+        <div className="owner-ivory mt-6 rounded-2xl p-5">
           <p className="eyebrow">Manage</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
@@ -222,7 +222,7 @@ export default function RequestDrawer({ booking, reviewUrl, onClose, onSaved, on
           </div>
         </div>
 
-        <div className="mt-6 rounded-2xl border border-champagne-300/15 bg-ink/40 p-5">
+        <div className="owner-ivory mt-6 rounded-2xl p-5">
           <p className="eyebrow">Ready-made texts</p>
           <p className="mt-2 text-[14px] text-mist">Opens your messages app with the text filled in. Check it, then press send.</p>
           <div className="mt-4 flex flex-wrap gap-2">

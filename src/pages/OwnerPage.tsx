@@ -27,7 +27,7 @@ export default function OwnerPage() {
 
   if (loading || (session && access === 'checking')) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="owner-access flex min-h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-champagne-300" aria-label="Loading" />
       </div>
     );
@@ -37,8 +37,8 @@ export default function OwnerPage() {
   if (access === 'owner') return <Dashboard key={session.user.id} userId={session.user.id} email={session.user.email ?? ''} />;
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-5">
-      <div className="surface surface-solid max-w-md p-8 text-center">
+    <div className="owner-access flex min-h-screen items-center justify-center px-5">
+      <div className="owner-ivory w-full max-w-md rounded-[20px] p-8 text-center">
         <ShieldAlert className="mx-auto h-10 w-10 text-warning-300" />
         <h1 className="mt-5 text-[28px] font-medium text-ivory">{access === 'error' ? 'Something went wrong' : 'Owner access only'}</h1>
         <p className="mt-3 text-mist">

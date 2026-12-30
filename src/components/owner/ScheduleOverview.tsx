@@ -13,7 +13,7 @@ export default function ScheduleOverview({ bookings, now, loading, error, loaded
     { title: 'Schedule date needs review', rows: schedule.undated, note: 'Still marked scheduled, with a missing or invalid date.' },
   ];
   return (
-    <section id="hq-schedule" aria-busy={loading} className="surface order-[-1] mb-8 scroll-mt-24 p-6 lg:order-none lg:mb-0">
+    <section id="hq-schedule" aria-busy={loading} className="owner-ivory owner-today order-[-1] mb-8 min-w-0 scroll-mt-24 rounded-[20px] p-6 lg:order-none lg:mb-0">
       <h2 className="font-display text-[24px] text-ivory">Today / Next scheduled visit</h2>
       <p className="mt-2 text-[13px] text-mist">Lakeland time · ET</p>
       {loading && <p role="status" className="mt-3 text-[14px] text-mist">{loadedAt ? 'Refreshing schedule. Rows below are last loaded, not confirmed current.' : 'Loading schedule…'}</p>}
@@ -25,8 +25,9 @@ export default function ScheduleOverview({ bookings, now, loading, error, loaded
           <p className="mt-2 text-[13px] leading-relaxed text-mist">{group.note}</p>
           {group.rows.length === 0 ? <p className="mt-3 text-[14px] text-mist">None in {loading || error ? 'the last loaded' : 'these loaded'} records.</p> : <>
             <ul className="mt-3 space-y-1">
-              {group.rows.slice(0, 5).map(booking => <li key={booking.id}>
-                <button type="button" onClick={() => onOpen(booking.id)} className="min-h-11 w-full min-w-0 break-words rounded-xl px-2 py-3 text-left transition-colors hover:bg-champagne-300/5">
+              {group.rows.slice(0, 5).map((booking, index) => <li key={booking.id}>
+                <button type="button" onClick={() => onOpen(booking.id)} className={`owner-schedule-row min-h-11 w-full min-w-0 break-words rounded-xl px-3 py-4 text-left transition-colors ${group.rows === schedule.future && index === 0 ? 'owner-next-visit' : ''}`}>
+                  {group.rows === schedule.future && index === 0 && <span className="mb-2 block font-label text-[13px]">Next action · Open scheduled visit</span>}
                   <span className="block text-[15px] text-ivory">{booking.customer_name} · {booking.city}</span>
                   <span className="mt-1 block text-[14px] text-champagne-100">{booking.vehicle_year} {booking.vehicle_make} {booking.vehicle_model}</span>
                   <span className="block text-[13px] text-mist">{packageName(booking.package_id)} · {scheduleLabel(booking.scheduled_at, now)}</span>
