@@ -8,7 +8,7 @@ export default function Hero() {
   return (
     <section className="platform-arrival mobile-hero relative flex min-h-[100svh] items-center overflow-hidden px-5 pb-28 pt-32 sm:px-8">
       <div className="mx-auto w-full max-w-site">
-        <div className="max-w-3xl lg:max-w-[680px]">
+        <div className="hero-copy max-w-3xl lg:max-w-[560px]">
           <p className="anim-fade-up inline-flex items-center gap-2 border-l border-champagne-300/60 bg-ink/30 px-4 py-2 font-label text-[13px] uppercase tracking-[0.22em] text-champagne-200 backdrop-blur" style={{ animationDelay: '0.3s' }}>
             <MapPin className="h-4 w-4 shrink-0" strokeWidth={1.5} /> Mobile detailing &middot; Lakeland & Polk County
           </p>
@@ -19,20 +19,20 @@ export default function Hero() {
           </h1>
           <span aria-hidden className="anim-fade-up mt-8 block h-px w-24 bg-gradient-to-r from-champagne-300 to-transparent" style={{ animationDelay: '0.65s' }} />
           <p className="anim-fade-up mt-8 max-w-xl text-[17px] leading-relaxed text-ivory/90" style={{ animationDelay: '0.75s' }}>
-            Personal care for your vehicle, brought to your driveway. Austin and Jayden work together, from the first wash to the shared final inspection.
+            Showroom-level care, inside and out, brought to your driveway.
           </p>
-          <div className="anim-fade-up mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center" style={{ animationDelay: '0.95s' }}>
+          <div className="hero-actions anim-fade-up mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center" style={{ animationDelay: '0.95s' }}>
             <Link to="/book" className="btn-primary group !min-h-[60px] !px-9 !text-[16px]">
               Request an appointment <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
             <Link to="#collections" className="btn-ghost">
               Explore packages <ArrowRight className="h-4 w-4 text-champagne-300" />
             </Link>
-            <a href={PHONE_TEL} className="inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm text-ivory underline decoration-champagne-300/40 underline-offset-4">
+            <a href={PHONE_TEL} className="hero-phone inline-flex min-h-11 items-center justify-center gap-2 px-4 text-sm text-ivory underline decoration-champagne-300/40 underline-offset-4">
               <Phone className="h-4 w-4 text-champagne-300" /> {PHONE_DISPLAY}
             </a>
           </div>
-          <ul className="anim-fade-up mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t border-champagne-300/20 pt-6 font-label text-[14px] tracking-[0.06em] text-mist" style={{ animationDelay: '1.15s' }}>
+          <ul className="hero-trust anim-fade-up mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t border-champagne-300/20 pt-6 font-label text-[14px] tracking-[0.06em] text-mist" style={{ animationDelay: '1.15s' }}>
             {PROMISES.map((p) => (
               <li key={p} className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-champagne-300" /> {p}</li>
             ))}
