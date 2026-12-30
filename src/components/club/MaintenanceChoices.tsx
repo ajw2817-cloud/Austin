@@ -1,3 +1,4 @@
+import { Translate } from '@/lib/language';
 import { useId, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { getSize } from '@/data/catalog';
@@ -15,7 +16,7 @@ export default function MaintenanceChoices({ sizeId }: { sizeId: string }) {
   const rate = prices.member(size.id);
   const standard = prices.pkg('second-nature', size.id);
   return (
-    <div className="signature-panel p-6 sm:p-8">
+    <Translate><div className="signature-panel p-6 sm:p-8">
       <div className="flex flex-wrap items-end justify-between gap-5 border-b border-champagne-300/20 pb-6">
         <div>
           <p className="eyebrow">Routine Care standard · {size.label}</p>
@@ -46,6 +47,6 @@ export default function MaintenanceChoices({ sizeId }: { sizeId: string }) {
         <p className="mt-4 text-[14px] text-mist">Eligibility requires owner review. Selecting a schedule does not approve maintenance or discount the initial detail. Qualifying visits may contribute to your earned tier, with owner approval.</p>
         <ul className="mt-4 list-disc space-y-3 pl-5 text-[14px] leading-relaxed text-mist">{ROUTINE_RULES.map((rule) => <li key={rule}>{rule}</li>)}</ul>
       </details>
-    </div>
+    </div></Translate>
   );
 }

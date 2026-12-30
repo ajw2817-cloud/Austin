@@ -1,7 +1,7 @@
 import { ArrowRight, MessageSquare, Phone } from 'lucide-react';
 import { Link } from '@/lib/router';
 import { PHONE_DISPLAY, PHONE_SMS, PHONE_TEL } from '@/data/catalog';
-import { Reveal } from './Reveal';
+import { Reveal } from '@/components/ui/Reveal';
 
 export default function FinalCta({ title = 'Ready when you are.', text }: { title?: string; text?: string }) {
   return (

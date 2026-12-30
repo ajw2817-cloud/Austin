@@ -1,11 +1,12 @@
 import { Children, cloneElement, createContext, isValidElement, useContext, useEffect, useState, type ReactNode, type ReactElement } from 'react';
+import { SPANISH_FINISH } from '@/data/spanishFinish';
 import { SPANISH_BOOKING } from '@/data/spanishBooking';
 import { SPANISH_UI } from '@/data/spanishUi';
 import { SPANISH_CATALOG } from '@/data/spanishCatalog';
 
 export type Language = 'en' | 'es';
 const LanguageContext = createContext<{ language: Language; setLanguage: (language: Language) => void }>({ language: 'en', setLanguage: () => {} });
-const dictionary: Record<string, string> = { ...SPANISH_CATALOG, ...SPANISH_UI, ...SPANISH_BOOKING };
+const dictionary: Record<string, string> = { ...SPANISH_CATALOG, ...SPANISH_UI, ...SPANISH_BOOKING, ...SPANISH_FINISH, Emerald: 'Emerald', Champagne: 'Champagne', 'Black Label': 'Black Label' };
 const lowercaseDictionary = Object.fromEntries(Object.entries(dictionary).map(([key, value]) => [key.toLowerCase(), value]));
 
 export function translateText(text: string, language: Language): string {
@@ -14,8 +15,8 @@ export function translateText(text: string, language: Language): string {
   const translated = dictionary[key] ?? lowercaseDictionary[key.toLowerCase()];
   if (translated) return text.replace(text.trim(), translated);
   if (key.includes(' · ')) return text.split(' · ').map(part => translateText(part, language)).join(' · ');
-  const step = key.match(/^Step (\d+)(?: of (\d+))?: (.+)$/);
-  if (step) return `Paso ${step[1]}${step[2] ? ` de ${step[2]}` : ''}: ${translateText(step[3], language)}`;
+  const step = key.match(/^Step (\d+)(?: of (\d+))?(?:: (.+))?$/);
+  if (step) return `Paso ${step[1]}${step[2] ? ` de ${step[2]}` : ''}${step[3] ? `: ${translateText(step[3], language)}` : ''}`;
   const options = key.match(/^(.+) options$/);
   if (options) return `Opciones de ${translateText(options[1], language)}`;
   const illustration = key.match(/^Illustrative (light|moderate|heavy) interior soil, not a customer result$/);
@@ -26,7 +27,15 @@ export function translateText(text: string, language: Language): string {
   if (rate) return `${rate[1]}/visita antes de impuestos${translateText(rate[2], language)}`;
   const from = key.match(/^From (\$[\d,.]+) before tax$/);
   if (from) return `Desde ${from[1]} antes de impuestos`;
-  const sizeRate = key.match(/^(.+) rate$/);
+  const average = key.match(/^([\d.]+) average from (\d+) reviews?$/);
+  if (average) return `${average[1]} de promedio en ${average[2]} ${average[2] === '1' ? 'reseña' : 'reseñas'}`;
+  const stars = key.match(/^(\d+) out of 5 stars$/);
+  if (stars) return `${stars[1]} de 5 estrellas`;
+  const review = key.match(/^Show review (\d+)$/);
+  if (review) return `Mostrar reseña ${review[1]}`;
+  const tier = key.match(/^Tier (\d+)$/);
+  if (tier) return `Nivel ${tier[1]}`;
+  const sizeRate = key.match(/^(.+) (?:rate|tarifa)$/);
   if (sizeRate && (dictionary[sizeRate[1]] ?? lowercaseDictionary[sizeRate[1].toLowerCase()])) return `Tarifa para ${translateText(sizeRate[1], language)}`;
   return text;
 }

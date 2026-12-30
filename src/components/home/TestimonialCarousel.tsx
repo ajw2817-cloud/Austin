@@ -1,3 +1,4 @@
+import { Translate } from '@/lib/language';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type TouchEvent } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, Quote, Star } from 'lucide-react';
 import type { Testimonial } from '@/lib/siteContent';
@@ -6,11 +7,11 @@ const INTERVAL = 7000;
 
 function Stars({ rating }: { rating: number }) {
   return (
-    <div className="flex gap-1" role="img" aria-label={`${rating} out of 5 stars`}>
+    <Translate><div className="flex gap-1" role="img" aria-label={`${rating} out of 5 stars`}>
       {[1, 2, 3, 4, 5].map((i) => (
         <Star key={i} className={`h-5 w-5 ${i <= rating ? 'fill-champagne-300 text-champagne-300' : 'text-champagne-300/30'}`} />
       ))}
-    </div>
+    </div></Translate>
   );
 }
 
@@ -45,7 +46,7 @@ export default function TestimonialCarousel({ reviews }: { reviews: Testimonial[
   const running = count > 1 && !paused;
 
   return (
-    <div
+    <Translate><div
       role="region"
       aria-roledescription="carousel"
       aria-label="Customer reviews"
@@ -65,7 +66,7 @@ export default function TestimonialCarousel({ reviews }: { reviews: Testimonial[
       <div className="flex flex-wrap items-center gap-4">
         <Stars rating={Math.round(average)} />
         <p className="font-label text-[14px] tracking-[0.06em] text-mist">
-          {average.toFixed(1)} average from {count} {count === 1 ? 'review' : 'reviews'}
+          {`${average.toFixed(1)} average from ${count} ${count === 1 ? 'review' : 'reviews'}`}
         </p>
       </div>
 
@@ -82,10 +83,10 @@ export default function TestimonialCarousel({ reviews }: { reviews: Testimonial[
               className={`col-start-1 row-start-1 transition-all duration-700 ease-out ${active ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'}`}
             >
               <Stars rating={r.rating} />
-              <blockquote className="mt-6 font-display text-[24px] italic leading-[1.4] text-ivory sm:text-[30px]">
+              <blockquote translate="no" className="mt-6 font-display text-[24px] italic leading-[1.4] text-ivory sm:text-[30px]">
                 &ldquo;{r.quote}&rdquo;
               </blockquote>
-              <figcaption className="mt-8 flex items-center gap-4">
+              <figcaption translate="no" className="mt-8 flex items-center gap-4">
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-champagne-300/40 bg-champagne-300/10 font-display text-[20px] text-champagne-200">
                   {r.customer_name.trim().charAt(0).toUpperCase()}
                 </span>
@@ -124,6 +125,6 @@ export default function TestimonialCarousel({ reviews }: { reviews: Testimonial[
           </div>
         </div>
       )}
-    </div>
+    </div></Translate>
   );
 }

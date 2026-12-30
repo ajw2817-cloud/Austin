@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { HolidayId } from '@/data/holidays';
 
 function Pumpkin() {
@@ -66,10 +66,24 @@ const ART: Record<HolidayId, () => JSX.Element> = {
 
 export function SeasonalFrameAccent({ holiday }: { holiday: HolidayId }) {
   const id = useId().replace(/:/g, '');
+  const frame = useRef<HTMLDivElement>(null);
+  const [started, setStarted] = useState(false);
+  useEffect(() => {
+    const target = frame.current?.parentElement?.parentElement;
+    if (!target) return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= 0.35)) {
+        setStarted(true);
+        observer.disconnect();
+      }
+    }, { threshold: 0.35 });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
   const spider = holiday === 'halloween';
   const bunny = holiday === 'easter';
   return (
-    <div aria-hidden="true" style={{ pointerEvents: 'none', position: 'relative', height: 112, margin: '16px 24px', borderTop: '1px solid rgba(185,154,112,.35)', borderRight: '1px solid rgba(185,154,112,.35)', borderRadius: '0 16px 0 0', overflow: 'hidden', background: 'linear-gradient(110deg, #081C15, #101B16)', color: '#dcc6a1' }}>
+    <div ref={frame} data-started={started} aria-hidden="true" style={{ pointerEvents: 'none', position: 'absolute', right: 0, top: 'calc(100% - 1px)', width: 96, height: 112, overflow: 'hidden', background: 'transparent', color: '#dcc6a1' }}>
       <style>{`
         @keyframes tf-spider-edge { 0% { transform: translateY(-38px); } 40%, 65% { transform: translateY(24px); } 85% { transform: translate(8px,24px) rotateY(22deg); } 100% { transform: translate(18px,16px) rotateY(38deg) rotate(14deg); } }
         @keyframes tf-silk-edge { 0% { transform: scaleY(.12); } 40%, 65% { transform: scaleY(1); } 100% { transform: scaleY(.78); } }
@@ -77,7 +91,8 @@ export function SeasonalFrameAccent({ holiday }: { holiday: HolidayId }) {
         .tf-edge-spider { animation: tf-spider-edge 6s cubic-bezier(.22,1,.36,1) both; transform-origin: center; }
         .tf-edge-silk { animation: tf-silk-edge 6s cubic-bezier(.22,1,.36,1) both; transform-origin: top; }
         .tf-edge-bunny { animation: tf-bunny-settle 3s cubic-bezier(.22,1,.36,1) both; }
-        @media (prefers-reduced-motion: reduce) { .tf-edge-spider, .tf-edge-silk, .tf-edge-bunny { animation: none !important; transform: none !important; } }
+        [data-started='false'] .tf-edge-spider, [data-started='false'] .tf-edge-silk, [data-started='false'] .tf-edge-bunny { animation-play-state: paused; visibility: hidden; }
+        @media (prefers-reduced-motion: reduce) { [data-started='false'] .tf-edge-spider, [data-started='false'] .tf-edge-silk, [data-started='false'] .tf-edge-bunny { visibility: visible; } .tf-edge-spider, .tf-edge-silk, .tf-edge-bunny { animation: none !important; transform: none !important; } }
       `}</style>
       <svg width="96" height="112" viewBox="0 0 96 112" style={{ position: 'absolute', right: 0, top: 0, overflow: 'hidden', perspective: 240 }}>
         <defs><radialGradient id={id}><stop stopColor="#8d8475" /><stop offset=".5" stopColor="#393a34" /><stop offset="1" stopColor="#151b17" /></radialGradient></defs>
@@ -92,7 +107,7 @@ export function SeasonalFrameAccent({ holiday }: { holiday: HolidayId }) {
           <ellipse cx="57" cy="85" rx="18" ry="21" /><ellipse cx="47" cy="65" rx="12" ry="13" /><ellipse cx="41" cy="45" rx="5" ry="17" transform="rotate(-12 41 45)" /><ellipse cx="51" cy="44" rx="5" ry="18" transform="rotate(9 51 44)" /><circle cx="77" cy="88" r="6" /><ellipse cx="48" cy="103" rx="15" ry="4" /><circle cx="42" cy="65" r="1" fill="#D8C7A8" stroke="none" /><path d="M54 81q-7 9-4 16" fill="none" />
         </g></g>}
       </svg>
-      <HolidaySilhouette holiday={holiday} className="absolute bottom-1 left-1 h-12 w-12 opacity-30" />
+      {!spider && !bunny && <HolidaySilhouette holiday={holiday} className="absolute bottom-1 right-1 h-12 w-12 opacity-30" />}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { Translate } from '@/lib/language';
 import { Camera, MessageSquareQuote } from 'lucide-react';
 import { Reveal, SectionHeading } from '@/components/ui/Reveal';
 import { useTestimonials } from '@/lib/siteContent';
@@ -14,7 +15,7 @@ const STEPS = [
 
 function HowWeEarn() {
   return (
-    <>
+    <Translate>
       <span aria-hidden className="flex h-14 w-14 items-center justify-center rounded-full border border-champagne-300/40 bg-champagne-300/10">
         <MessageSquareQuote className="h-6 w-6 text-champagne-200" />
       </span>
@@ -30,7 +31,7 @@ function HowWeEarn() {
           </li>
         ))}
       </ol>
-    </>
+    </Translate>
   );
 }
 

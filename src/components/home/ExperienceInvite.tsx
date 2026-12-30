@@ -1,3 +1,4 @@
+import { Translate } from '@/lib/language';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowUpRight, Check, Loader2, Lock, MessageSquareText, Star, X } from 'lucide-react';
@@ -34,7 +35,7 @@ function FeedbackDialog({ reviewUrl, onClose }: { reviewUrl: string; onClose: ()
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="fb-title">
+    <Translate><div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="fb-title">
       <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-ink/75 backdrop-blur-sm" />
       <div className="anim-fade-up relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-champagne-300/20 bg-onyx p-6 sm:rounded-3xl sm:p-8">
         <div className="flex items-start justify-between gap-4">
@@ -108,7 +109,7 @@ function FeedbackDialog({ reviewUrl, onClose }: { reviewUrl: string; onClose: ()
           </form>
         )}
       </div>
-    </div>
+    </div></Translate>
   );
 }
 

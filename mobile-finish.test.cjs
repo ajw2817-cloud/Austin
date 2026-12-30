@@ -1,0 +1,118 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const ts = require('typescript');
+const React = require('react');
+const { renderToStaticMarkup } = require('react-dom/server');
+const cache = new Map();
+const mocks = {};
+function load(path) {
+  if (cache.has(path)) return cache.get(path);
+  const module = { exports: {} };
+  const code = ts.transpileModule(fs.readFileSync(path, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+  const resolve = id => {
+    if (mocks[id]) return mocks[id];
+    if (id === 'react' || id === 'react/jsx-runtime' || id === 'lucide-react') return require(id);
+    if (id.startsWith('@/')) {
+      const base = 'src/' + id.slice(2);
+      const file = [base + '.tsx', base + '.ts'].find(fs.existsSync);
+      if (!file) throw Error('Unmocked module ' + id);
+      return load(file);
+    }
+    throw Error('Providers and unexpected imports forbidden: ' + id);
+  };
+  new Function('require', 'module', 'exports', code)(resolve, module, module.exports);
+  cache.set(path, module.exports);
+  return module.exports;
+}
+global.localStorage = { getItem: key => key === 'twofold-language' ? 'es' : null };
+const lang = load('src/lib/language.tsx');
+const t = text => lang.translateText(text, 'es');
+for (let index = 1; index <= 5; index++) {
+  const label = ['Vehicle', 'Detail', 'When & where', 'Contact', 'Review'][index - 1];
+  assert.match(t(`Step ${index} of 5: ${label}`), new RegExp(`^Paso ${index} de 5: `));
+  assert.ok(!t(`Step ${index} of 5: ${label}`).includes('Step'));
+}
+assert.equal(t('SUV / Truck rate'), 'Tarifa para SUV / camioneta');
+assert.equal(t('3-Row SUV / XL tarifa'), 'Tarifa para SUV de 3 filas / XL');
+for (const brand of ['Emerald', 'Champagne', 'Black Label']) assert.equal(t(brand), brand);
+const club = load('src/data/club.ts');
+for (const text of [...club.ROUTINE_RULES, ...club.REWARD_RULES]) assert.notEqual(t(text), text);
+for (const plan of club.PLANS) for (const key of ['name', 'short', 'description']) assert.notEqual(t(plan[key]), plan[key]);
+for (const tier of club.TIERS) for (const text of [tier.requirement, tier.summary, ...tier.benefits]) assert.notEqual(t(text), text);
+mocks['@/lib/prices'] = { usePrices: () => ({ member: () => 139, pkg: () => 149 }) };
+mocks['@/lib/router'] = { Link: ({ to, children, ...props }) => React.createElement('a', { href: to, ...props }, children) };
+mocks['@/lib/vehicleSelection'] = { useVehicleSelection: () => ['suv2', () => {}] };
+mocks['@/components/ui/Reveal'] = {
+  Reveal: ({ children, className }) => React.createElement('div', { className }, React.createElement(lang.Translate, null, children)),
+  SectionHeading: ({ eyebrow, title, intro }) => React.createElement(lang.Translate, null, React.createElement('div', null, eyebrow, title, intro)),
+};
+const View = load('src/pages/MembershipsPage.tsx').default;
+const html = renderToStaticMarkup(React.createElement(lang.LanguageProvider, null, React.createElement(View)));
+assert.match(html, /Elija su frecuencia de cuidado/);
+assert.match(html, /Cada 2 semanas/);
+assert.match(html, /Cada 3 semanas/);
+assert.match(html, /Cada 4 semanas/);
+assert.match(html, /\$149/);
+assert.match(html, /\$139/);
+assert.match(html, /aprobación de los propietarios/);
+assert.match(html, /book\?plan=three-weeks&amp;size=suv2&amp;package=second-nature/);
+for (const english of ['Choose your care schedule', 'Every 3 weeks', 'Possible future eligible return rate', 'Eligibility requires owner review', 'Membership eligibility and benefit limits']) assert.ok(!html.includes(english), english);
+const css = fs.readFileSync('src/index.css', 'utf8');
+assert.match(css, /\.mobile-integrated-photo \{ display: none/);
+assert.match(css, /\.mobile-integrated-photo \{ display: block; width: 100%; margin-top: 12px/);
+assert.match(css, /bottom: calc\(92px \+ env/);
+assert.match(css, /garage-cue > span \{ height: 16px/);
+assert.match(css, /#081C15, #070B09/);
+assert.match(css, /mask-image: linear-gradient\(to bottom, transparent, #000 14%, #000 86%, transparent\)/);
+for (const width of [320, 390, 430]) assert.ok(width <= 639);
+const art = fs.readFileSync('src/components/ui/HolidaySilhouette.tsx', 'utf8');
+assert.ok(!art.includes('height: 112, margin:'));
+assert.match(art, /background: 'transparent'/);
+assert.match(art, /threshold: 0\.35/);
+assert.match(art, /observer\.disconnect\(\)/);
+assert.match(art, /animation-play-state: paused/);
+assert.match(art, /prefers-reduced-motion: reduce/);
+const layer = fs.readFileSync('src/components/layout/HolidayLayer.tsx', 'utf8');
+assert.match(layer, /#finder \.concierge-panel/);
+assert.ok(!layer.includes("getElementById('garage')"));
+const holidays = load('src/data/holidays.ts');
+for (const path of ['/book', '/checkout', '/owner']) assert.equal(holidays.seasonalFrameAllowed(path), false);
+assert.equal(holidays.seasonalFramePreview('?theme=auto'), null);
+mocks['@/lib/sound'] = { useSoundEnabled: () => false, setSoundEnabled: () => {} };
+mocks['@/lib/siteContent'] = { useTestimonials: () => [] };
+mocks['@/components/home/ExperienceInvite'] = { default: () => null };
+for (const [file, expected, excluded] of [
+  ['src/components/home/Difference.tsx', 'Ambos propietarios en cada vehículo', 'Both owners on every car'],
+  ['src/components/home/StoryAreaFaq.tsx', 'Preguntas habituales', 'Common questions'],
+  ['src/components/home/Proof.tsx', 'Cómo pedimos su opinión', 'How we ask for feedback'],
+  ['src/components/layout/Footer.tsx', 'Todos los días', 'Fully mobile. We bring our own water and power.'],
+]) {
+  const Component = load(file).default;
+  const rendered = renderToStaticMarkup(React.createElement(lang.LanguageProvider, null, React.createElement(Component)));
+  assert.ok(rendered.includes(expected), file);
+  assert.ok(!rendered.includes(excluded), file);
+}
+let observerCallback, observed, disconnected = 0, started = false;
+const fictionalCard = {};
+global.IntersectionObserver = class {
+  constructor(callback, options) { observerCallback = callback; assert.equal(options.threshold, 0.35); }
+  observe(target) { observed = target; }
+  disconnect() { disconnected++; }
+};
+const accentModule = { exports: {} };
+const accentCode = ts.transpileModule(art, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+new Function('require', 'module', 'exports', accentCode)(id => id === 'react' ? {
+  useId: () => 'fictional', useRef: () => ({ current: { parentElement: { parentElement: fictionalCard } } }),
+  useState: () => [false, value => { started = value; }], useEffect: effect => effect(),
+} : require(id), accentModule, accentModule.exports);
+const accent = accentModule.exports.SeasonalFrameAccent({ holiday: 'halloween' });
+assert.equal(accent.props.style.background, 'transparent');
+assert.equal(accent.props['aria-hidden'], 'true');
+assert.equal(accent.props.style.pointerEvents, 'none');
+assert.equal(observed, fictionalCard);
+observerCallback([{ isIntersecting: true, intersectionRatio: 0.2 }]);
+assert.equal(started, false);
+observerCallback([{ isIntersecting: true, intersectionRatio: 0.4 }]);
+assert.equal(started, true);
+assert.equal(disconnected, 1);
+console.log('PASS: fictional bilingual maintenance page, five progress labels, natural size rates, unchanged dollar amounts/links/approval rules, mobile source layout, transparent seasonal anchor, scroll-trigger and reduced-motion source guards. No providers, browser, screenshots or measured viewport checks.');

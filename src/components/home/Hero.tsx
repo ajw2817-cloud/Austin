@@ -1,6 +1,7 @@
 import { Translate } from '@/lib/language';
 import { ArrowRight, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import { Link } from '@/lib/router';
+import { SCENE_IMAGE } from '@/data/scenes';
 import { PHONE_DISPLAY, PHONE_TEL } from '@/data/catalog';
 
 const PROMISES = ['Price confirmed before we start', 'Own water & power', 'Open daily, 7 AM to 7 PM'];
@@ -39,6 +40,7 @@ export default function Hero() {
               <li key={p} className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-champagne-300" /> {p}</li>
             ))}
           </ul>
+          <img src={SCENE_IMAGE.lakeside} alt="" decoding="async" draggable={false} className="mobile-integrated-photo" />
         </div>
       </div>
       <a

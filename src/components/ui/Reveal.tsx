@@ -1,3 +1,4 @@
+import { Translate } from '@/lib/language';
 import { useEffect, useRef, type ElementType, type ReactNode } from 'react';
 
 interface Props {
@@ -33,7 +34,7 @@ export function Reveal({ children, className = '', delay = 0, as: Tag = 'div', i
 
   return (
     <Tag ref={ref} id={id} className={`reveal ${className}`} style={{ transitionDelay: `${delay}ms` }}>
-      {children}
+      <Translate>{children}</Translate>
     </Tag>
   );
 }

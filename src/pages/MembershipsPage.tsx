@@ -1,3 +1,4 @@
+import { Translate } from '@/lib/language';
 import { CalendarCheck, Clock, Crown, KeyRound, ShieldCheck, Wallet } from 'lucide-react';
 import { REWARD_RULES } from '@/data/club';
 import { FAQ_GROUPS } from '@/data/faq';
@@ -14,7 +15,7 @@ import { Link } from '@/lib/router';
 export default function MembershipsPage() {
   const [size, setSize] = useVehicleSelection();
   return (
-    <>
+    <Translate>
       <PageHero eyebrow="The Twofold Club" title={<>A private club for the <span className="gilded italic">regulars.</span></>} intro="Maintenance is the service. Membership is the relationship. Choose how often we care for your vehicle, then earn benefits through completed qualifying visits.">
         <div className="flex flex-wrap justify-center gap-3">
           <a href="#tiers" className="btn-primary">Compare the three tiers</a>
@@ -76,6 +77,6 @@ export default function MembershipsPage() {
       </section>
       <section className="px-5 py-16 sm:px-8"><div className="mx-auto max-w-3xl"><SectionHeading eyebrow="Good to know" title="Your questions, answered" /><FaqList items={FAQ_GROUPS[3].items} /></div></section>
       <FinalCta title="Begin with a full detail." text="We will confirm the right service, maintenance schedule and membership eligibility together." />
-    </>
+    </Translate>
   );
 }

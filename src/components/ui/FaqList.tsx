@@ -1,3 +1,4 @@
+import { Translate } from '@/lib/language';
 import { useId, useState } from 'react';
 import { Plus } from 'lucide-react';
 import type { FaqItem } from '@/data/faq';
@@ -6,7 +7,7 @@ function Row({ item }: { item: FaqItem }) {
   const [open, setOpen] = useState(false);
   const id = useId();
   return (
-    <div className="border-b border-champagne-300/15">
+    <Translate><div className="border-b border-champagne-300/15">
       <h3>
         <button
           type="button"
@@ -24,7 +25,7 @@ function Row({ item }: { item: FaqItem }) {
           <p className="pb-6 pr-10 text-[16px] text-mist">{item.a}</p>
         </div>
       </div>
-    </div>
+    </div></Translate>
   );
 }
 

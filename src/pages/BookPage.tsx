@@ -301,7 +301,7 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
             </li>
           ))}
         </ol>
-        <p className="mt-3 text-center font-label text-[14px] text-mist sm:hidden">Step {step + 1} of {STEPS.length}: {STEPS[step]}</p>
+        <p className="mt-3 text-center font-label text-[14px] text-mist sm:hidden">{`Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`}</p>
 
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="space-y-4">

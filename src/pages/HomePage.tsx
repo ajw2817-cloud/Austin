@@ -1,3 +1,4 @@
+import { Translate } from '@/lib/language';
 import { useVehicleSelection } from '@/lib/vehicleSelection';
 import Hero from '@/components/home/Hero';
 import RecentlyDetailed from '@/components/home/RecentlyDetailed';
@@ -15,7 +16,7 @@ import FinalCta from '@/components/ui/FinalCta';
 export default function HomePage() {
   const [size, setSize] = useVehicleSelection();
   return (
-    <>
+    <Translate>
       <Hero />
       <div id="garage" role="region" tabIndex={-1} aria-label="Inside the Twofold garage" className="scroll-mt-[76px] outline-none">
         <div data-entrance-threshold className="pointer-events-none relative border-y border-[#dcc6a1]/30 bg-ink/65 px-5 py-4 text-center">
@@ -36,6 +37,6 @@ export default function HomePage() {
         <StoryAreaFaq />
         <FinalCta title="Your driveway. Our standard." />
       </div>
-    </>
+    </Translate>
   );
 }

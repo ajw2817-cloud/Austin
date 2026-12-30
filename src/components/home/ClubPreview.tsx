@@ -1,3 +1,4 @@
+import { Translate } from '@/lib/language';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/lib/router';
 import { getSize } from '@/data/catalog';
@@ -7,7 +8,7 @@ import MemberFeatures from '@/components/club/MemberFeatures';
 
 export default function ClubPreview({ sizeId }: { sizeId: string }) {
   return (
-    <section className="px-5 py-24 sm:px-8 sm:py-32">
+    <Translate><section className="px-5 py-24 sm:px-8 sm:py-32">
       <div className="mx-auto max-w-site">
         <SectionHeading
           eyebrow="The Twofold Club"
@@ -24,6 +25,6 @@ export default function ClubPreview({ sizeId }: { sizeId: string }) {
           <Link to="/garage" className="btn-ghost">Garage preview</Link>
         </div>
       </div>
-    </section>
+    </section></Translate>
   );
 }

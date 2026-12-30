@@ -1,3 +1,4 @@
+import { Translate } from '@/lib/language';
 import { Clock, Droplets, MapPin, MessageSquare, Phone, Volume2, VolumeX } from 'lucide-react';
 import { Link } from '@/lib/router';
 import { PHONE_DISPLAY, PHONE_SMS, PHONE_TEL } from '@/data/catalog';
@@ -40,7 +41,7 @@ const COLUMNS = [
 
 export default function Footer() {
   return (
-    <footer className="relative z-10 border-t border-champagne-300/15 bg-ink/95 pb-24 sm:pb-0">
+    <Translate><footer className="relative z-10 border-t border-champagne-300/15 bg-ink/95 pb-24 sm:pb-0">
       <div className="mx-auto max-w-site px-6 py-16 sm:px-8">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_2fr]">
           <div>
@@ -91,7 +92,7 @@ export default function Footer() {
           </nav>
         </div>
       </div>
-    </footer>
+    </footer></Translate>
   );
 }
 
@@ -99,7 +100,7 @@ function SoundToggle() {
   const on = useSoundEnabled();
   const Icon = on ? Volume2 : VolumeX;
   return (
-    <button
+    <Translate><button
       type="button"
       role="switch"
       aria-checked={on}
@@ -107,6 +108,6 @@ function SoundToggle() {
       className="inline-flex items-center gap-1.5 transition-colors hover:text-ivory"
     >
       <Icon className="h-4 w-4" strokeWidth={1.5} /> Sound {on ? 'on' : 'off'}
-    </button>
+    </button></Translate>
   );
 }

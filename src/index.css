@@ -213,7 +213,7 @@
     letter-spacing: 0.04em;
   }
 
-  .collection-tabs { scrollbar-width: none; }
+  .collection-tabs { scrollbar-width: none; mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); }
   .collection-tabs::-webkit-scrollbar { display: none; }
   .collection-tabs:focus-within { scroll-behavior: auto; }
   @media (max-width: 639px) {
@@ -616,6 +616,7 @@ a:hover > .logo-hat { transform: rotate(-14deg) translateY(-2px); }
 .process-inspected { color: #F4E5BC; border-color: #B49A68; background: #30291B; }
 .is-visible .process-mark { animation: process-arrive 320ms ease-out both; }
 @keyframes process-arrive { from { opacity: 0.3; } to { opacity: 1; } }
+.mobile-integrated-photo { display: none; }
 @media (max-width: 639px) {
   .mobile-hero {
     min-height: 100svh;
@@ -635,9 +636,13 @@ a:hover > .logo-hat { transform: rotate(-14deg) translateY(-2px); }
   .mobile-hero .hero-phone svg { display: none; }
   .mobile-hero .hero-trust { display: grid; margin-top: 8px; padding-top: 8px; gap: 4px; font-size: 11px; line-height: 1.5; }
   .mobile-hero > div > div > p:first-child { padding: 4px; font-size: 10px; letter-spacing: 0.08em; }
-  .mobile-hero .garage-cue { bottom: calc(77px + env(safe-area-inset-bottom, 0px)); max-width: calc(100% - 40px); white-space: nowrap; letter-spacing: 0.12em; gap: 4px; }
-  .mobile-hero .garage-cue > span { height: 8px; }
-  .hero-driveway-photo { position: absolute; bottom: calc(130px + env(safe-area-inset-bottom, 0px)); height: clamp(72px, calc(100svh - 580px), 232px); object-fit: contain; object-position: center; }
+  .mobile-hero .garage-cue { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); max-width: calc(100% - 40px); white-space: nowrap; letter-spacing: 0.12em; gap: 4px; }
+  .mobile-hero .garage-cue > span { height: 16px; }
+  .mobile-hero .hero-trust { padding-bottom: 12px; }
+  .hero-mobile-backdrop { background: linear-gradient(180deg, #081C15, #070B09); }
+  .hero-mobile-backdrop > .hero-desktop-wash { display: none; }
+  .hero-driveway-photo { display: none; }
+  .mobile-integrated-photo { display: block; width: 100%; margin-top: 12px; height: clamp(72px, calc(100svh - 606px), 206px); object-fit: contain; object-position: center; mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent); -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent); }
 }
 @media (min-width: 1024px) {
   .mobile-hero { align-items: flex-start; padding-top: 112px; }

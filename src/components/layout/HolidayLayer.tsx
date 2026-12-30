@@ -105,17 +105,18 @@ export default function HolidayLayer({ holiday, previewing, atmosphere = false }
 
   useEffect(() => {
     if (!frameTheme) { setFrame(null); return; }
-    const target = document.getElementById('finder') ?? document.getElementById('garage');
+    const target = document.querySelector<HTMLElement>('#finder .concierge-panel');
     if (!target) return;
     const edge = document.createElement('div');
     edge.setAttribute('aria-hidden', 'true');
     edge.style.pointerEvents = 'none';
-    edge.style.gridColumn = '1 / -1';
-    edge.style.position = 'relative';
-    edge.style.isolation = 'isolate';
+    edge.style.position = 'absolute';
+    edge.style.inset = '0';
+    const previousPosition = target.style.position;
+    target.style.position = 'relative';
     target.appendChild(edge);
     setFrame(edge);
-    return () => { edge.remove(); };
+    return () => { edge.remove(); target.style.position = previousPosition; };
   }, [frameTheme, path]);
 
   useEffect(() => {
