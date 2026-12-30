@@ -124,7 +124,7 @@ export default function DetailFinder({ sizeId }: { sizeId: string }) {
           )}
 
           {result && (
-            <div className="finder-step relative rounded-2xl border border-[#dcc6a1]/40 bg-[linear-gradient(135deg,rgba(18,48,36,0.96),rgba(6,19,14,0.98))] p-5 shadow-[inset_0_1px_0_rgba(244,232,209,0.16),0_24px_48px_-32px_rgba(0,0,0,0.85)] sm:p-8">
+            <div className="reading-panel finder-step relative rounded-2xl border border-[#dcc6a1]/40 p-5 shadow-[inset_0_1px_0_rgba(244,232,209,0.16),0_24px_48px_-32px_rgba(0,0,0,0.85)] sm:p-8">
               <span aria-hidden className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#f4e8d1]/65 to-transparent" />
               <p className="eyebrow">We recommend</p>
               <h3 className="mt-3 text-[28px] font-medium leading-[1.2] text-ivory sm:text-[34px]">{result.name}</h3>

@@ -10,6 +10,7 @@ export default function GarageEntrance({ openingRef }: { openingRef?: RefObject<
         <img src={SCENE_IMAGE.lakeside} alt="" decoding="async" draggable={false} onError={() => setFailed(true)} className="h-full w-full object-cover object-[60%_center] md:object-center" />
         <div className="absolute inset-0 bg-gradient-to-r from-ink/70 via-ink/25 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/50 via-transparent to-ink/10" />
+        <div className="showroom-light-reveal" />
       </div>
     </div>
   );

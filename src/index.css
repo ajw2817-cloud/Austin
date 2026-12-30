@@ -106,8 +106,9 @@
     inset: 0;
     background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.55) 50%, transparent 70%);
     transform: translateX(-120%);
-    transition: transform 0.8s ease;
+    transition: transform 220ms ease-out;
   }
+  .btn-primary:focus-visible::after,
   .btn-primary:hover::after {
     transform: translateX(120%);
   }
@@ -373,7 +374,7 @@
   mix-blend-mode: soft-light;
 }
 
-.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.reveal { opacity: 0; transform: translateY(12px); transition: opacity 320ms ease-out, transform 320ms ease-out; }
 .reveal.is-visible { opacity: 1; transform: none; }
 
 @keyframes marquee {
@@ -583,6 +584,27 @@ a:hover > .logo-hat { transform: rotate(-14deg) translateY(-2px); }
   .mobile-hero .garage-cue { position: static; transform: none; align-self: center; margin-top: 16px; max-width: 100%; letter-spacing: 0.18em; }
   .mobile-hero .garage-cue > span { height: 16px; }
 }
+.reading-panel {
+  background: linear-gradient(135deg, #F7F3EA, #EFE8DA) !important;
+  color: #0B1A14;
+  border: 1px solid #B99A70 !important;
+  text-shadow: none;
+}
+.reading-panel :is(p, li, dt, dd, span, summary, h3) { color: #0B1A14; text-shadow: none; }
+.reading-panel :is(.text-mist, .text-mist\/80, .text-mist\/70) { color: #33443C; }
+.reading-panel .text-success-300 { color: #216044; }
+.reading-panel .text-warning-300 { color: #744417; }
+.reading-panel .gilded { background: none; color: #0B1A14; }
+.reading-panel .hairline { background: #B99A70; }
+.pkg-card { transition-duration: 220ms; }
+.showroom-light-reveal { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(125deg, rgba(244,232,209,.12), transparent 55%), radial-gradient(ellipse at 50% 95%, rgba(244,232,209,.1), transparent 45%); animation: showroom-light 1.85s cubic-bezier(.22,1,.36,1) both; }
+@keyframes showroom-light { 0%, 100% { opacity: 0; } 45% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .showroom-light-reveal { display: none; }
+  .reveal { opacity: 1; transform: none; }
+  .anim-fade-up { opacity: 1; transform: none; }
+  .pkg-card:hover, .concierge-choice:hover { transform: none; }
+}
 .platform-arrival h1 { text-shadow: 0 4px 32px rgba(0,0,0,.45); }
 .concierge-panel { border: 1px solid rgba(235,212,154,.3); background: linear-gradient(125deg, rgba(235,212,154,.05), transparent 32%), linear-gradient(135deg, rgba(9,20,17,.82), rgba(6,11,10,.92)); box-shadow: inset 0 1px 0 rgba(255,246,218,.08), 0 24px 64px -40px rgba(0,0,0,.8); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 .concierge-panel .text-ivory, .concierge-panel .text-mist { color: #F6F1E7; }
@@ -608,9 +630,10 @@ a:hover > .logo-hat { transform: rotate(-14deg) translateY(-2px); }
   .btn-primary, .satin-book, .concierge-panel, .pkg-card-black { animation: none !important; transition: none !important; }
   .pkg-card-black:hover { transform: none; }
   *, *::before, *::after {
-    animation-duration: 0.01ms !important;
+    animation: none !important;
+    animation-duration: 0s !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition: none !important;
   }
   .reveal { opacity: 1; transform: none; }
 }

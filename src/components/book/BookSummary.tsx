@@ -109,7 +109,7 @@ export function EstimatePanel({ draft }: { draft: BookingDraft }) {
   const prices = usePrices();
   const service = getService(draft.packageId);
   return (
-    <aside aria-label="Your estimate" className="rounded-2xl border border-champagne-300/25 bg-[#081b14]/95 p-6">
+    <aside aria-label="Your estimate" className="reading-panel rounded-2xl border border-champagne-300/25 p-6">
       <p className="eyebrow">Your estimate</p>
       <p className="mt-3 text-ivory">{getSize(draft.sizeId).label}</p>
       {service && <p className="mt-2 font-display text-[32px] text-ivory">{money(draftEstimate(draft, prices).total)} <span className="font-label text-[13px] text-mist">before tax</span></p>}
@@ -151,7 +151,7 @@ export function MobileEstimate({ draft }: { draft: BookingDraft }) {
         </button>
         <div id={id} hidden={!open}>
           <div>
-            <div className="border-t border-champagne-300/15 px-5 pb-5">
+            <div className="reading-panel border-t border-champagne-300/15 px-5 pb-5">
               <EstimateBreakdown draft={draft} />
               <RoutineCareRates draft={draft} />
               <p className="mt-5 text-[13px] text-mist/80">Nothing is charged when you send a request.</p>

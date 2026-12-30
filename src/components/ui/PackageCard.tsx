@@ -135,7 +135,7 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
             className={`grid transition-[grid-template-rows,opacity] duration-[180ms] ease-out ${open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
           >
             <div className="overflow-hidden">
-              <div className="pb-6">
+              <div className="reading-panel rounded-2xl p-4 sm:p-6">
                 <p className="mb-4 flex items-center gap-2 text-[14px] text-mist"><Users className="h-4 w-4 text-champagne-200" />2 detailers · {service.hasInterior && service.hasExterior ? 'Inside & out' : service.hasInterior ? 'Interior care' : 'Exterior care'}</p>
                 <p className="mb-4 text-[14px] italic text-mist">{service.difference}</p>
                 {skin && <p className="mb-4 text-[14px] text-mist">{service.subtitle}</p>}
