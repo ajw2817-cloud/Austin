@@ -94,7 +94,7 @@ export default function Header({ path }: { path: string }) {
   return (
     <Translate>
     <header
-      className={`fixed inset-x-0 top-0 z-50 border-b bg-ink transition-[box-shadow,border-color] duration-500 ${
+      className={`${path === '/' ? 'homepage-header' : ''} fixed inset-x-0 top-0 z-50 border-b bg-ink transition-[box-shadow,border-color] duration-500 ${
         scrolled || open ? 'border-champagne-300/20 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)]' : 'border-champagne-300/10'
       }`}
     >

@@ -25,6 +25,11 @@ export default function HomePage() {
           <span aria-hidden className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(244,232,209,0.09), transparent 65%)' }} />
           <p className="relative font-label text-[11px] uppercase tracking-[0.24em] text-[#f4e8d1]">THE TWOFOLD SHOWROOM</p>
         </div>
+        <ul className="mx-auto flex max-w-site flex-wrap justify-center gap-x-6 gap-y-2 px-5 py-4 text-center font-label text-[12px] leading-relaxed text-mist">
+          <li>Price confirmed before we start</li>
+          <li>Own water &amp; power</li>
+          <li>Open daily, 7 AM to 7 PM</li>
+        </ul>
         <RecentlyDetailed />
         <Difference />
         <DetailFinder sizeId={size} />

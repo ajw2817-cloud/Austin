@@ -1,4 +1,5 @@
 export const SPANISH_UI: Record<string, string> = {
+  'Join Twofold Club': 'Únase al Twofold Club',
   'Two sets of eyes.': 'Dos miradas.', 'One standard.': 'Un solo estándar.',
   'Mobile detailing · Lakeland & Polk County': 'Detallado a domicilio · Lakeland y Polk County',
   'Showroom-level care, inside and out, brought to your driveway.': 'Cuidado de exhibición, por dentro y por fuera, en su entrada.',
