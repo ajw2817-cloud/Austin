@@ -60,7 +60,9 @@ for (const english of ['Choose your care schedule', 'Every 3 weeks', 'Possible f
 const css = fs.readFileSync('src/index.css', 'utf8');
 assert.match(css, /\.mobile-integrated-photo \{ display: none/);
 assert.match(css, /\.mobile-integrated-photo \{ display: block; width: 100%; margin-top: 12px/);
-assert.match(css, /bottom: calc\(92px \+ env/);
+assert.match(css, /\.mobile-hero \.garage-cue \{[^}]*position: static;[^}]*min-height: 44px;/);
+assert.match(css, /scroll-margin-bottom: var\(--garage-reserve\)/);
+assert.match(css, /height: min\(var\(--garage-photo-limit, 206px\), clamp\(72px,/);
 assert.match(css, /garage-cue > span \{ height: 16px/);
 assert.match(css, /#081C15, #070B09/);
 assert.match(css, /mask-image: linear-gradient\(to bottom, transparent, #000 14%, #000 86%, transparent\)/);

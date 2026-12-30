@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef } from 'react';
+import { observeGarageCue } from '@/lib/garageCue';
 import { Translate } from '@/lib/language';
 import { ArrowRight, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import { Link } from '@/lib/router';
@@ -7,9 +9,14 @@ import { PHONE_DISPLAY, PHONE_TEL } from '@/data/catalog';
 const PROMISES = ['Price confirmed before we start', 'Own water & power', 'Open daily, 7 AM to 7 PM'];
 
 export default function Hero() {
+  const hero = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (hero.current) return observeGarageCue(hero.current);
+  }, []);
+
   return (
     <Translate>
-    <section className="platform-arrival mobile-hero relative flex min-h-[100svh] items-center overflow-hidden px-5 pb-28 pt-32 sm:px-8">
+    <section ref={hero} className="platform-arrival mobile-hero relative flex min-h-[100svh] items-center overflow-hidden px-5 pb-28 pt-32 sm:px-8">
       <div className="mx-auto w-full max-w-site">
         <div className="hero-copy max-w-3xl lg:max-w-[560px]">
           <p className="anim-fade-up inline-flex items-center gap-2 border-l border-champagne-300/60 bg-ink/30 px-4 py-2 font-label text-[13px] uppercase tracking-[0.22em] text-champagne-200 backdrop-blur" style={{ animationDelay: '0.3s' }}>
