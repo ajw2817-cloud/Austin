@@ -21,7 +21,7 @@ export default function Hero() {
               Two sets of eyes.<br /><span className="italic text-champagne-200">One standard.</span>
             </h1>
             <p className="hero-subtitle mt-6 max-w-xl text-[17px] leading-relaxed text-ivory/90">Showroom-level care, inside and out, brought to your driveway.</p>
-            <img src={SCENE_IMAGE.sunset} alt="" decoding="async" draggable={false} className="mobile-integrated-photo" />
+            <img src={SCENE_IMAGE.lakeside} alt="" decoding="async" draggable={false} className="mobile-integrated-photo" />
             <div className="hero-actions mt-8 flex flex-col items-start gap-2">
               <Link to="/book" className="btn-primary !min-h-[52px] !px-9 !text-[16px]">Book Now</Link>
               <a href={PHONE_TEL} className="hero-phone inline-flex min-h-11 items-center text-sm text-ivory underline decoration-champagne-300/40 underline-offset-4">{PHONE_DISPLAY}</a>

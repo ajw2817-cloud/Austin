@@ -69,7 +69,10 @@ assert.match(css, /mask-image: linear-gradient\(to bottom, transparent, #000 14%
 for (const width of [320, 390, 430]) assert.ok(width <= 639);
 const heroSource = fs.readFileSync('src/components/home/Hero.tsx', 'utf8');
 assert.ok(heroSource.indexOf('className="mobile-integrated-photo"') < heroSource.indexOf('className="hero-actions'));
-assert.match(heroSource, /src=\{SCENE_IMAGE.sunset\}/);
+assert.match(heroSource, /src=\{SCENE_IMAGE.lakeside\}/);
+assert.match(css, /\.homepage-first-pass \.hero-actions \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+assert.match(css, /\.homepage-first-pass \.hero-phone, \.homepage-first-pass \.hero-club \{[^}]*font-size: 14px;[^}]*white-space: normal; overflow-wrap: anywhere;/);
+assert.match(css, /@media \(max-height: 710px\) \{\s*\.homepage-first-pass h1 \{ margin-top: 8px; \}\s*\.homepage-first-pass \.hero-subtitle \{ margin-top: 8px; \}\s*\.homepage-first-pass \.mobile-integrated-photo \{ margin-top: 16px; \}\s*\.homepage-first-pass \.hero-actions \{ margin-top: 16px; \}/);
 assert.match(heroSource, /href="#garage"/);
 assert.ok(!heroSource.includes('anim-fade-up'));
 assert.match(heroSource, /to="\/book"/);
