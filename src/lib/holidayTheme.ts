@@ -37,6 +37,8 @@ export function withCopy(holiday: Holiday | null, copy: HolidayCopyMap): Holiday
 }
 
 export function useHolidayTheme(search: string): HolidayTheme {
+  const path = window.location.pathname;
+  const excluded = path === '/book' || path === '/checkout' || path === '/owner';
   const [siteMode, setSiteMode] = useState<HolidayMode>('auto');
   const [copy, setCopy] = useState<HolidayCopyMap>({});
   const [theme, setTheme] = useState<HolidayTheme>({ holiday: null, previewing: false });
@@ -56,12 +58,12 @@ export function useHolidayTheme(search: string): HolidayTheme {
     else setTheme({ holiday: withCopy(resolveHoliday(siteMode, now), copy), previewing: false });
   }, [search, siteMode, copy]);
 
-  const activeId = theme.holiday?.id;
+  const activeId = excluded ? undefined : theme.holiday?.id;
   useEffect(() => {
     const root = document.documentElement;
     if (activeId) root.dataset.holiday = activeId;
     else delete root.dataset.holiday;
   }, [activeId]);
 
-  return theme;
+  return excluded ? { holiday: null, previewing: false } : theme;
 }

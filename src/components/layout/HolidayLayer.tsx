@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronDown, ChevronUp, Leaf } from 'lucide-react';
 import { Link, navigate } from '@/lib/router';
-import { HOLIDAYS, type Holiday, type Particle } from '@/data/holidays';
+import { HOLIDAYS, seasonalFrameAllowed, seasonalFramePreview, type Holiday, type Particle } from '@/data/holidays';
 import { playSoft, playThemeSwitch } from '@/lib/sound';
 import HolidayCountdown from '@/components/layout/HolidayCountdown';
-import HolidaySilhouette from '@/components/ui/HolidaySilhouette';
+import HolidaySilhouette, { SeasonalFrameAccent } from '@/components/ui/HolidaySilhouette';
 
 const COUNT: Record<Particle, number> = { snow: 14, leaves: 8, embers: 2, petals: 8 };
 const LEAF_TONES = ['#C98A4A', '#D8B272', '#A8683C', '#C9AE80'];
@@ -98,6 +99,22 @@ export default function HolidayLayer({ holiday, previewing, atmosphere = false }
   const [shown, setShown] = useState(false);
   const [collapsed, setCollapsed] = useState(() => sessionStorage.getItem(COLLAPSE_KEY) !== '0');
   const holidayId = holiday?.id;
+  const path = window.location.pathname;
+  const frameTheme = seasonalFrameAllowed(path) ? seasonalFramePreview(window.location.search) : null;
+  const [frame, setFrame] = useState<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!frameTheme) { setFrame(null); return; }
+    const target = document.getElementById('finder') ?? document.getElementById('garage');
+    if (!target) return;
+    const edge = document.createElement('div');
+    edge.setAttribute('aria-hidden', 'true');
+    edge.style.pointerEvents = 'none';
+    edge.style.gridColumn = '1 / -1';
+    target.appendChild(edge);
+    setFrame(edge);
+    return () => { edge.remove(); };
+  }, [frameTheme, path]);
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -131,11 +148,12 @@ export default function HolidayLayer({ holiday, previewing, atmosphere = false }
     playSoft();
   };
 
-  if (!holiday && !previewing) return null;
+  if (!seasonalFrameAllowed(path) || (!holiday && !previewing)) return null;
   const Icon = holiday?.icon;
 
   return (
     <>
+      {frame && frameTheme && createPortal(<SeasonalFrameAccent key={frameTheme} holiday={frameTheme} />, frame)}
       {holiday && atmosphere && moving && <div data-season-paused={!visible || undefined}><Particles kind={holiday.particle} /></div>}
 
       {holiday && shown && Icon && (

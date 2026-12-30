@@ -100,6 +100,15 @@ export function isHolidayId(value: string): value is HolidayId {
 
 export type HolidayMode = 'auto' | 'off' | HolidayId;
 
+export function seasonalFrameAllowed(path: string) {
+  return path === '/' || path === '/services' || path === '/memberships' || path.startsWith('/services/');
+}
+
+export function seasonalFramePreview(search: string): HolidayId | null {
+  const value = new URLSearchParams(search).get('theme');
+  return value && isHolidayId(value) ? value : null;
+}
+
 function holidayDay(id: HolidayId, year: number): Date {
   if (id === 'halloween') return new Date(year, 9, 31);
   if (id === 'thanksgiving') return thanksgiving(year);
