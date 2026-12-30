@@ -1,3 +1,4 @@
+import { Translate } from '@/lib/language';
 import { radioKeyboard } from '@/components/book/radioKeyboard';
 import { Check, ClipboardCheck, Sparkles } from 'lucide-react';
 import { ADDONS, BUNDLES, VEHICLE_SIZES, getService, selectableAddons } from '@/data/catalog';
@@ -21,6 +22,7 @@ export function VehicleStep({ draft, update, errors }: StepProps) {
     update({ conditionFlags: draft.conditionFlags.includes(id) ? draft.conditionFlags.filter((f) => f !== id) : [...draft.conditionFlags, id] });
 
   return (
+    <Translate>
     <div>
       <StepTitle title="Tell us about your vehicle" text="This helps us bring the right products and give you an accurate price." />
       <VehiclePicker draft={draft} update={update} errors={errors} />
@@ -79,11 +81,13 @@ export function VehicleStep({ draft, update, errors }: StepProps) {
       </fieldset>
       {needsAssessment(draft) && <AssessmentNote />}
     </div>
+    </Translate>
   );
 }
 
 export function AssessmentNote() {
   return (
+    <Translate>
     <div className="mt-5 flex gap-3 rounded-xl border border-warning-500/25 bg-warning-500/10 p-4 text-[15px] text-warning-300">
       <ClipboardCheck className="mt-0.5 h-5 w-5 shrink-0" />
       <p>
@@ -91,6 +95,7 @@ export function AssessmentNote() {
         Standard prices apply to vehicles in typical condition. We will review your notes and send an itemized quote for your approval before confirming your appointment. Nothing is added without your approval.
       </p>
     </div>
+    </Translate>
   );
 }
 
@@ -113,6 +118,7 @@ export function DetailStep({ draft, update, errors }: StepProps) {
   };
 
   return (
+    <Translate>
     <div>
       <StepTitle title="Choose your detail" text="Start with what your vehicle needs, then pick the package. Tap one to see exactly what is included." />
       {plan && (
@@ -207,5 +213,6 @@ export function DetailStep({ draft, update, errors }: StepProps) {
         </Field>
       </div>
     </div>
+    </Translate>
   );
 }

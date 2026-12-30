@@ -89,7 +89,7 @@ for (const size of VEHICLE_SIZES) {
   }
   let chosen;
   const selector=SizeSelector({value:size.id,onChange:value=>{chosen=value;}});
-  const buttons=selector.props.children;
+  const buttons=selector.props.children.props.children;
   const button=buttons.find(b=>b.props['aria-checked']);
   assert.equal(button.key,size.id); button.props.onClick(); assert.equal(chosen,size.id);
   assertions += 9;
@@ -114,7 +114,7 @@ const CollectionEntry = load('src/components/home/Collections.tsx').default;
 const useState = React.useState;
 try {
   for (const size of VEHICLE_SIZES) {
-    const compact = SizeSelector({value:size.id,onChange:()=>{},compact:true});
+    const compact = SizeSelector({value:size.id,onChange:()=>{},compact:true}).props.children;
     assert.match(compact.props.className,/grid-cols-2/);
     for (const button of compact.props.children) assert.ok(button.props['aria-label'].includes(VEHICLE_SIZES.find(s=>s.id===button.key).label));
     for (const collection of COLLECTIONS) for (let index=0;index<collection.choices.length;index++) {

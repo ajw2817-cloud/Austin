@@ -1,3 +1,4 @@
+import { Translate } from '@/lib/language';
 import { useState } from 'react';
 import { Car, Clock3, PawPrint, RefreshCw, Trophy, Users, type LucideIcon } from 'lucide-react';
 import { COLLECTIONS, type Collection } from '@/data/collections';
@@ -25,6 +26,7 @@ export default function Collections({ size, onSizeChange }: { size: string; onSi
   };
 
   return (
+    <Translate>
     <section id="collections" className="collection-entry scroll-mt-20 px-5 pb-16 pt-4 sm:px-8 sm:pb-24 sm:pt-8">
       <div className="mx-auto max-w-site">
         <Reveal className="mb-3 sm:mb-6">
@@ -93,5 +95,6 @@ export default function Collections({ size, onSizeChange }: { size: string; onSi
         </div>
       </div>
     </section>
+    </Translate>
   );
 }

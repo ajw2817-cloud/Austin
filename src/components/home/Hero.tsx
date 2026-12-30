@@ -1,3 +1,4 @@
+import { Translate } from '@/lib/language';
 import { ArrowRight, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import { Link } from '@/lib/router';
 import { PHONE_DISPLAY, PHONE_TEL } from '@/data/catalog';
@@ -6,6 +7,7 @@ const PROMISES = ['Price confirmed before we start', 'Own water & power', 'Open 
 
 export default function Hero() {
   return (
+    <Translate>
     <section className="platform-arrival mobile-hero relative flex min-h-[100svh] items-center overflow-hidden px-5 pb-28 pt-32 sm:px-8">
       <div className="mx-auto w-full max-w-site">
         <div className="hero-copy max-w-3xl lg:max-w-[560px]">
@@ -49,5 +51,6 @@ export default function Hero() {
         </span>
       </a>
     </section>
+    </Translate>
   );
 }

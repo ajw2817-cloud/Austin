@@ -1,3 +1,4 @@
+import { Translate, translateText, useLanguage } from '@/lib/language';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { CheckCircle2, ChevronDown, MessageSquare, Pencil, Phone } from 'lucide-react';
 import { getAddon, getService, getSize, PHONE_DISPLAY, PHONE_SMS, PHONE_TEL } from '@/data/catalog';
@@ -16,6 +17,7 @@ const draftPlan = (d: BookingDraft) => PLANS.find((p) => p.id === d.planId);
 
 function Row({ label, value, tone = 'text-ivory', sub }: { label: string; value: string; tone?: string; sub?: string }) {
   return (
+    <Translate>
     <li className="flex justify-between gap-4">
       <span className="text-mist">
         {label}
@@ -23,15 +25,18 @@ function Row({ label, value, tone = 'text-ivory', sub }: { label: string; value:
       </span>
       <span className={`shrink-0 tabular-nums ${tone}`}>{value}</span>
     </li>
+    </Translate>
   );
 }
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
+    <Translate>
     <div className="mt-5">
       <p className="mb-2 font-label text-[11px] uppercase tracking-[0.2em] text-champagne-300/80">{title}</p>
       <ul className="space-y-2 text-[15px]">{children}</ul>
     </div>
+    </Translate>
   );
 }
 
@@ -43,10 +48,11 @@ function EstimateBreakdown({ draft }: { draft: BookingDraft }) {
   const size = getSize(draft.sizeId);
 
   if (!service) {
-    return <p className="mt-4 text-[15px] text-mist">Choose a detail to see your itemized price. Every price is confirmed with you before work begins.</p>;
+    return <Translate><p className="mt-4 text-[15px] text-mist">Choose a detail to see your itemized price. Every price is confirmed with you before work begins.</p></Translate>;
   }
 
   return (
+    <Translate>
     <div aria-live="polite">
       <p className="mt-3 font-display text-[22px] text-ivory">{service.name.replace('TWOFOLD ', '')}</p>
       <p className="text-[14px] text-mist">{size.label}</p>
@@ -90,6 +96,7 @@ function EstimateBreakdown({ draft }: { draft: BookingDraft }) {
       {assess && <p className="mt-4 rounded-xl bg-warning-500/10 p-3 text-[14px] text-warning-300"><span className="font-label text-ivory">Additional assessment required.</span> We send an itemized quote for your approval before confirming.</p>}
 
     </div>
+    </Translate>
   );
 }
 
@@ -98,10 +105,12 @@ function RoutineCareRates({ draft }: { draft: BookingDraft }) {
   const plan = draftPlan(draft);
   if (!plan) return null;
   return (
+    <Translate>
     <p className="mt-4 text-[14px] leading-relaxed text-mist">
       <span className="block">Routine Care standard: {money(prices.pkg('second-nature', draft.sizeId))}/visit before tax · {plan.short.toLowerCase()}.</span>
       <span className="block">Possible future eligible return rate: {money(prices.member(draft.sizeId))}/visit before tax, subject to owner approval and existing eligibility rules. Future visits are not part of this estimate.</span>
     </p>
+    </Translate>
   );
 }
 
@@ -109,6 +118,7 @@ export function EstimatePanel({ draft }: { draft: BookingDraft }) {
   const prices = usePrices();
   const service = getService(draft.packageId);
   return (
+    <Translate>
     <aside aria-label="Your estimate" className="reading-panel rounded-2xl border border-champagne-300/25 p-6">
       <p className="eyebrow">Your estimate</p>
       <p className="mt-3 text-ivory">{getSize(draft.sizeId).label}</p>
@@ -120,6 +130,7 @@ export function EstimatePanel({ draft }: { draft: BookingDraft }) {
       </details>
       <p className="mt-4 text-[13px] text-mist">Nothing is charged when you send a request.</p>
     </aside>
+    </Translate>
   );
 }
 
@@ -137,6 +148,7 @@ export function MobileEstimate({ draft }: { draft: BookingDraft }) {
   const est = draftEstimate(draft, prices);
 
   return (
+    <Translate>
     <div ref={root} className={`scroll-mt-[84px] lg:hidden ${open ? 'relative' : 'sticky top-[84px] z-30'}`}>
       <div className="surface surface-solid overflow-hidden shadow-[0_20px_40px_-20px_rgba(0,0,0,0.8)]">
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls={id} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left">
@@ -160,27 +172,31 @@ export function MobileEstimate({ draft }: { draft: BookingDraft }) {
         </div>
       </div>
     </div>
+    </Translate>
   );
 }
 
 export function ReviewStep({ draft, goTo }: { draft: BookingDraft; goTo: (step: number) => void }) {
+  const { language } = useLanguage();
+  const t = (text: string) => translateText(text, language);
   const service = getService(draft.packageId);
   const slot = TIME_WINDOWS.find((w) => w.id === draft.preferredWindow);
-  const date = draft.preferredDate ? new Date(`${draft.preferredDate}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '';
+  const date = draft.preferredDate ? new Date(`${draft.preferredDate}T12:00:00`).toLocaleDateString(language === 'es' ? 'es-US' : 'en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '';
   const prices = usePrices();
   const est = draftEstimate(draft, prices);
-  const extras = [...est.paidAddonIds, ...est.quoteAddonIds].map((id) => getAddon(id)?.name).filter(Boolean);
-  const flags = CONDITION_FLAGS.filter((f) => draft.conditionFlags.includes(f.id)).map((f) => f.label.toLowerCase());
+  const extras = [...est.paidAddonIds, ...est.quoteAddonIds].map((id) => t(getAddon(id)?.name ?? id)).filter(Boolean);
+  const flags = CONDITION_FLAGS.filter((f) => draft.conditionFlags.includes(f.id)).map((f) => t(f.label).toLowerCase());
   const plan = draftPlan(draft);
 
   const sections = [
-    { title: 'Vehicle', step: 0, lines: [`${draft.vehicleYear} ${draft.vehicleMake} ${draft.vehicleModel}`, `${getSize(draft.sizeId).label}, ${draft.condition} condition${draft.specialMaterials ? ', delicate finishes noted' : ''}`, flags.length ? `Noted: ${flags.join(', ')}` : ''] },
-    { title: 'Detail', step: 1, lines: [service?.name ?? '', extras.length ? `Enhancements: ${extras.join(', ')}` : 'No enhancements', plan ? `Routine Care interest: ${plan.short.toLowerCase()}, planned together after this visit` : '', draft.concerns ? `Notes: ${draft.concerns}` : ''] },
-    { title: 'When & where', step: 2, lines: [`${date}, ${slot?.label.toLowerCase()} (${slot?.time})`, `${draft.addressLine}, ${draft.city} ${draft.zip}`, draft.accessNotes ? `Access: ${draft.accessNotes}` : ''] },
-    { title: 'Contact', step: 3, lines: [draft.name, draft.phone, draft.email, `Prefers: ${draft.contactPreference}`, draft.referredBy ? `Referred by: ${draft.referredBy}` : ''] },
+    { title: 'Vehicle', step: 0, lines: [`${draft.vehicleYear} ${draft.vehicleMake} ${draft.vehicleModel}`, `${t(getSize(draft.sizeId).label)}, ${t('condition')}: ${t(draft.condition)}${draft.specialMaterials ? t(', delicate finishes noted') : ''}`, flags.length ? `${t('Noted:')} ${flags.join(', ')}` : ''] },
+    { title: 'Detail', step: 1, lines: [service?.name ?? '', extras.length ? `${t('Enhancements:')} ${extras.join(', ')}` : t('No enhancements'), plan ? `${t('Routine Care interest:')} ${t(plan.short).toLowerCase()}${t(', planned together after this visit')}` : '', draft.concerns ? `${t('Notes:')} ${draft.concerns}` : ''] },
+    { title: 'When & where', step: 2, lines: [`${date}, ${t(slot?.label ?? '').toLowerCase()} (${t(slot?.time ?? '')})`, `${draft.addressLine}, ${draft.city} ${draft.zip}`, draft.accessNotes ? `${t('Access:')} ${draft.accessNotes}` : ''] },
+    { title: 'Contact', step: 3, lines: [draft.name, draft.phone, draft.email, `${t('Prefers:')} ${t(draft.contactPreference)}`, draft.referredBy ? `${t('Referred by:')} ${draft.referredBy}` : ''] },
   ];
 
   return (
+    <Translate>
     <div>
       <h2 className="mb-2 text-[30px] font-medium text-ivory sm:text-[34px]">Review your request</h2>
       <p className="mb-8 text-[16px] text-mist">Check the details below. This is a booking request, not a confirmed appointment. We confirm your price and exact time before anything is booked.</p>
@@ -195,27 +211,29 @@ export function ReviewStep({ draft, goTo }: { draft: BookingDraft; goTo: (step: 
             </div>
             <div className="mt-3 space-y-1 text-[16px] text-ivory">
               {s.lines.filter(Boolean).map((l) => (
-                <p key={l} className="break-words">{l}</p>
+                <p key={l} translate="no" className="break-words">{l}</p>
               ))}
             </div>
           </div>
         ))}
       </div>
     </div>
+    </Translate>
   );
 }
 
 export function Confirmation({ reference, name, assessment }: { reference: string; name: string; assessment: boolean }) {
   return (
+    <Translate>
     <div role="status" className="surface surface-solid mx-auto max-w-2xl p-8 text-center sm:p-12">
       <CheckCircle2 aria-hidden="true" className="request-check mx-auto h-16 w-16 text-champagne-200" strokeWidth={1.5} />
       <h1 className="mt-6 text-[36px] font-medium text-ivory sm:text-[44px]">Request received</h1>
       <p className="mt-4 text-mist">
-        Thank you{name ? `, ${name.split(' ')[0]}` : ''}. Your appointment is not confirmed yet. One of us will review your vehicle details and reach out to confirm your price and start time{assessment ? ', including an itemized quote for your approval' : ''}.
+        Thank you<span translate="no">{name ? `, ${name.split(' ')[0]}` : ''}</span>. Your appointment is not confirmed yet. One of us will review your vehicle details and reach out to confirm your price and start time{assessment ? ', including an itemized quote for your approval' : ''}.
       </p>
       <div className="mx-auto mt-8 inline-block rounded-2xl border border-champagne-300/40 bg-champagne-300/10 px-8 py-5">
         <p className="font-label text-[13px] uppercase tracking-[0.24em] text-mist">Your reference</p>
-        <p className="mt-1 font-display text-[32px] tracking-[0.08em] text-champagne-100">{reference}</p>
+        <p className="mt-1 font-display text-[32px] tracking-[0.08em] text-champagne-100"><span translate="no">{reference}</span></p>
       </div>
       <PreparationGuide open />
       <p className="mt-8 text-[15px] text-mist">Need to change something? Call or text {PHONE_DISPLAY} and mention your reference.</p>
@@ -225,5 +243,6 @@ export function Confirmation({ reference, name, assessment }: { reference: strin
         <Link to="/" className="btn-primary">Back to home</Link>
       </div>
     </div>
+    </Translate>
   );
 }

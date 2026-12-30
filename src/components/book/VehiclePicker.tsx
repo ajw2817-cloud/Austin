@@ -1,3 +1,4 @@
+import { Translate } from '@/lib/language';
 import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { OTHER, VEHICLE_MAKES, VEHICLE_YEARS } from '@/data/vehicles';
@@ -35,6 +36,7 @@ export default function VehiclePicker({ draft, update, errors }: StepProps) {
   const typeModel = customMake || customModel || models.status === 'error' || (models.status === 'ready' && !modelInList);
 
   return (
+    <Translate>
     <div className="grid gap-5 sm:grid-cols-[140px_1fr_1fr]">
       <Field label="Year" htmlFor="vy" error={errors.vehicleYear}>
         <select id="vy" className="field" value={year} onChange={(e) => update({ vehicleYear: e.target.value, vehicleModel: '' })}>
@@ -110,5 +112,6 @@ export default function VehiclePicker({ draft, update, errors }: StepProps) {
         )}
       </Field>
     </div>
+    </Translate>
   );
 }

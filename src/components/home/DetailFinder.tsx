@@ -1,3 +1,4 @@
+import { Translate } from '@/lib/language';
 import { usePrices } from '@/lib/prices';
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
@@ -56,6 +57,7 @@ export default function DetailFinder({ sizeId }: { sizeId: string }) {
   const result = need && condition && step === 4 ? getService(recommend(need, condition)) : undefined;
 
   return (
+    <Translate>
     <section id="finder" className="scroll-mt-20 px-5 py-24 sm:px-8 sm:py-32">
       <div className="mx-auto max-w-site">
         <SectionHeading
@@ -162,5 +164,6 @@ export default function DetailFinder({ sizeId }: { sizeId: string }) {
         </Reveal>
       </div>
     </section>
+    </Translate>
   );
 }

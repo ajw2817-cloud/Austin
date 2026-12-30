@@ -1,3 +1,4 @@
+import { Translate } from '@/lib/language';
 import { useId, useState } from 'react';
 import { CalendarClock, Check, ChevronDown, Crown, Gem, Info, Minus, ShieldCheck, Users } from 'lucide-react';
 import type { Service } from '@/data/catalog';
@@ -14,10 +15,12 @@ import HolidaySilhouette from './HolidaySilhouette';
 
 function SpecRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
+    <Translate>
     <div className="grid grid-cols-[72px_minmax(0,1fr)] gap-4 sm:grid-cols-[88px_minmax(0,1fr)] border-t border-[rgb(var(--pkg)/0.12)] py-3.5 first:border-t-0">
       <dt className="pt-0.5 font-label text-[11px] uppercase tracking-[0.2em] text-[rgb(var(--pkg))]">{label}</dt>
       <dd className="text-[15px] leading-relaxed text-ivory/90">{children}</dd>
     </div>
+    </Translate>
   );
 }
 
@@ -35,6 +38,7 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
   const highlights = finish.blackLabel ? premiumScope : service.highlights;
 
   return (
+    <Translate>
     <article
       id={service.id}
       data-finish={finish.no}
@@ -229,5 +233,6 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
         </div>
       </div>
     </article>
+    </Translate>
   );
 }

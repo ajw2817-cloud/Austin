@@ -1,3 +1,4 @@
+import { Translate } from '@/lib/language';
 import { cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
 import type { BookingDraft } from '@/lib/booking';
 
@@ -13,6 +14,7 @@ export function Field({ label, error, hint, htmlFor, children }: { label: string
     ? cloneElement(children as ReactElement<Record<string, unknown>>, { 'aria-invalid': error ? true : undefined, 'aria-describedby': messageId })
     : children;
   return (
+    <Translate>
     <div>
       <label htmlFor={htmlFor} className="field-label">{label}</label>
       {control}
@@ -22,14 +24,17 @@ export function Field({ label, error, hint, htmlFor, children }: { label: string
         <p id={messageId} className="mt-2 text-[14px] text-mist/80">{hint}</p>
       ) : null}
     </div>
+    </Translate>
   );
 }
 
 export function StepTitle({ title, text }: { title: string; text?: string }) {
   return (
+    <Translate>
     <div className="mb-8">
       <h2 className="text-[30px] font-medium text-ivory sm:text-[34px]">{title}</h2>
       {text && <p className="mt-2 text-[16px] text-mist">{text}</p>}
     </div>
+    </Translate>
   );
 }

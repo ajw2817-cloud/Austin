@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { KeyRound, Menu, Phone, UserRound, X } from 'lucide-react';
 import { Link } from '@/lib/router';
 import { PHONE_DISPLAY, PHONE_TEL } from '@/data/catalog';
+import { Translate, useLanguage } from '@/lib/language';
 
 const NAV = [
   { to: '/', label: 'Home' },
@@ -44,6 +45,7 @@ const MENU_GROUPS = [
 ];
 
 export default function Header({ path }: { path: string }) {
+  const { language, setLanguage } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -90,13 +92,14 @@ export default function Header({ path }: { path: string }) {
   }, [open]);
 
   return (
+    <Translate>
     <header
       className={`fixed inset-x-0 top-0 z-50 border-b bg-ink transition-[box-shadow,border-color] duration-500 ${
         scrolled || open ? 'border-champagne-300/20 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)]' : 'border-champagne-300/10'
       }`}
     >
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[var(--holiday-accent-soft,rgba(221,187,110,0.35))] to-transparent" />
-      <div data-navigation-bar className="mx-auto flex h-[76px] max-w-site items-center justify-between gap-3 px-5 sm:px-8">
+      <div data-navigation-bar className="mx-auto flex h-[76px] max-w-site items-center justify-between gap-2 px-3 sm:px-8">
         <Link to="/" aria-label="TWOFOLD Precision Auto Detailing, home" className="relative shrink-0">
           <img src="/logo.png" alt="TWOFOLD Precision Auto Detailing" width={1491} height={470} className="h-10 w-auto sm:h-11" />
         </Link>
@@ -124,8 +127,16 @@ export default function Header({ path }: { path: string }) {
           })}
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          <a href={PHONE_TEL} className="hidden items-center gap-2 font-label text-[14px] text-mist hover:text-ivory xl:flex">
+        <div className="flex items-center gap-1 sm:gap-3">
+          <div role="group" aria-label={language === 'es' ? 'Idioma' : 'Language'} className="flex shrink-0 items-center text-[12px] text-ivory">
+            {(['en', 'es'] as const).map((option, index) => (
+              <span key={option} className="flex items-center">
+                {index > 0 && <span aria-hidden="true" className="text-mist">|</span>}
+                <button type="button" lang={option} aria-label={option === 'en' ? 'English' : 'Español'} aria-pressed={language === option} disabled={open} onClick={() => setLanguage(option)} className={`min-h-11 px-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne-200 ${language === option ? 'text-champagne-200 underline underline-offset-4' : 'text-ivory'}`}>{option.toUpperCase()}</button>
+              </span>
+            ))}
+          </div>
+          <a href={PHONE_TEL} className="hidden items-center gap-2 font-label text-[14px] text-mist hover:text-ivory 2xl:flex">
             <Phone className="h-4 w-4 text-champagne-300" />
             {PHONE_DISPLAY}
           </a>
@@ -154,10 +165,10 @@ export default function Header({ path }: { path: string }) {
             aria-expanded={open}
             aria-controls="site-menu"
             aria-label={open ? 'Close menu' : 'Open menu'}
-            className="flex h-11 items-center justify-center gap-2 rounded-full border border-champagne-300/50 px-4 text-champagne-200 lg:hidden"
+            className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-champagne-300/50 px-2 text-champagne-200 lg:hidden"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            <span className="font-label text-sm">{open ? 'Close' : 'Menu'}</span>
+            <span className="hidden font-label text-sm min-[360px]:inline">{open ? 'Close' : 'Menu'}</span>
           </button>
         </div>
       </div>
@@ -196,5 +207,6 @@ export default function Header({ path }: { path: string }) {
         </div>
       </div>
     </header>
+    </Translate>
   );
 }

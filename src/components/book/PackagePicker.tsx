@@ -1,3 +1,4 @@
+import { Translate } from '@/lib/language';
 import { radioKeyboard } from '@/components/book/radioKeyboard';
 import { useState } from 'react';
 import { Check, Minus, Star } from 'lucide-react';
@@ -20,6 +21,7 @@ export default function PackagePicker({ packageId, sizeId, onChange, error }: Pr
   const active = CATEGORIES.find((c) => c.id === category);
 
   return (
+    <Translate>
     <div>
       <p className="field-label">1. What does your vehicle need?</p>
       <div role="tablist" aria-label="Type of detail" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -122,5 +124,6 @@ export default function PackagePicker({ packageId, sizeId, onChange, error }: Pr
         })}
       </div>
     </div>
+    </Translate>
   );
 }

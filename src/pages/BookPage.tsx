@@ -1,3 +1,4 @@
+import { Translate } from '@/lib/language';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, CornerDownLeft, Loader2, Phone } from 'lucide-react';
 import { getService, PHONE_DISPLAY, PHONE_TEL, VEHICLE_SIZES } from '@/data/catalog';
@@ -224,6 +225,7 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
 
   if (done) {
     return (
+      <Translate>
       <section className="px-5 pb-24 pt-36 sm:px-8 sm:pt-44">
         <Confirmation reference={done.reference} name={done.name} assessment={done.assessment} />
         {user && (
@@ -232,10 +234,12 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
           </p>
         )}
       </section>
+      </Translate>
     );
   }
 
   return (
+    <Translate>
     <section className="booking-flow px-5 pb-24 pt-28 sm:px-8 sm:pt-36">
       <div ref={topRef} className="mx-auto max-w-site scroll-mt-28">
         {!reviewSaved && <div className="anim-fade-up text-center">
@@ -361,5 +365,6 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
         </>}
       </div>
     </section>
+    </Translate>
   );
 }

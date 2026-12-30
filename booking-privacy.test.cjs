@@ -167,9 +167,9 @@ const render = () => renderToStaticMarkup(React.createElement(Book, { search: '?
   actor = null;
   for (const width of [320, 390]) {
     const pending = renderToStaticMarkup(React.createElement(Book, { search: '?size=suv2&package=precision' }));
-    assert.ok(pending.includes('Review saved / Revisar guardado'));
-    assert.ok(pending.includes('Start separate / Empezar separado'));
-    assert.ok(pending.indexOf('Start separate / Empezar separado') < pending.indexOf('New request estimate'));
+    assert.ok(pending.includes('Review saved'));
+    assert.ok(pending.includes('Start separate'));
+    assert.ok(pending.indexOf('Start separate') < pending.indexOf('New request estimate'));
     const newEstimate = pending.slice(pending.indexOf('New request estimate'));
     assert.ok(newEstimate.includes(load('@/data/catalog').getService('precision').name));
     assert.ok(newEstimate.includes('289'));
@@ -181,6 +181,16 @@ const render = () => renderToStaticMarkup(React.createElement(Book, { search: '?
     assert.ok(!pending.includes('Continue'));
     assert.ok(!pending.includes('finder-step'));
     assert.ok(pending.includes('289'), `Selected estimate at ${width}px fixture`);
+    const { LanguageProvider } = load('@/lib/language');
+    localStorage.setItem('twofold-language', 'es');
+    const spanish = renderToStaticMarkup(React.createElement(LanguageProvider, null, React.createElement(Book, { search: '?size=suv2&package=precision' })));
+    localStorage.removeItem('twofold-language');
+    assert.ok(spanish.includes('Revisar guardado'));
+    assert.ok(spanish.includes('Empezar separado'));
+    assert.ok(!spanish.includes('Review saved'));
+    assert.ok(!spanish.includes('Booking steps'));
+    assert.ok(spanish.includes('289'));
+    assert.ok(!spanish.includes('PERSON_A_ONLY'));
   }
   assert.equal(sessionStorage.getItem('twofold-draft:guest'), guestBefore);
   assert.equal(sessionStorage.getItem('twofold-step:guest'), guestStepBefore);

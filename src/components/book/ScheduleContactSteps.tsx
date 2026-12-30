@@ -1,3 +1,4 @@
+import { Translate } from '@/lib/language';
 import { radioKeyboard } from '@/components/book/radioKeyboard';
 import { CheckCircle2, Info, Sun, Sunrise, Sunset } from 'lucide-react';
 import { earliestDate, TIME_WINDOWS, type ContactPreference } from '@/lib/booking';
@@ -18,6 +19,7 @@ const PREFS: { id: ContactPreference; label: string }[] = [
 export function ScheduleStep({ draft, update, errors }: StepProps) {
   const town = draft.zip.length === 5 ? townForZip(draft.zip) : undefined;
   return (
+    <Translate>
     <div>
       <StepTitle title="When and where?" text="Pick your preferred time. We confirm the exact start time when we reply." />
       <p className="field-label">Preferred date</p>
@@ -87,11 +89,13 @@ export function ScheduleStep({ draft, update, errors }: StepProps) {
       </div>
       <PreparationGuide />
     </div>
+    </Translate>
   );
 }
 
 export function ContactStep({ draft, update, errors }: StepProps) {
   return (
+    <Translate>
     <div>
       <StepTitle title="How do we reach you?" text="We use this only to confirm and manage your appointment." />
       <div className="grid gap-5">
@@ -121,5 +125,6 @@ export function ContactStep({ draft, update, errors }: StepProps) {
         </Field>
       </div>
     </div>
+    </Translate>
   );
 }

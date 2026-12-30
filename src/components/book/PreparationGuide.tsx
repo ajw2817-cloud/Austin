@@ -1,3 +1,4 @@
+import { Translate } from '@/lib/language';
 import { Check, ClipboardCheck } from 'lucide-react';
 import { PHONE_DISPLAY, PHONE_SMS } from '@/data/catalog';
 
@@ -12,6 +13,7 @@ const STEPS = [
 
 export default function PreparationGuide({ open = false }: { open?: boolean }) {
   return (
+    <Translate>
     <details open={open || undefined} className="surface mt-8 p-5 text-left sm:p-6">
       <summary className="cursor-pointer font-label text-[18px] text-champagne-100">
         <ClipboardCheck className="mr-2 inline h-5 w-5" /> Before your appointment
@@ -27,5 +29,6 @@ export default function PreparationGuide({ open = false }: { open?: boolean }) {
       </ul>
       <a href={PHONE_SMS} className="mt-6 inline-block font-label text-[15px] text-champagne-200 underline underline-offset-4">Questions or changes? Text {PHONE_DISPLAY}</a>
     </details>
+    </Translate>
   );
 }

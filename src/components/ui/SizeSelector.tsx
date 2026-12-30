@@ -1,3 +1,4 @@
+import { Translate } from '@/lib/language';
 import { VEHICLE_SIZES } from '@/data/catalog';
 import { SIZE_TIERS } from '@/data/prices';
 
@@ -5,6 +6,7 @@ const SHORT_LABELS: Record<string, string> = { sedan: 'Sedan / coupe', suv2: '2-
 
 export default function SizeSelector({ value, onChange, compact = false }: { value: string; onChange: (id: string) => void; compact?: boolean }) {
   return (
+    <Translate>
     <div role="radiogroup" aria-label="Vehicle size" className={compact ? 'grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-center' : 'flex flex-wrap justify-center gap-2'}>
       {VEHICLE_SIZES.map((s) => (
         <button
@@ -21,5 +23,6 @@ export default function SizeSelector({ value, onChange, compact = false }: { val
         </button>
       ))}
     </div>
+    </Translate>
   );
 }

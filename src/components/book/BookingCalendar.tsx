@@ -1,3 +1,4 @@
+import { Translate, useLanguage } from '@/lib/language';
 import { useState } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -15,6 +16,8 @@ interface Props {
 }
 
 export default function BookingCalendar({ value, min, onChange, error }: Props) {
+  const { language } = useLanguage();
+  const locale = language === 'es' ? 'es-US' : 'en-US';
   const minDate = parse(min);
   const maxDate = new Date(minDate);
   maxDate.setDate(maxDate.getDate() + MAX_DAYS_AHEAD);
@@ -35,13 +38,14 @@ export default function BookingCalendar({ value, min, onChange, error }: Props) 
   const selected = value ? parse(value) : null;
 
   return (
+    <Translate>
     <div className={`surface surface-solid overflow-hidden ${error ? 'ring-1 ring-danger-500/60' : ''}`}>
       <div className="flex items-center justify-between border-b border-champagne-300/15 px-5 py-4 sm:px-6">
         <button type="button" onClick={() => setView(new Date(year, month - 1, 1))} disabled={!canPrev} aria-label="Previous month" className="grid h-10 w-10 place-items-center rounded-full border border-champagne-300/25 text-champagne-200 transition-colors hover:bg-champagne-300/10 disabled:cursor-not-allowed disabled:opacity-30">
           <ChevronLeft className="h-5 w-5" />
         </button>
         <p className="font-display text-[24px] text-ivory sm:text-[28px]" aria-live="polite">
-          {view.toLocaleDateString('en-US', { month: 'long' })} <span className="text-champagne-200">{year}</span>
+          {view.toLocaleDateString(locale, { month: 'long' })} <span className="text-champagne-200">{year}</span>
         </p>
         <button type="button" onClick={() => setView(new Date(year, month + 1, 1))} disabled={!canNext} aria-label="Next month" className="grid h-10 w-10 place-items-center rounded-full border border-champagne-300/25 text-champagne-200 transition-colors hover:bg-champagne-300/10 disabled:cursor-not-allowed disabled:opacity-30">
           <ChevronRight className="h-5 w-5" />
@@ -53,7 +57,7 @@ export default function BookingCalendar({ value, min, onChange, error }: Props) 
           const date = new Date(minDate);
           date.setDate(date.getDate() + offset);
           const key = iso(date);
-          return <button key={key} type="button" aria-pressed={key === value} className={`chip min-h-11 ${key === value ? 'border-champagne-300 text-champagne-100' : ''}`} onClick={() => { onChange(key); setView(new Date(date.getFullYear(), date.getMonth(), 1)); }}>{date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</button>;
+          return <button key={key} type="button" aria-pressed={key === value} className={`chip min-h-11 ${key === value ? 'border-champagne-300 text-champagne-100' : ''}`} onClick={() => { onChange(key); setView(new Date(date.getFullYear(), date.getMonth(), 1)); }}>{date.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' })}</button>;
         })}
       </div>
       <div className="p-3 sm:p-5">
@@ -75,7 +79,7 @@ export default function BookingCalendar({ value, min, onChange, error }: Props) 
                 type="button"
                 disabled={disabled}
                 aria-pressed={isSelected}
-                aria-label={d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+                aria-label={d.toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric' })}
                 onClick={() => onChange(key)}
                 className={`relative flex h-12 flex-col items-center justify-center rounded-xl font-label text-[16px] transition-all duration-200 sm:h-16 sm:text-[18px] ${
                   isSelected
@@ -96,10 +100,11 @@ export default function BookingCalendar({ value, min, onChange, error }: Props) 
       <div className="flex items-center gap-3 border-t border-champagne-300/15 bg-ink/40 px-5 py-4 sm:px-6">
         <CalendarDays className="h-5 w-5 shrink-0 text-champagne-300" />
         <p className="text-[15px] text-ivory">
-          {selected ? selected.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : 'Choose a preferred date. Availability and start time require owner confirmation.'}
+          {selected ? selected.toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : 'Choose a preferred date. Availability and start time require owner confirmation.'}
         </p>
       </div>
       {error && <p role="alert" className="px-5 pb-4 text-[14px] text-danger-300 sm:px-6">{error}</p>}
     </div>
+    </Translate>
   );
 }
