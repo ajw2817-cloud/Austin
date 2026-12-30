@@ -606,6 +606,7 @@ a:hover > .logo-hat { transform: rotate(-14deg) translateY(-2px); }
 .reading-panel .text-warning-300 { color: #744417; }
 .reading-panel .gilded { background: none; color: #0B1A14; }
 .reading-panel .hairline { background: #B99A70; }
+.reading-panel svg { color: #1F3A2F; opacity: 1; }
 .pkg-card { transition-duration: 220ms; }
 .showroom-light-reveal { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(125deg, rgba(244,232,209,.12), transparent 55%), radial-gradient(ellipse at 50% 95%, rgba(244,232,209,.1), transparent 45%); animation: showroom-light 1.85s cubic-bezier(.22,1,.36,1) both; }
 @keyframes showroom-light { 0%, 100% { opacity: 0; } 45% { opacity: 1; } }

@@ -69,7 +69,7 @@ export function SeasonalFrameAccent({ holiday }: { holiday: HolidayId }) {
   const spider = holiday === 'halloween';
   const bunny = holiday === 'easter';
   return (
-    <div aria-hidden="true" style={{ pointerEvents: 'none', position: 'relative', height: 112, margin: '16px 24px', borderTop: '1px solid rgba(185,154,112,.35)', borderRight: '1px solid rgba(185,154,112,.35)', borderRadius: '0 16px 0 0', overflow: 'hidden', color: '#dcc6a1' }}>
+    <div aria-hidden="true" style={{ pointerEvents: 'none', position: 'relative', height: 112, margin: '16px 24px', borderTop: '1px solid rgba(185,154,112,.35)', borderRight: '1px solid rgba(185,154,112,.35)', borderRadius: '0 16px 0 0', overflow: 'hidden', background: 'linear-gradient(110deg, #081C15, #101B16)', color: '#dcc6a1' }}>
       <style>{`
         @keyframes tf-spider-edge { 0% { transform: translateY(-38px); } 40%, 65% { transform: translateY(24px); } 85% { transform: translate(8px,24px) rotateY(22deg); } 100% { transform: translate(18px,16px) rotateY(38deg) rotate(14deg); } }
         @keyframes tf-silk-edge { 0% { transform: scaleY(.12); } 40%, 65% { transform: scaleY(1); } 100% { transform: scaleY(.78); } }
@@ -79,20 +79,20 @@ export function SeasonalFrameAccent({ holiday }: { holiday: HolidayId }) {
         .tf-edge-bunny { animation: tf-bunny-settle 3s cubic-bezier(.22,1,.36,1) both; }
         @media (prefers-reduced-motion: reduce) { .tf-edge-spider, .tf-edge-silk, .tf-edge-bunny { animation: none !important; transform: none !important; } }
       `}</style>
-      <svg width="96" height="112" viewBox="0 0 96 112" style={{ position: 'absolute', right: 0, top: 0, overflow: 'hidden' }}>
+      <svg width="96" height="112" viewBox="0 0 96 112" style={{ position: 'absolute', right: 0, top: 0, overflow: 'hidden', perspective: 240 }}>
         <defs><radialGradient id={id}><stop stopColor="#8d8475" /><stop offset=".5" stopColor="#393a34" /><stop offset="1" stopColor="#151b17" /></radialGradient></defs>
         {spider && <>
           <path className="tf-edge-silk" d="M48 0V34" stroke="#F4E8D1" strokeOpacity=".65" strokeWidth=".6" />
           <g className="tf-edge-spider" style={{ filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.45))' }}>
-            <g fill="none" stroke="#807d6d" strokeWidth="1.4" strokeLinecap="round"><path d="M43 43L32 35 27 25M43 47L29 43 21 34M43 51L30 55 24 65M44 55L35 64 32 74M53 43L64 35 69 25M53 47L67 43 75 34M53 51L66 55 72 65M52 55L61 64 64 74" /></g>
+            <g fill="none" stroke="#b4aa91" strokeWidth="1.4" strokeLinecap="round"><path d="M43 43L32 35 27 25M43 47L29 43 21 34M43 51L30 55 24 65M44 55L35 64 32 74M53 43L64 35 69 25M53 47L67 43 75 34M53 51L66 55 72 65M52 55L61 64 64 74" /></g>
             <ellipse cx="48" cy="52" rx="7" ry="10" fill={`url(#${id})`} /><circle cx="48" cy="40" r="5" fill={`url(#${id})`} /><path d="M45 48q-2 4 0 7" stroke="#d1c5a9" strokeWidth=".7" opacity=".6" fill="none" />
           </g>
         </>}
-        {bunny && <g className="tf-edge-bunny" fill="#EFE8DA" stroke="#B99A70" strokeWidth=".8" style={{ filter: 'drop-shadow(1px 2px 2px rgba(0,0,0,.25))' }}>
-          <ellipse cx="57" cy="85" rx="18" ry="21" /><ellipse cx="47" cy="65" rx="12" ry="13" /><ellipse cx="41" cy="45" rx="5" ry="17" transform="rotate(-12 41 45)" /><ellipse cx="51" cy="44" rx="5" ry="18" transform="rotate(9 51 44)" /><circle cx="77" cy="88" r="6" /><ellipse cx="48" cy="103" rx="15" ry="4" /><circle cx="42" cy="65" r="1.3" fill="#33443C" stroke="none" /><path d="M54 81q-7 9-4 16" fill="none" />
-        </g>}
+        {bunny && <g className="tf-edge-bunny" fill="none" stroke="#D8C7A8" strokeWidth="1.1" style={{ filter: 'drop-shadow(1px 2px 1px rgba(0,0,0,.25))' }}><g transform="translate(28 36) scale(.65)">
+          <ellipse cx="57" cy="85" rx="18" ry="21" /><ellipse cx="47" cy="65" rx="12" ry="13" /><ellipse cx="41" cy="45" rx="5" ry="17" transform="rotate(-12 41 45)" /><ellipse cx="51" cy="44" rx="5" ry="18" transform="rotate(9 51 44)" /><circle cx="77" cy="88" r="6" /><ellipse cx="48" cy="103" rx="15" ry="4" /><circle cx="42" cy="65" r="1" fill="#D8C7A8" stroke="none" /><path d="M54 81q-7 9-4 16" fill="none" />
+        </g></g>}
       </svg>
-      <HolidaySilhouette holiday={holiday} className="absolute bottom-0 left-0 h-20 w-20 opacity-70" />
+      <HolidaySilhouette holiday={holiday} className="absolute bottom-1 left-1 h-12 w-12 opacity-30" />
     </div>
   );
 }

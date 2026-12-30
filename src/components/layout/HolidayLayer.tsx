@@ -111,6 +111,8 @@ export default function HolidayLayer({ holiday, previewing, atmosphere = false }
     edge.setAttribute('aria-hidden', 'true');
     edge.style.pointerEvents = 'none';
     edge.style.gridColumn = '1 / -1';
+    edge.style.position = 'relative';
+    edge.style.isolation = 'isolate';
     target.appendChild(edge);
     setFrame(edge);
     return () => { edge.remove(); };
@@ -182,7 +184,7 @@ export default function HolidayLayer({ holiday, previewing, atmosphere = false }
             <div className="holiday-expand relative p-5 sm:p-6">
               <HolidaySilhouette
                 holiday={holiday.id}
-                className="pointer-events-none absolute -right-6 -top-4 h-32 w-32 text-[var(--holiday-accent)] opacity-[0.1]"
+                className="pointer-events-none absolute bottom-1 right-1 h-10 w-10 text-[var(--holiday-accent)] opacity-[0.06]"
               />
               <div aria-hidden className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[var(--holiday-accent)] to-transparent opacity-80" />
               <div className="relative flex items-start gap-4">
