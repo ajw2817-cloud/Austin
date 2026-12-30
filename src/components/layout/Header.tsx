@@ -62,9 +62,25 @@ export default function Header({ path }: { path: string }) {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented) return;
-      setOpen(false);
-      menuButton.current?.focus({ preventScroll: true });
+      if (e.defaultPrevented) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setOpen(false);
+        menuButton.current?.focus({ preventScroll: true });
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const items = Array.from(document.querySelectorAll<HTMLElement>('#site-menu a[href], #site-menu button:not([disabled]), #site-menu input:not([disabled]), #site-menu select:not([disabled]), #site-menu textarea:not([disabled]), #site-menu [tabindex]:not([tabindex="-1"])')).filter((item) => item.getClientRects().length > 0);
+      const close = menuButton.current;
+      const last = items[items.length - 1] ?? close;
+      const active = document.activeElement;
+      if (e.shiftKey && (active === close || !items.includes(active as HTMLElement))) {
+        e.preventDefault();
+        last?.focus({ preventScroll: true });
+      } else if (!e.shiftKey && (active === last || (active !== close && !items.includes(active as HTMLElement)))) {
+        e.preventDefault();
+        close?.focus({ preventScroll: true });
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => {

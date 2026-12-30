@@ -6,7 +6,7 @@ const PROMISES = ['Price confirmed before we start', 'Own water & power', 'Open 
 
 export default function Hero() {
   return (
-    <section className="platform-arrival relative flex min-h-[100svh] items-center overflow-hidden px-5 pb-28 pt-32 sm:px-8">
+    <section className="platform-arrival mobile-hero relative flex min-h-[100svh] items-center overflow-hidden px-5 pb-28 pt-32 sm:px-8">
       <div className="mx-auto w-full max-w-site">
         <div className="max-w-3xl lg:max-w-[680px]">
           <p className="anim-fade-up inline-flex items-center gap-2 border-l border-champagne-300/60 bg-ink/30 px-4 py-2 font-label text-[13px] uppercase tracking-[0.22em] text-champagne-200 backdrop-blur" style={{ animationDelay: '0.3s' }}>
@@ -41,7 +41,7 @@ export default function Hero() {
       </div>
       <a
         href="#garage"
-        className="group absolute bottom-24 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 rounded-full px-4 py-2 font-label text-[12px] uppercase tracking-[0.3em] text-ivory/90 transition-colors hover:text-champagne-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne-300 sm:bottom-8"
+        className="garage-cue group absolute bottom-24 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 rounded-full px-4 py-2 font-label text-[12px] uppercase tracking-[0.3em] text-ivory/90 transition-colors hover:text-champagne-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne-300 sm:bottom-8"
       >
         Enter the garage
         <span className="h-10 w-px overflow-hidden bg-champagne-300/20" aria-hidden>

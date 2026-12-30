@@ -63,7 +63,7 @@ export default function DetailFinder({ sizeId }: { sizeId: string }) {
           title="The right care, without the guesswork."
           intro="A short, thoughtful consultation. Tell us what matters to you, and we’ll guide you to the right care."
         />
-        <Reveal className="concierge-panel relative mx-auto max-w-4xl rounded-3xl !border-[#dcc6a1]/35 !bg-[linear-gradient(135deg,rgba(13,35,27,0.94),rgba(6,15,12,0.97))] p-6 sm:p-10">
+        <Reveal className="concierge-panel relative mx-auto max-w-4xl rounded-3xl !border-[#dcc6a1]/35 !bg-[linear-gradient(125deg,#124E3B_0%,#081C15_72%)] p-6 sm:p-10">
           <span aria-hidden className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[#f4e8d1]/60 to-transparent" />
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-champagne-300/20 pb-5">
             <p className="font-label text-[11px] uppercase tracking-[0.2em] text-champagne-200">Your care consultation</p>
