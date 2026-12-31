@@ -74,7 +74,7 @@ export default function Collections({ size, onSizeChange }: { size: string; onSi
 
           {services.length + plans.length > 0 && (
             <div className="mt-2 sm:mt-4">
-              <SizeSelector value={size} onChange={onSizeChange} compact />
+              <SizeSelector value={size} onChange={onSizeChange} compact illustrated />
             </div>
           )}
 

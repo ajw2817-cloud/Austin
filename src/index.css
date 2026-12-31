@@ -213,6 +213,12 @@
     letter-spacing: 0.04em;
   }
 
+  .collection-entry { background: linear-gradient(160deg, rgb(40 38 35 / 78%), rgb(51 38 30 / 72%) 48%, rgb(11 26 20 / 82%)); }
+  .package-size-selector .chip { min-width: 0; white-space: normal; color: #F4EEE1; background: #282623; border-color: #B99A70; }
+  .package-size-selector .chip:hover { background: #33261E; color: #F4EEE1; }
+  .package-size-selector .chip[aria-checked='true'] { background: #0B1A14; border-color: #DCC6A1; color: #F4EEE1; }
+  .package-size-selector .chip svg { color: #DCC6A1; }
+  .package-size-selector .chip > span { min-width: 0; overflow-wrap: anywhere; }
   .collection-tabs { scrollbar-width: none; mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); }
   .collection-tabs::-webkit-scrollbar { display: none; }
   .collection-tabs:focus-within { scroll-behavior: auto; }
