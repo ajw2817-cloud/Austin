@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowUpRight, Check, Loader2, Lock, MessageSquareText, Star, X } from 'lucide-react';
 import { Reveal } from '@/components/ui/Reveal';
-import { submitFeedback, usePublicReviewUrl, type FeedbackDraft } from '@/lib/feedback';
+import { submitFeedback, type FeedbackDraft } from '@/lib/feedback';
 
 const EMPTY: FeedbackDraft = { customer_name: '', contact: '', rating: null, message: '' };
 
@@ -114,12 +114,12 @@ function FeedbackDialog({ reviewUrl, onClose }: { reviewUrl: string; onClose: ()
 }
 
 export default function ExperienceInvite() {
-  const reviewUrl = usePublicReviewUrl();
+  const reviewUrl = '';
   const [open, setOpen] = useState(false);
 
   return (
     <>
-      <Reveal className="surface surface-solid relative mt-6 overflow-hidden p-8 sm:p-12">
+      <Reveal id="private-feedback" className="surface surface-solid relative mt-6 overflow-hidden p-8 sm:p-12">
         <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-emerald-500/15 blur-3xl" />
         <div aria-hidden className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-champagne-300/60 to-transparent" />
         <div className="relative grid items-center gap-8 lg:grid-cols-[1.5fr_1fr]">
@@ -138,7 +138,7 @@ export default function ExperienceInvite() {
               </a>
             ) : (
               <button type="button" onClick={() => setOpen(true)} className="btn-primary justify-center">
-                Share Your Experience <ArrowUpRight className="h-4 w-4" />
+                Send private feedback <Lock className="h-4 w-4" />
               </button>
             )}
             {reviewUrl && (

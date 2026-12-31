@@ -415,6 +415,29 @@
   animation: frame-spin 8s linear infinite;
 }
 
+.showroom-light-reveal.platform-light { animation: none; opacity: 0; }
+.showroom-light-reveal.platform-light[data-started] { animation: showroom-light 1.85s cubic-bezier(.22,1,.36,1) both; }
+.workshop-cardinal { position: absolute; left: 3%; bottom: 12%; width: 38px; height: 36px; background: url('/scenes/cardinal.webp') 0 0 / 76px 35.4px no-repeat; pointer-events: none; }
+.workshop-cardinal::after { content: ''; position: absolute; left: 9px; top: 29.5px; width: 9px; height: 2px; border-radius: 50%; background: #33261E; box-shadow: 0 1px 3px #000; }
+.club-card-face[data-motif] { background-blend-mode: soft-light; }
+.club-card-face[data-motif='racing'] .engraving-hairline { border-width: 2px; border-radius: 2px; }
+.club-card-face[data-motif='palm'] .engraving-hairline { background: repeating-linear-gradient(135deg, transparent 0 20px, rgb(185 154 112 / 10%) 21px 22px); }
+.club-card-face[data-motif='gears'] .engraving-hairline { border-style: dashed; }
+.club-card-face[data-texture='satin'] .engraving-hairline { box-shadow: inset 0 0 0 3px rgb(255 255 255 / 8%); }
+.club-card-face[data-texture='platinum'] .engraving-hairline { box-shadow: inset 0 0 0 1px #ddd, 0 0 0 1px #777; }
+.club-card-face[data-texture='turned'] .engraving-hairline { background-image: repeating-radial-gradient(circle at center, transparent 0 7px, rgb(185 154 112 / 16%) 8px 9px); }
+.collection-entry .reveal { opacity: 1; transform: none; }
+.collection-entry .finder-step { animation: none; }
+.collection-entry .package-price, .collection-entry .package-price * { animation: none !important; transition: none !important; opacity: 1; }
+.collection-entry .is-visible .pkg-card::after { animation: package-trim-gleam 1.85s ease-out; }
+@keyframes package-trim-gleam { 50% { box-shadow: inset 0 0 0 1px rgb(220 198 161 / 48%); } }
+@media (max-width: 639px) and (max-height: 710px) {
+  .mobile-hero.homepage-first-pass { padding-top: 80px; }
+  .mobile-hero.homepage-first-pass .mobile-integrated-photo, .mobile-hero.homepage-first-pass .hero-actions { margin-top: 12px; }
+  .mobile-hero.homepage-first-pass .garage-cue { margin-top: 8px; }
+}
+.homepage-first-pass .hero-actions a { scroll-margin-bottom: var(--garage-reserve, 80px); }
+@media (prefers-reduced-motion: reduce) { .workshop-cardinal { display: none; } .platform-light { display: none; } }
 .club-tabletop { background: linear-gradient(135deg, #282623, #33261E); border: 1px solid #B99A70; }
 .club-touch-card { perspective: 1200px; }
 .club-card-face { min-height: 280px; overflow-wrap: anywhere; box-shadow: inset 0 1px 0 rgb(255 255 255 / 24%), inset 0 -2px 4px rgb(0 0 0 / 24%), 0 16px 24px -16px #000; transition: transform 180ms ease; }

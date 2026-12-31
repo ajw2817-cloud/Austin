@@ -26,6 +26,11 @@ export default function SceneBackdrop({ scenes, videos, entrance, showroomLighti
   const veil = useRef<HTMLDivElement>(null);
   const opening = useRef<HTMLDivElement>(null);
   const motion = usePrefersMotion();
+  const light = useRef<HTMLDivElement>(null);
+  const localTime = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'numeric', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
+  const month = Number(localTime.find(part => part.type === 'month')?.value) - 1;
+  const hour = Number(localTime.find(part => part.type === 'hour')?.value);
+  const night = hour < 7 || hour >= 19;
 
   useEffect(() => {
     const ease = (t: number) => t * t * (3 - 2 * t);
@@ -43,6 +48,7 @@ export default function SceneBackdrop({ scenes, videos, entrance, showroomLighti
       const collections = entrance ? document.getElementById('collections') : null;
       const platformEnd = collections ? Math.max(boundary + window.innerHeight, collections.getBoundingClientRect().top + window.scrollY - 76) : boundary + window.innerHeight * 2;
       const platform = garage ? (motion ? ease(Math.min(1, Math.max(0, (window.scrollY - boundary) / Math.max(1, platformEnd - boundary)))) : Number(window.scrollY >= platformEnd)) : 0;
+      if (platform > 0 && light.current && !light.current.hasAttribute('data-started')) light.current.setAttribute('data-started', 'true');
       if (opening.current) {
         opening.current.style.opacity = String(1 - indoor);
         opening.current.style.visibility = indoor === 1 ? 'hidden' : 'visible';
@@ -93,6 +99,12 @@ export default function SceneBackdrop({ scenes, videos, entrance, showroomLighti
               className="absolute inset-0 bg-cover bg-[center_65%]"
               style={{ backgroundImage: `url(${image})` }}
             />
+            {entrance && i === 2 && <>
+              <img src={month === 11 ? '/scenes/workshop-december.webp' : '/scenes/workshop.webp'} alt="" className="absolute inset-0 h-full w-full object-cover object-center" onError={event => { event.currentTarget.hidden = true; }} />
+              <div className="absolute inset-0" style={{ background: night ? 'linear-gradient(180deg,rgba(11,26,20,.12),rgba(10,10,11,.35))' : 'linear-gradient(180deg,rgba(185,154,112,.08),rgba(10,10,11,.18))' }} />
+              <span className="workshop-cardinal" />
+              <div ref={light} className="showroom-light-reveal platform-light" />
+            </>}
             {motion && videos[id] && (
               <video
                 className="absolute inset-0 h-full w-full object-cover object-[center_65%]"

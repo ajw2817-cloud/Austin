@@ -62,12 +62,19 @@ export function observeGarageCue(hero: HTMLElement) {
   // Observe content and the bar, never the growing space or the photo itself.
   const copy = hero.querySelectorAll('.hero-copy > :not(.mobile-integrated-photo)');
   for (const el of [...Array.from(copy), cue, bar]) observer?.observe(el, { box: 'border-box' });
+  const focusAction = (event: FocusEvent) => {
+    const target = event.target;
+    if (!small.matches || !(target instanceof HTMLAnchorElement) || !target.closest('.hero-actions')) return;
+    if (needsMoreRoom(target.getBoundingClientRect().bottom, bar.getBoundingClientRect().top)) target.scrollIntoView({ block: 'center', behavior: 'instant' });
+  };
+  hero.addEventListener('focusin', focusAction);
   cue.addEventListener('focus', focus);
   window.addEventListener('resize', measure);
   window.addEventListener('scroll', onScroll, { passive: true });
   measure();
   return () => {
     observer?.disconnect();
+    hero.removeEventListener('focusin', focusAction);
     cue.removeEventListener('focus', focus);
     window.removeEventListener('resize', measure);
     window.removeEventListener('scroll', onScroll);

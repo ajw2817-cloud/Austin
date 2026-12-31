@@ -1,4 +1,6 @@
-import { Translate } from '@/lib/language';
+import { Translate, useLanguage } from '@/lib/language';
+import { PHONE_TEL } from '@/data/catalog';
+import { Link } from '@/lib/router';
 import { Camera, MessageSquareQuote } from 'lucide-react';
 import { Reveal, SectionHeading } from '@/components/ui/Reveal';
 import { useTestimonials } from '@/lib/siteContent';
@@ -36,6 +38,7 @@ function HowWeEarn() {
 }
 
 export default function Proof() {
+  const { language } = useLanguage();
   const reviews = useTestimonials();
   const hasReviews = !!reviews && reviews.length > 0;
 
@@ -84,6 +87,15 @@ export default function Proof() {
             )}
           </Reveal>
         </div>
+        {!hasReviews && CURATED_RESULT_PAIRS.length === 0 && <div id="public-proof" className="surface mt-6 p-6 text-center">
+          <p className="text-ivory">{language === 'es' ? 'Aún no hay contenido público aprobado.' : 'No approved public media yet.'}</p>
+          <p className="mt-2 text-sm text-mist">{language === 'es' ? 'Sin transmisión en directo ni grabación disponible.' : 'Offline · no replay available.'}</p>
+          <div className="mt-4 flex flex-wrap justify-center gap-4">
+            <a href={PHONE_TEL} className="inline-flex min-h-11 items-center underline">{language === 'es' ? 'Llamar' : 'Call'}</a>
+            <Link to="/book" className="inline-flex min-h-11 items-center underline">{language === 'es' ? 'Solicitar cita' : 'Book'}</Link>
+            <a href="#private-feedback" className="inline-flex min-h-11 items-center underline">{language === 'es' ? 'Comentarios privados' : 'Private feedback'}</a>
+          </div>
+        </div>}
         <ExperienceInvite />
       </div>
     </section>
