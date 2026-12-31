@@ -11,7 +11,7 @@ import { CURATED_RESULT_PAIRS } from '@/data/results';
 
 const STEPS = [
   { n: '01', title: 'We finish together', text: 'Both of us walk around the vehicle with you before we pack up.' },
-  { n: '02', title: 'Everyone gets the same invitation', text: 'Every customer receives the same link to share an honest review, whatever their experience. No rewards attached.' },
+  { n: '02', title: 'What should we check twice?', text: 'Tell us the spot that matters most. Both owners check that spot and start the walk-around there.' },
   { n: '03', title: 'We read every word', text: 'Public or private, praise or criticism, both of us read it. If anything fell short, we will make it right.' },
 ];
 
@@ -43,7 +43,7 @@ export default function Proof() {
   const hasReviews = !!reviews && reviews.length > 0;
 
   return (
-    <section className="px-5 py-24 sm:px-8 sm:py-32">
+    <section id="work-reviews" className="scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
       <div className="mx-auto max-w-site">
         {hasReviews ? (
           <SectionHeading
@@ -87,6 +87,7 @@ export default function Proof() {
             )}
           </Reveal>
         </div>
+        {(hasReviews || CURATED_RESULT_PAIRS.length > 0) && <div className="mt-6 flex justify-center"><Link to="/book" className="btn-primary">{language === 'es' ? 'Solicitar cita' : 'Request appointment'}</Link></div>}
         {!hasReviews && CURATED_RESULT_PAIRS.length === 0 && <div id="public-proof" className="surface mt-6 p-6 text-center">
           <p className="text-ivory">{language === 'es' ? 'Aún no hay contenido público aprobado.' : 'No approved public media yet.'}</p>
           <p className="mt-2 text-sm text-mist">{language === 'es' ? 'Sin transmisión en directo ni grabación disponible.' : 'Offline · no replay available.'}</p>

@@ -11,7 +11,6 @@ import { useActiveHoliday } from '@/lib/holidayTheme';
 import { packageSkin } from '@/data/holidayPackages';
 import { finishFor } from '@/data/packageFinishes';
 import CountUp from './CountUp';
-import HolidaySilhouette from './HolidaySilhouette';
 
 function SpecRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -50,10 +49,6 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
         <>
           <div aria-hidden className="holiday-card-wash pointer-events-none absolute inset-0" />
           <div aria-hidden className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[var(--holiday-accent-soft)] to-transparent" />
-          <HolidaySilhouette
-            holiday={holiday.id}
-            className="pointer-events-none absolute -right-3 top-14 h-36 w-36 text-[var(--holiday-accent)] opacity-[0.13] transition-opacity duration-700 group-hover/card:opacity-[0.22] sm:h-40 sm:w-40"
-          />
         </>
       )}
 
@@ -97,7 +92,10 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
         <div className="package-decision mt-4 rounded-xl">
         <dl>
           <SpecRow label="Best for">{service.bestFor}</SpecRow>
+          <SpecRow label="Covers">{featuresOf(service).join(' · ')}</SpecRow>
         </dl>
+        <p className="mt-3 flex items-center gap-2 text-[14px] text-mist"><Users aria-hidden className="h-4 w-4 shrink-0 text-champagne-200" />2 detailers · {service.hasInterior && service.hasExterior ? 'Inside & out' : service.hasInterior ? 'Interior care' : 'Exterior care'}</p>
+        <p className="mt-3 text-[14px] leading-relaxed text-mist">{service.difference}</p>
 
         {service.confirmFirst && (
           <p className="mt-4 flex gap-2 rounded-xl bg-warning-500/10 p-3 text-[14px] text-warning-300">
@@ -136,7 +134,7 @@ export default function PackageCard({ service, sizeId = 'sedan' }: { service: Se
           <div
             id={detailsId}
             aria-hidden={!open}
-            className={`grid transition-[grid-template-rows,opacity] duration-[180ms] ease-out ${open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
+            className={`grid transition-[grid-template-rows,opacity] duration-[180ms] ease-out motion-reduce:transition-none ${open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
           >
             <div className="overflow-hidden">
               <div className="reading-panel rounded-2xl p-4 sm:p-6">

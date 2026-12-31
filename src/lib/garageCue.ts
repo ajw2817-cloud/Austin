@@ -55,7 +55,7 @@ export function observeGarageCue(hero: HTMLElement) {
     hero.style.setProperty('--garage-gap', space + 'px');
     // Preserve keyboard focus through a late inset, text reflow or rotation.
     // A link already scrolled out of view must not pull the page back.
-    if (document.activeElement === cue && !cue.hasAttribute('data-below-bar')) focus();
+    if (document.activeElement === cue && cue.getBoundingClientRect().bottom > 0) focus();
     else check();
   };
   const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);

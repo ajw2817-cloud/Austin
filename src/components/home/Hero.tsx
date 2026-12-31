@@ -27,6 +27,7 @@ export default function Hero() {
               <a href={PHONE_TEL} className="hero-phone inline-flex min-h-11 items-center text-sm text-ivory underline decoration-champagne-300/40 underline-offset-4">{PHONE_DISPLAY}</a>
               <Link to="/memberships#tiers" className="hero-club inline-flex min-h-11 items-center text-sm text-champagne-200 underline decoration-champagne-300/40 underline-offset-4">Join Twofold Club</Link>
               <Link to="#collections" className="hero-explore inline-flex min-h-11 items-center text-sm text-ivory underline decoration-champagne-300/40 underline-offset-4">Explore packages</Link>
+              <Link to="#work-reviews" className="hero-explore inline-flex min-h-11 items-center text-sm text-ivory underline decoration-champagne-300/40 underline-offset-4">Work & Reviews</Link>
             </div>
           </div>
         </div>
