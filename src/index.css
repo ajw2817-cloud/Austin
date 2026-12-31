@@ -415,6 +415,14 @@
   animation: frame-spin 8s linear infinite;
 }
 
+.club-tabletop { background: linear-gradient(135deg, #282623, #33261E); border: 1px solid #B99A70; }
+.club-touch-card { perspective: 1200px; }
+.club-card-face { min-height: 280px; overflow-wrap: anywhere; box-shadow: inset 0 1px 0 rgb(255 255 255 / 24%), inset 0 -2px 4px rgb(0 0 0 / 24%), 0 16px 24px -16px #000; transition: transform 180ms ease; }
+.club-card-face[aria-pressed='true'] { transform: rotateY(-4deg); }
+.club-embossed { text-shadow: 0 1px 0 rgb(255 255 255 / 24%), 0 -1px 1px rgb(0 0 0 / 35%); }
+@media (prefers-reduced-motion: reduce) {
+  .club-touch-card, .club-card-face { transform: none !important; transition: none !important; }
+}
 .member-card {
   --rx: 0deg;
   --ry: 0deg;

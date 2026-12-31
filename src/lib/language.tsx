@@ -35,6 +35,8 @@ export function translateText(text: string, language: Language): string {
   if (review) return `Mostrar reseña ${review[1]}`;
   const tier = key.match(/^Tier (\d+)$/);
   if (tier) return `Nivel ${tier[1]}`;
+  const vehicleLabel = key.match(/^(.+), (.+ rate)$/);
+  if (vehicleLabel) return `${translateText(vehicleLabel[1], language)}, ${translateText(vehicleLabel[2], language)}`;
   const sizeRate = key.match(/^(.+) (?:rate|tarifa)$/);
   if (sizeRate && (dictionary[sizeRate[1]] ?? lowercaseDictionary[sizeRate[1].toLowerCase()])) return `Tarifa para ${translateText(sizeRate[1], language)}`;
   return text;
