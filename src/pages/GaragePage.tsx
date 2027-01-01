@@ -5,6 +5,7 @@ import { Translate } from '@/lib/language';
 import PageHero from '@/components/ui/PageHero';
 import { Reveal } from '@/components/ui/Reveal';
 import EngravingPreview from '@/components/club/EngravingPreview';
+import ClubProgress from '@/components/club/ClubProgress';
 
 const PREVIEW = [
   { icon: Car, title: 'My vehicles', text: 'Saved sizes, materials and notes' },
@@ -21,6 +22,7 @@ export default function GaragePage() {
         <div className="mx-auto grid max-w-site items-center gap-12 lg:grid-cols-2">
           <Reveal>
             <EngravingPreview />
+            <ClubProgress />
             <p className="mt-8 text-center font-label text-[14px] uppercase tracking-[0.2em] text-mist">Three signature finishes</p>
             <p className="mt-1 text-center text-[13px] text-mist/80">Decorative only. Your tier is earned separately.</p>
           </Reveal>

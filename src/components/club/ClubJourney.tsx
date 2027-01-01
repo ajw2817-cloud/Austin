@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Check } from 'lucide-react';
-import { CARD_FINISHES, PLANS, TIERS, type Tier } from '@/data/club';
+import { CARD_FINISHES, PLANS, TIERS, earnedTier } from '@/data/club';
 import { usePrices } from '@/lib/prices';
 import { Link } from '@/lib/router';
 import { Reveal } from '@/components/ui/Reveal';
@@ -8,9 +8,6 @@ import MemberCard from '@/components/club/MemberCard';
 
 const MAX_VISITS = 15;
 
-function tierFor(visits: number): Tier {
-  return [...TIERS].reverse().find((t) => visits >= t.visits) ?? TIERS[0];
-}
 
 export default function ClubJourney() {
   const prices = usePrices();
@@ -19,7 +16,8 @@ export default function ClubJourney() {
   const [finishId, setFinishId] = useState(CARD_FINISHES[0].id);
   const finish = CARD_FINISHES.find((f) => f.id === finishId) ?? CARD_FINISHES[0];
   const plan = PLANS.find((p) => p.id === planId) ?? PLANS[0];
-  const tier = tierFor(visits);
+  const earned = earnedTier(visits);
+  const tier = earned ?? TIERS[0];
   const nextTier = TIERS.find((t) => t.visits > visits);
   const weeksToNext = nextTier ? (nextTier.visits - visits) * plan.weeks : 0;
   const member = prices.member('sedan');
@@ -81,11 +79,11 @@ export default function ClubJourney() {
               <button
                 key={t.id}
                 type="button"
-                aria-pressed={tier.id === t.id}
+                aria-pressed={earned?.id === t.id}
                 onClick={() => setVisits(t.visits)}
                 style={{ '--pkg': t.accent } as React.CSSProperties}
                 className={`rounded-xl border px-2 py-2.5 text-center transition-all duration-300 ${
-                  tier.id === t.id
+                  earned?.id === t.id
                     ? 'border-[rgb(var(--pkg)/0.75)] bg-[rgb(var(--pkg)/0.12)] text-ivory shadow-[0_0_24px_-10px_rgb(var(--pkg)/0.8)]'
                     : 'border-[rgb(var(--pkg)/0.18)] text-mist hover:border-[rgb(var(--pkg)/0.45)] hover:text-ivory'
                 } ${t.id === 'black-label' ? 'bg-black/40' : ''}`}
@@ -94,10 +92,11 @@ export default function ClubJourney() {
                   <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[rgb(var(--pkg))]" />
                   {t.name}
                 </span>
-                <span className="block text-[12px] opacity-70">{t.visits === 0 ? 'First visit' : `${t.visits} visits`}</span>
+                <span className="block text-[12px] opacity-70">{t.visits === 1 ? 'First visit' : `${t.visits} visits`}</span>
               </button>
             ))}
           </div>
+          <p className="mt-5 text-[15px] text-mist">{visits === 0 ? '0 visits · no earned tier yet. Fictional preview only.' : 'Fictional preview only · owner approval required.'}</p>
           <p className="mt-5 text-[15px] text-mist">
             {nextTier
               ? <>About <span className="text-ivory">{weeksToNext} weeks</span> to {nextTier.name} on this schedule.</>
@@ -122,7 +121,7 @@ export default function ClubJourney() {
         <p className="mt-3 text-center text-[13px] text-mist/80">Decorative only: the finish never changes your price, tier or benefits. Sample card; names and numbers are examples.</p>
 
         <div className="surface mt-6 p-6">
-          <p className="font-label text-[17px] text-ivory">{tier.name} benefits</p>
+          <p className="font-label text-[17px] text-ivory">{tier.name} · Benefits awaiting approval</p>
           <ul className="mt-4 space-y-3 text-[15px]">
             {tier.benefits.map((line) => (
               <li key={line} className="flex gap-3 text-mist">

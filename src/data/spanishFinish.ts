@@ -1,4 +1,6 @@
 export const SPANISH_FINISH: Record<string, string> = {
+  '0 visits · no earned tier yet. Fictional preview only.': '0 visitas · todavía sin nivel. Solo una vista ficticia.',
+  'Fictional preview only · owner approval required.': 'Solo una vista ficticia · requiere aprobación de un propietario.',
   'Work & Reviews': 'Trabajos y opiniones',
   'What should we check twice?': '¿Qué debemos revisar dos veces?',
   'Tell us the spot that matters most. Both owners check that spot and start the walk-around there.': 'Díganos qué zona le importa más. Ambos propietarios la revisan y comienzan allí el recorrido con usted.',

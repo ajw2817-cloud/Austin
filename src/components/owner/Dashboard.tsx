@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CalendarClock, Inbox, LogOut, Palette, RefreshCw, Search, Settings, Target, TrendingUp } from 'lucide-react';
+import { CalendarClock, Inbox, LogOut, RefreshCw, Search, Target, TrendingUp } from 'lucide-react';
 import { packageName } from '@/data/catalog';
 import { supabase } from '@/lib/supabase';
 import { bookingPrice, fetchBookings, fetchSettings, STATUS_META, type BookingRequest, type BookingStatus } from '@/lib/owner';
@@ -11,6 +11,9 @@ import SettingsPanel from '@/components/owner/SettingsPanel';
 import SiteLookPanel from '@/components/owner/SiteLookPanel';
 import RecentUpdates from '@/components/owner/RecentUpdates';
 import ScheduleOverview from '@/components/owner/ScheduleOverview';
+
+import OwnerWorkspaceNav from '@/components/owner/OwnerWorkspaceNav';
+import OwnerRegister from '@/components/owner/OwnerRegister';
 
 const YEAR_GOAL = 100000;
 const ACTIVE: BookingStatus[] = ['requested', 'quoted', 'approved', 'scheduled'];
@@ -117,12 +120,6 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
             <button type="button" onClick={load} disabled={loading} aria-label={loading ? 'Refreshing records' : 'Refresh records'} aria-busy={loading} className="owner-refresh flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors">
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
-            <button type="button" onClick={() => setLookOpen(true)} className="btn-ghost !min-h-[40px] !px-4">
-              <Palette className="h-4 w-4" /> <span className="hidden sm:inline">Site & prices</span>
-            </button>
-            <button type="button" onClick={() => setSettingsOpen(true)} aria-label="Settings" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-champagne-300/30 text-ivory transition-colors hover:border-champagne-300/70">
-              <Settings className="h-4 w-4" />
-            </button>
             <button type="button" onClick={() => supabase.auth.signOut()} className="btn-ghost !min-h-[40px] !px-4"><LogOut className="h-4 w-4" /> <span className="hidden sm:inline">Sign out</span></button>
           </div>
         </div>
@@ -133,13 +130,7 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
           <p className="eyebrow">Austin & Jayden · Owner Headquarters</p>
           <h1 className="mt-3 font-display text-[32px] leading-[1.2] text-ivory sm:text-[44px]">One standard. A clearer day.</h1>
           <p className="mt-4 max-w-2xl text-mist">Review requests, prepare for upcoming visits, and open the exact customer and vehicle record from one place.</p>
-          <nav aria-label="Headquarters workspace" className="mt-6 flex flex-wrap gap-3">
-            <a href="#hq-overview" className="btn-ghost">Business overview</a>
-            <a href="#hq-schedule" className="btn-ghost">Today & schedule</a>
-            <a href="#hq-records" className="btn-ghost">Customers & requests</a>
-            <a href="#hq-updates" className="btn-ghost">Recent updates</a>
-            <button type="button" onClick={() => setLookOpen(true)} className="btn-ghost">Site studio</button>
-          </nav>
+          <div className="mt-6"><OwnerWorkspaceNav onSettings={() => setSettingsOpen(true)} onStudio={() => setLookOpen(true)} /></div>
         </section>
         <p role="status" className="mb-4 text-[13px] text-mist">{loading ? 'Refreshing records; summary counts are unavailable until loading finishes.' : error ? 'Records could not refresh; any retained rows are last loaded, not confirmed current.' : loadedAt !== null ? `${bookings.length} records loaded, latest up to 500 only. Summaries reflect loaded records, not all appointments.` : 'Records have not loaded yet.'}</p>
         {!loading && !error && (stats.fresh > 0 || stats.reviewsPending > 0) && (
@@ -242,6 +233,7 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
             </ul>
           )}
         </div>
+        <OwnerRegister />
       </main>
 
       {open && <RequestDrawer key={open.id} booking={open} reviewUrl={reviewUrl} onClose={closeDrawer} onSaved={onSaved} onOpenSettings={() => { setOpenId(null); setSettingsOpen(true); }} />}

@@ -10,6 +10,7 @@ import FaqList from '@/components/ui/FaqList';
 import FinalCta from '@/components/ui/FinalCta';
 import { SectionHeading } from '@/components/ui/Reveal';
 import TierCards from '@/components/club/TierCards';
+import ClubProgress from '@/components/club/ClubProgress';
 import { Link } from '@/lib/router';
 
 export default function MembershipsPage() {
@@ -57,6 +58,7 @@ export default function MembershipsPage() {
       <section id="tiers" className="scroll-mt-24 px-5 py-16 sm:px-8">
         <div className="mx-auto max-w-site">
           <SectionHeading eyebrow="Exactly three tiers" title="Emerald. Champagne. Black Label." intro="One clear progression. Your schedule does not determine your tier; qualifying visits do." />
+          <ClubProgress />
           <TierCards />
           <details className="surface surface-solid mt-8 p-6">
             <summary className="cursor-pointer font-label text-champagne-200">Membership eligibility and benefit limits</summary>

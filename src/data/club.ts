@@ -58,7 +58,7 @@ export const TIERS: Tier[] = [
   {
     id: 'emerald',
     name: 'Emerald',
-    visits: 0,
+    visits: 1,
     requirement: 'With your first qualifying visit',
     summary: 'The beginning of your TWOFOLD membership.',
     benefits: [
@@ -106,6 +106,23 @@ export const REWARD_RULES = [
   'Tiers are kept with at least 4 qualifying visits in each 12-month period; otherwise membership moves down one tier.',
   'Club benefits are provisional and begin only after owner approval. Nothing here is a subscription.',
 ];
+
+export function earnedTier(visits: number): Tier | null {
+  return [...TIERS].reverse().find(tier => visits >= tier.visits) ?? null;
+}
+
+export interface QualifyingVisit {
+  id: string;
+  status: string;
+  paid: boolean;
+  verified: boolean;
+  ownerApproved: boolean;
+  packageEligible: boolean;
+}
+
+export function qualifyingVisitCount(visits: readonly QualifyingVisit[]): number {
+  return new Set(visits.filter(visit => visit.status === 'completed' && visit.paid && visit.verified && visit.ownerApproved && visit.packageEligible).map(visit => visit.id)).size;
+}
 
 export interface CardFinish {
   id: string;
