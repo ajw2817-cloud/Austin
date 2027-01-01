@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarClock, Inbox, LogOut, RefreshCw, Search, Target, TrendingUp } from 'lucide-react';
 import { packageName } from '@/data/catalog';
 import { supabase } from '@/lib/supabase';
@@ -14,6 +14,7 @@ import ScheduleOverview from '@/components/owner/ScheduleOverview';
 
 import OwnerWorkspaceNav from '@/components/owner/OwnerWorkspaceNav';
 import OwnerRegister from '@/components/owner/OwnerRegister';
+import { useLanguage } from '@/lib/language';
 
 const YEAR_GOAL = 100000;
 const ACTIVE: BookingStatus[] = ['requested', 'quoted', 'approved', 'scheduled'];
@@ -32,6 +33,15 @@ type FilterId = (typeof FILTERS)[number]['id'];
 const doneDate = (b: BookingRequest) => new Date(b.scheduled_at ?? b.updated_at);
 
 export default function Dashboard({ userId, email }: { userId: string; email: string }) {
+  const { language } = useLanguage();
+  const es = language === 'es';
+  const live = useRef(true);
+  const generation = useRef(0);
+  const inFlight = useRef(false);
+  const editing = useRef(false);
+  const known = useRef<Set<string> | null>(null);
+  const [notice, setNotice] = useState('');
+  const [offline, setOffline] = useState(() => !navigator.onLine);
   const [bookings, setBookings] = useState<BookingRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -44,26 +54,54 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
   const [loadedAt, setLoadedAt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now);
 
+  editing.current = !!openId || settingsOpen || lookOpen;
   const load = useCallback(async () => {
+    if (!live.current || inFlight.current || editing.current) return;
+    if (!navigator.onLine) { setOffline(true); return; }
+    inFlight.current = true;
+    const started = generation.current;
     setLoading(true);
     try {
       const result = await fetchBookings();
+      if (!live.current || started !== generation.current || editing.current) return;
       if ('error' in result) return setError(result.error);
       setError('');
+      const ids = new Set(result.data.filter(b => b.status === 'requested').map(b => b.id));
+      const added = known.current ? [...ids].filter(id => !known.current!.has(id)).length : 0;
+      known.current = ids;
+      if (added) setNotice(`${added} new web requests need a reply. / ${added} nuevas solicitudes web necesitan respuesta.`);
+      setOffline(false);
       setBookings(result.data);
       setLoadedAt(Date.now());
       setNow(Date.now());
     } catch {
-      setError('We could not load requests. Please refresh.');
+      if (live.current && started === generation.current) setError('We could not load requests. Please refresh.');
     } finally {
-      setLoading(false);
+      inFlight.current = false;
+      if (live.current && started === generation.current) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
+    live.current = true;
     load();
-    fetchSettings().then(setReviewUrl);
-  }, [load]);
+    const settingsGeneration = generation.current;
+    fetchSettings().then(value => { if (live.current && settingsGeneration === generation.current) setReviewUrl(value); });
+    const check = () => { if (document.visibilityState === 'visible') { setOffline(!navigator.onLine); load(); } };
+    const timer = window.setInterval(check, 90000);
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('online', check);
+    const onOffline = () => setOffline(true);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      live.current = false;
+      generation.current++;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', check);
+      window.removeEventListener('online', check);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, [load, userId]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 60000);
@@ -93,6 +131,7 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
       .filter((b) => !q || `${b.reference} ${b.customer_name} ${b.phone} ${b.vehicle_make} ${b.vehicle_model} ${b.city}`.toLowerCase().includes(q));
   }, [bookings, filter, query]);
 
+  const pending = bookings.filter(b => b.status === 'requested').sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
   const open = bookings.find((b) => b.id === openId);
   const onSaved = (u: BookingRequest) => setBookings((list) => list.map((b) => (b.id === u.id ? u : b)));
   const yearPct = Math.min(100, (stats.year / YEAR_GOAL) * 100);
@@ -117,7 +156,7 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
           </div>
           <div className="flex items-center gap-2">
             <span className="hidden text-[14px] text-mist md:block">{email}</span>
-            <button type="button" onClick={load} disabled={loading} aria-label={loading ? 'Refreshing records' : 'Refresh records'} aria-busy={loading} className="owner-refresh flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors">
+            <button type="button" onClick={load} disabled={loading || !!openId || settingsOpen || lookOpen} aria-label={loading ? 'Refreshing records' : 'Refresh records'} aria-busy={loading} className="owner-refresh flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors">
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
             <button type="button" onClick={() => supabase.auth.signOut()} className="btn-ghost !min-h-[40px] !px-4"><LogOut className="h-4 w-4" /> <span className="hidden sm:inline">Sign out</span></button>
@@ -128,6 +167,7 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
       <main className="mx-auto flex max-w-[1320px] flex-col px-5 py-10 sm:px-8 lg:block">
         <section className="order-[-2] mb-8 border-b border-champagne-300/20 pb-8 lg:order-none">
           <p className="eyebrow">Austin & Jayden · Owner Headquarters</p>
+          <img src="/scenes/club-garage-black.webp" alt="" className="mb-4 h-16 w-24 rounded-lg border border-champagne-300/25 object-cover object-center" />
           <h1 className="mt-3 font-display text-[32px] leading-[1.2] text-ivory sm:text-[44px]">One standard. A clearer day.</h1>
           <p className="mt-4 max-w-2xl text-mist">Review requests, prepare for upcoming visits, and open the exact customer and vehicle record from one place.</p>
           <div className="mt-6"><OwnerWorkspaceNav onSettings={() => setSettingsOpen(true)} onStudio={() => setLookOpen(true)} /></div>
@@ -143,6 +183,14 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
             </div>
           </section>
         )}
+        <section className="surface order-[-1] mb-8 p-5 sm:p-6" aria-labelledby="needs-reply">
+          <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="needs-reply" className="font-display text-2xl text-ivory">{es ? 'Necesita respuesta' : 'Needs reply'}</h2><button type="button" onClick={load} disabled={loading || !!openId} className="btn-ghost">{es ? 'Actualizar' : 'Refresh'}</button></div>
+          <p className="mt-3 text-sm text-mist">{loadedAt ? `${es ? 'Última comprobación correcta' : 'Last successful check'}: ${new Date(loadedAt).toLocaleTimeString(es ? 'es-US' : 'en-US')}` : (es ? 'Todavía sin comprobación correcta.' : 'No successful check yet.')}</p>
+          <p role="status" className="mt-2 text-sm text-ivory">{offline ? (es ? 'Sin conexión · registros anteriores, no actuales.' : 'Offline · retained records are not current.') : error || (loadedAt && now - loadedAt > 180000 ? (es ? 'Registros desactualizados · actualice.' : 'Records are stale · refresh to check.') : notice)}</p>
+          <p className="mt-2 text-sm text-mist">{es ? 'Solo solicitudes web. Las comprobaciones se pausan mientras edita.' : 'Web requests only. Checks pause while an editor is open.'}</p>
+          <ul className="mt-4 space-y-4">{pending.map(b => <li key={b.id} className="border-t border-champagne-300/20 pt-4"><p className="break-words text-ivory">{b.reference} · {b.vehicle_year} {b.vehicle_make} {b.vehicle_model}</p><p className="mt-1 text-sm text-mist">{new Date(b.created_at).toLocaleString(es ? 'es-US' : 'en-US')}</p><button type="button" className="btn-ghost mt-3" onClick={() => { setNotice(''); setOpenId(b.id); }}>{es ? 'Abrir solicitud' : 'Open request'}</button></li>)}</ul>
+          {!pending.length && !loading && !error && !offline && <p className="mt-4 text-mist">{es ? 'No hay solicitudes pendientes en los registros cargados.' : 'No pending requests in the loaded records.'}</p>}
+        </section>
         <div id="hq-overview" className="grid scroll-mt-24 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {cards.map((s, i) => (
             <div key={s.label} className="surface anim-fade-up p-6" style={{ animationDelay: `${i * 70}ms` }}>
@@ -191,8 +239,8 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
             ))}
           </div>
           <label className="relative block lg:w-80">
-            <span className="sr-only">Search requests</span>
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-champagne-300" />
+            <span className="mb-2 block text-sm text-ivory">Search requests</span>
+            <Search className="pointer-events-none absolute left-4 bottom-4 h-4 w-4 -translate-y-1/2 text-champagne-300" />
             <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name, phone, reference" className="field !rounded-full !pl-11" />
           </label>
         </div>
@@ -207,9 +255,9 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
           ) : shown.length === 0 ? (
             <p className="p-10 text-center text-mist">{loading || error ? 'No matching rows in the last loaded records. Current counts are unavailable.' : bookings.length === 0 ? 'No booking requests in these loaded records.' : 'Nothing matches this loaded view.'}</p>
           ) : (
-            <ul className="divide-y divide-champagne-300/10">
+            <ul className="space-y-4 p-3">
               {shown.map((b) => (
-                <li key={b.id}>
+                <li key={b.id} className="rounded-xl border border-champagne-300/20">
                   <button type="button" onClick={() => setOpenId(b.id)} className="grid w-full min-w-0 gap-2 p-5 text-left transition-colors hover:bg-champagne-300/5 [&>span]:min-w-0 [&>span]:break-words md:grid-cols-[minmax(0,1.3fr)_minmax(0,1.3fr)_minmax(0,1fr)_110px_130px] md:items-center md:gap-4">
                     <span>
                       <span className="block font-label text-[16px] text-ivory">{b.customer_name}</span>
@@ -218,6 +266,7 @@ export default function Dashboard({ userId, email }: { userId: string; email: st
                     <span>
                       <span className="block text-[15px] text-ivory">{packageName(b.package_id)}</span>
                       <span className="block text-[13px] text-mist">{b.vehicle_year} {b.vehicle_make} {b.vehicle_model}</span>
+                      {b.concerns && <span className="owner-care-note mt-2 block text-sm text-ivory">{b.concerns}</span>}
                       <span className="mt-1 block text-[13px] text-champagne-100">Contact preference: {b.contact_preference || 'Not recorded'}</span>
                       {b.access_notes && <span className="mt-1 block text-[13px] text-mist">Access: {b.access_notes}</span>}
                     </span>

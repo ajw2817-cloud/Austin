@@ -75,7 +75,7 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
   const [greeting, setGreeting] = useState<Greeting | null>(null);
   const [remote, setRemote] = useState<RemoteDraft | null>(null);
   const [syncedUser, setSyncedUser] = useState<string | null>(null);
-  const [rememberDetails, setRememberDetails] = useState(true);
+  const [rememberDetails, setRememberDetails] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
   const focusChosenStep = useRef(false);
   const draftRef = useRef(draft);
@@ -134,6 +134,7 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
 
   const errors = showErrors ? stepErrors(step, draft) : {};
   const update = (patch: Partial<BookingDraft>) => {
+    if (['vehicleYear', 'vehicleMake', 'vehicleModel', 'sizeId'].some(key => key in patch)) setRememberDetails(false);
     if (patch.sizeId !== undefined) sizeChosen.current = true;
     setDraft((d) => ({ ...d, ...patch, ...(patch.sizeId !== undefined ? { vehicleSizeChosen: true } : {}) }));
   };
@@ -154,6 +155,7 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
   };
 
   const resume = () => {
+    setRememberDetails(false);
     if (!remote) return;
     setDraft(remote.draft);
     goTo(resumeStep(remote.draft, remote.step));
@@ -161,6 +163,7 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
   };
 
   const startFresh = () => {
+    setRememberDetails(false);
     if (isolated) {
       setDraft(applyParams(EMPTY_DRAFT, search));
       goTo(0);
@@ -192,7 +195,7 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
     setSubmitError('');
     let result: Awaited<ReturnType<typeof submitBooking>>;
     try {
-      result = await submitBooking(draft, prices, actor, rememberDetails);
+      result = await submitBooking(draft, prices, actor, rememberDetails && !isolated);
     } catch {
       console.error('Booking request recovery failed');
       setSubmitError('Your request outcome could not be checked. Please do not resend; call or text us to check whether it arrived.');
@@ -257,6 +260,7 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
             <div className="mt-4 flex flex-wrap gap-2">
               <button type="button" className="btn-ghost min-h-[44px] w-full whitespace-normal px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-200 sm:w-auto" onClick={() => {
                 const saved = loadDraft(scope);
+                setRememberDetails(false);
                 setDraft(saved);
                 setStep(resumeStep(saved, loadStep(scope)));
                 focusChosenStep.current = true;
@@ -264,6 +268,7 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
                 setSaveNotice('Saved draft shown without changes. Reload returns to the separate link. / Borrador guardado mostrado sin cambios. Al recargar vuelve al enlace separado.');
               }}>Review saved / Revisar guardado</button>
               <button type="button" className="btn-primary min-h-[44px] w-full whitespace-normal px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-200 sm:w-auto" onClick={() => {
+                setRememberDetails(false);
                 setDraft(applyParams(EMPTY_DRAFT, search));
                 setStep(0);
                 focusChosenStep.current = true;
@@ -324,8 +329,8 @@ function ScopedBookPage({ search, scope, user }: { search: string; scope: string
                 <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-2xl border border-champagne-300/15 bg-ink/40 p-4 text-[15px] text-ivory">
                   <input type="checkbox" checked={rememberDetails} onChange={(e) => setRememberDetails(e.target.checked)} className="mt-1 h-4 w-4 accent-champagne-300" />
                   <span>
-                    Save my vehicle, address and contact details to my account
-                    <span className="block text-[14px] text-mist">Next time they are filled in for you.</span>
+                    {rememberDetails ? 'Replace my saved profile details' : 'This visit only'}
+                    <span className="block text-[14px] text-mist">Opt in to replace the single saved vehicle, contact details, address and access notes with this request’s details. Your care note stays with this visit. Unchecked keeps your saved profile unchanged.</span>
                   </span>
                 </label>
               )}

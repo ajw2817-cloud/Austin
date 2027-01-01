@@ -821,6 +821,13 @@ a:hover > .logo-hat { transform: rotate(-14deg) translateY(-2px); }
 .holiday-signature::after { right: 0; transform-origin: right; }
 .holiday-signature[data-animate='true']::before, .holiday-signature[data-animate='true']::after { animation: signature-meet 700ms ease-out both; }
 .holiday-signature[data-animate='true'] > span { animation: signature-greeting 700ms ease-out both; }
+.owner-workspace .surface, .owner-workspace .owner-ivory, .owner-request { background: #282623 !important; color: #f4eee1; box-shadow: inset 0 1px 0 #b99a7040; }
+.owner-workspace .field, .owner-request .field { background: #33302c !important; color: #f4eee1; border-color: #b99a7080; }
+.owner-workspace .field-label, .owner-request .field-label { color: #f4eee1; }
+.owner-workspace :is(input, select, textarea, button, a):focus-visible, .owner-request :is(input, select, textarea, button, a):focus-visible { outline: 2px solid #ddc6a2; outline-offset: 3px; }
+.owner-workspace :disabled, .owner-request :disabled { opacity: .65; cursor: not-allowed; }
+.owner-care-note { border-top: 1px solid #b99a70; border-left: 1px solid #b99a70; padding: 8px 0 0 8px; }
+@media (prefers-reduced-motion: reduce) { .owner-workspace *, .owner-request * { animation: none !important; transition: none !important; } }
 @keyframes signature-meet { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes signature-greeting { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .holiday-signature[data-animate='true']::before, .holiday-signature[data-animate='true']::after, .holiday-signature[data-animate='true'] > span { animation: none; } }

@@ -6,6 +6,7 @@ import PageHero from '@/components/ui/PageHero';
 import { Reveal } from '@/components/ui/Reveal';
 import EngravingPreview from '@/components/club/EngravingPreview';
 import ClubProgress from '@/components/club/ClubProgress';
+import FamilyGarageDemo from '@/components/club/FamilyGarageDemo';
 
 const PREVIEW = [
   { icon: Car, title: 'My vehicles', text: 'Saved sizes, materials and notes' },
@@ -36,6 +37,7 @@ export default function GaragePage() {
             <ul className="mt-8 grid gap-3 sm:grid-cols-2">
               {PREVIEW.map(p => <li key={p.title} className="relative overflow-hidden rounded-2xl border border-champagne-300/15 bg-ink/60 p-5"><p.icon className="h-5 w-5 text-champagne-300" /><p className="mt-3 font-label text-[16px] text-ivory">{p.title}</p><p className="mt-1 text-[14px] text-mist">{p.text}</p><Lock className="absolute right-4 top-4 h-4 w-4 text-champagne-300/60" /></li>)}
             </ul>
+            <FamilyGarageDemo />
             <p className="mt-8 text-[16px] text-mist">These member features are a preview, not an active dashboard. View real booking history and saved details in your account, or text us about Club eligibility.</p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <div className="min-w-0 flex-1">

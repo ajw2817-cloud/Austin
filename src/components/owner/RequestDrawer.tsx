@@ -151,6 +151,7 @@ export default function RequestDrawer({ booking, reviewUrl, onClose, onSaved, on
           </button>
         </div>
 
+        <div className="owner-care-note mt-5 break-words text-ivory"><p className="font-label">{b.vehicle_year} {b.vehicle_make} {b.vehicle_model}</p>{b.concerns && <p className="mt-2 text-sm leading-relaxed">{b.concerns}</p>}</div>
         {showRecorded && <EditConflict record={b} quote={quote} when={when} notes={notes} action={proposedAction} blocked={blocked} uncertain={uncertain.current} />}
 
         <div className="mt-6 grid grid-cols-3 gap-2">

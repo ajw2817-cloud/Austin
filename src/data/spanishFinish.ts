@@ -1,4 +1,7 @@
 export const SPANISH_FINISH: Record<string, string> = {
+  'This visit only': 'Solo esta visita',
+  'Replace my saved profile details': 'Reemplazar los datos guardados de mi perfil',
+  'Opt in to replace the single saved vehicle, contact details, address and access notes with this request’s details. Your care note stays with this visit. Unchecked keeps your saved profile unchanged.': 'Marque la casilla para reemplazar el único vehículo guardado, los datos de contacto, la dirección y las notas de acceso con los datos de esta solicitud. La nota de cuidado permanece en esta visita. Sin marcar, su perfil no cambia.',
   'Requested time:': 'Horario solicitado:',
   'Extras require your approval before work begins.': 'Los servicios adicionales requieren su aprobación antes de comenzar el trabajo.',
   'Check the details below. This is a booking request, not a confirmed appointment. We confirm your price and exact time before anything is booked. Extras require your approval before work begins.': 'Revise los detalles. Esta es una solicitud, no una cita confirmada. Confirmamos el precio y el horario exacto antes de reservar. Los servicios adicionales requieren su aprobación antes de comenzar el trabajo.',

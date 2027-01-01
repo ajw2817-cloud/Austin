@@ -86,7 +86,7 @@ const source = fs.readFileSync('src/components/owner/Dashboard.tsx', 'utf8');
 assert.ok(!source.includes('Date.now() - 6 * 36e5'));
 assert.match(source, /setFilter\('scheduled'\)/);
 assert.match(source, /onOpen=\{setOpenId\}/);
-assert.match(source, /disabled=\{loading\}/);
+assert.match(source, /disabled=\{loading \|\| !!openId \|\| settingsOpen \|\| lookOpen\}/);
 assert.match(source, /loading \|\| error \|\| loadedAt === null \? '—'/);
 assert.match(source, /<RequestDrawer key=\{open.id\} booking=\{open\}/);
 assert.match(fs.readFileSync('src/lib/owner.ts', 'utf8'), /\.limit\(500\)/);
