@@ -1,7 +1,7 @@
 import { CalendarClock, Camera, Car, Inbox, KeyRound, Lock, MessageSquare } from 'lucide-react';
 import { PHONE_SMS } from '@/data/catalog';
 import { Link } from '@/lib/router';
-import { Translate } from '@/lib/language';
+import { Translate, useLanguage } from '@/lib/language';
 import PageHero from '@/components/ui/PageHero';
 import { Reveal } from '@/components/ui/Reveal';
 import EngravingPreview from '@/components/club/EngravingPreview';
@@ -15,6 +15,8 @@ const PREVIEW = [
 ];
 
 export default function GaragePage() {
+  const { language } = useLanguage();
+  const es = language === 'es';
   return (
     <Translate>
       <PageHero eyebrow="Member experience · preview" title={<>The Private <span className="gilded italic">Garage</span></>} intro="A quieter space for your vehicle’s care. Explore the Club experience below; your current bookings and saved details are available in your account." />
@@ -36,7 +38,11 @@ export default function GaragePage() {
             </ul>
             <p className="mt-8 text-[16px] text-mist">These member features are a preview, not an active dashboard. View real booking history and saved details in your account, or text us about Club eligibility.</p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Link to="/account" className="btn-primary">Open your account</Link>
+              <div className="min-w-0 flex-1">
+                <p className="mb-4 text-[15px] leading-relaxed text-ivory">{es ? 'Su primera visita elegible, completada, pagada y verificada, puede iniciar Emerald con aprobación de los propietarios. Solicitar una cita no confirma la visita ni concede beneficios.' : 'Your first completed, paid, verified qualifying visit can begin Emerald with owner approval. Requesting an appointment does not confirm the visit or grant benefits.'}</p>
+                <Link to="/book" className="btn-primary">{es ? 'Solicitar primera visita' : 'Request your first visit'}</Link>
+                <Link to="/account" className="mt-3 block min-h-11 py-3 text-champagne-100 underline">Open your account</Link>
+              </div>
               <a href={`${PHONE_SMS}?body=${encodeURIComponent('Hi TWOFOLD, I would like to ask about Twofold Club membership.')}`} className="btn-ghost"><MessageSquare className="h-4 w-4" /> Ask about membership</a>
             </div>
           </Reveal>

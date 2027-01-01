@@ -89,7 +89,10 @@ export function holidayFor(date: Date): Holiday | null {
 
   if (between(new Date(y, 9, 10), new Date(y, 9, 31))) return pick('halloween');
   if (between(new Date(y, 10, 1), thanksgiving(y))) return pick('thanksgiving');
-  if (between(new Date(y, 11, 1), new Date(y, 11, 31)) || (date.getMonth() === 0 && date.getDate() === 1)) return pick('christmas');
+  const eastern = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'numeric', day: 'numeric' }).formatToParts(date);
+  const easternMonth = Number(eastern.find(part => part.type === 'month')?.value);
+  const easternDay = Number(eastern.find(part => part.type === 'day')?.value);
+  if (easternMonth === 12 || (easternMonth === 1 && easternDay === 1)) return pick('christmas');
   if (between(new Date(y, easter.getMonth(), easter.getDate() - 14), easter)) return pick('easter');
   return null;
 }
@@ -116,9 +119,47 @@ function holidayDay(id: HolidayId, year: number): Date {
   return easterSunday(year);
 }
 
+export interface HolidaySignature {
+  event: 'christmas' | 'new-year';
+  key: string;
+  kind: 'until' | 'today';
+  target: Date;
+  en: string;
+  es: string;
+}
+
+export function holidaySignature(now: Date): HolidaySignature | null {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(now);
+  const value = (type: string) => Number(parts.find(part => part.type === type)?.value);
+  const year = value('year'), month = value('month'), day = value('day');
+  const christmas = month === 12 && (day === 24 || day === 25);
+  const newYear = (month === 12 && day === 31) || (month === 1 && day === 1);
+  if (!christmas && !newYear) return null;
+  const event = christmas ? 'christmas' : 'new-year';
+  const eventYear = newYear && month === 12 ? year + 1 : year;
+  const date = christmas ? `${eventYear}-12-25` : `${eventYear}-01-01`;
+  return { event, key: `twofold-holiday-signature:${event}:${eventYear}`, kind: (christmas ? day === 25 : month === 1) ? 'today' : 'until', target: new Date(`${date}T00:00:00-05:00`), en: christmas ? 'Merry Christmas' : 'Happy New Year', es: christmas ? '¡Feliz Navidad!' : '¡Feliz Año Nuevo!' };
+}
+
+export function claimHolidaySignature(key: string, storage: Pick<Storage, 'getItem' | 'setItem'>): boolean {
+  try {
+    if (storage.getItem(key)) return false;
+    storage.setItem(key, 'seen');
+    return true;
+  } catch { return false; }
+}
+
 export type Countdown = { kind: 'until'; target: Date } | { kind: 'today' } | null;
 
 export function countdownFor(id: HolidayId, now: Date): Countdown {
+  if (id === 'christmas') {
+    const eastern = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(now);
+    const part = (type: string) => Number(eastern.find(item => item.type === type)?.value);
+    if (part('month') === 12 && part('day') === 25) return { kind: 'today' };
+    const target = new Date(`${part('year')}-12-25T00:00:00-05:00`);
+    const days = (target.getTime() - now.getTime()) / 86_400_000;
+    return days > 0 && days <= 60 ? { kind: 'until', target } : null;
+  }
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   for (const year of [now.getFullYear() - 1, now.getFullYear(), now.getFullYear() + 1]) {
     const day = holidayDay(id, year);

@@ -10,7 +10,7 @@ interface MemberCardProps {
   engraving?: { name: string; motif: string; texture: string };
 }
 
-export default function MemberCard({ tier, planName, finish, engraving }: MemberCardProps) {
+export default function MemberCard({ tier, planName, visits, finish, engraving }: MemberCardProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [reverse, setReverse] = useState(false);
   const { language } = useLanguage();
@@ -31,7 +31,8 @@ export default function MemberCard({ tier, planName, finish, engraving }: Member
       <div ref={ref} onPointerMove={onMove} onPointerLeave={resetTilt} className="member-card club-touch-card" onKeyDown={event => {
         if (event.key === 'Escape') { setReverse(false); resetTilt(); }
       }}>
-        <button type="button" aria-pressed={reverse} aria-label={es ? 'Girar tarjeta de muestra' : 'Flip preview card'} onClick={() => setReverse(value => !value)} data-motif={engraving?.motif} data-texture={engraving?.texture} className="club-card-face relative w-full rounded-[20px] p-5 text-left sm:p-6" style={{ background: finish.bg, color: finish.ink, border: `1px solid ${finish.edge}` }}>
+        <button type="button" aria-pressed={reverse} aria-label={es ? 'Girar tarjeta de muestra' : 'Flip preview card'} onClick={() => setReverse(value => !value)} data-motif={engraving?.motif} data-texture={engraving?.texture} data-finish={finish.id} className="club-card-face relative w-full rounded-[20px] p-5 text-left sm:p-6" style={{ background: finish.bg, color: finish.id === 'ivory' ? '#141713' : '#F4EEE1', border: '1px solid #b99a70' }}>
+          <span aria-hidden="true" className="card-upper-reflection pointer-events-none absolute inset-x-5 top-0 h-px" />
           {engraving && <span aria-hidden="true" className="engraving-hairline pointer-events-none absolute inset-2 rounded-[14px] border border-current opacity-40" />}
           {reverse ? (
             <div className="space-y-4">
@@ -45,12 +46,14 @@ export default function MemberCard({ tier, planName, finish, engraving }: Member
               <img src="/logo.png" alt="TWOFOLD" className="h-8 w-auto" style={{ filter: finish.ink === '#0A0A0B' ? 'brightness(0.15)' : 'none' }} />
               <p className="club-embossed font-display text-2xl">{engraving?.name || finish.label}</p>
               <p className="text-sm">{es ? 'Acabado de muestra' : 'Preview finish'}</p>
-              <p className="text-sm">{es ? 'Nivel mostrado como ejemplo:' : 'Illustrative tier:'} {tier.name}</p>
+              <p className="text-sm">{es ? 'Nivel mostrado como ejemplo:' : 'Illustrative tier:'} {visits > 0 ? tier.name : (es ? 'Todavía sin nivel ganado' : 'No earned tier yet')}</p>
             </div>
           )}
           <span className="mt-5 block text-xs underline underline-offset-4">{es ? 'Toque o pulse Intro para girar · Esc para volver' : 'Tap or press Enter to flip · Esc to return'}</span>
         </button>
       </div>
+      <p className="mt-4 text-sm font-medium text-ivory">{es ? 'Visitas de ejemplo:' : 'Sample visits:'} {visits} · {es ? 'Siguiente nivel:' : 'Next tier:'} {visits < 1 ? 'Emerald · 1' : visits < 5 ? 'Champagne · 5' : visits < 12 ? 'Black Label · 12' : (es ? 'Máximo nivel de muestra' : 'Top sample tier')}</p>
+      <p className="mt-2 text-xs leading-relaxed text-ivory/85">{es ? 'Recuento real y aprobación no verificados. Ningún beneficio se concede desde esta tarjeta.' : 'Actual count and approval unverified. This card grants no benefits.'}</p>
     </div>
   );
 }

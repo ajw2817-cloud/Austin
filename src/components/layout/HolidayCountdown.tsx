@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { countdownFor, type HolidayId } from '@/data/holidays';
+import { useEffect, useRef, useState } from 'react';
+import { claimHolidaySignature, countdownFor, holidaySignature, type HolidayId } from '@/data/holidays';
+import { useLanguage } from '@/lib/language';
 
 function useNow() {
   const [now, setNow] = useState(() => new Date());
@@ -19,7 +20,23 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 export default function HolidayCountdown({ id, name, compact }: { id: HolidayId; name: string; compact?: boolean }) {
   const now = useNow();
-  const cd = countdownFor(id, now);
+  const { language } = useLanguage();
+  const signature = id === 'christmas' ? holidaySignature(now) : null;
+  const previous = useRef(signature);
+  const [animatedKey, setAnimatedKey] = useState('');
+  const excluded = /^\/(book|checkout)(\/|$)/.test(window.location.pathname);
+  useEffect(() => {
+    const prior = previous.current;
+    previous.current = signature;
+    if (excluded || signature?.kind !== 'today') return;
+    try {
+      const first = claimHolidaySignature(signature.key, window.localStorage);
+      if (first && prior?.key === signature.key && prior.kind === 'until' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) setAnimatedKey(signature.key);
+    } catch { setAnimatedKey(''); }
+  }, [signature?.key, signature?.kind, excluded]);
+  if (excluded) return null;
+  if (signature?.kind === 'today') return <span className="holiday-signature inline-block pt-3 font-label text-sm" data-event={signature.event} data-animate={animatedKey === signature.key} role="status"><span>{language === 'es' ? signature.es : signature.en}</span></span>;
+  const cd = signature?.kind === 'until' ? { kind: 'until' as const, target: signature.target } : countdownFor(id, now);
   if (!cd) return null;
 
   if (cd.kind === 'today') {

@@ -809,6 +809,21 @@ a:hover > .logo-hat { transform: rotate(-14deg) translateY(-2px); }
     color: transparent;
   }
 }
+.club-card-face::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: repeating-linear-gradient(0deg, transparent 0 2px, rgb(255 255 255 / 3%) 2px 3px); }
+.club-card-face[data-finish='onyx'] .club-embossed { color: #f4eee1; font-weight: 600; text-shadow: 0 1px 1px #000; }
+.club-card-face[data-finish='ivory'] .club-embossed { color: #141713; font-weight: 600; text-shadow: none; }
+.card-upper-reflection { background: linear-gradient(90deg, transparent, rgb(255 255 255 / 70%), transparent); }
+.owner-engraved-tab[aria-current='location'] { border: 1px solid rgb(185 154 112 / 55%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%); font-weight: 600; }
+.holiday-signature { position: relative; pointer-events: none; color: #dcc6a1; }
+.holiday-signature[data-event='christmas'] { color: #f4eee1; }
+.holiday-signature::before, .holiday-signature::after { content: ''; position: absolute; top: 0; width: 50%; height: 1px; background: currentColor; }
+.holiday-signature::before { left: 0; transform-origin: left; }
+.holiday-signature::after { right: 0; transform-origin: right; }
+.holiday-signature[data-animate='true']::before, .holiday-signature[data-animate='true']::after { animation: signature-meet 700ms ease-out both; }
+.holiday-signature[data-animate='true'] > span { animation: signature-greeting 700ms ease-out both; }
+@keyframes signature-meet { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes signature-greeting { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .holiday-signature[data-animate='true']::before, .holiday-signature[data-animate='true']::after, .holiday-signature[data-animate='true'] > span { animation: none; } }
 @media (forced-colors: active) {
   .pkg-card .package-price .gilded,
   .pkg-card .package-price .gilded * {
