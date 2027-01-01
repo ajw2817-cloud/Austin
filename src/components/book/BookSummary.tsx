@@ -191,7 +191,7 @@ export function ReviewStep({ draft, goTo }: { draft: BookingDraft; goTo: (step: 
   const sections = [
     { title: 'Vehicle', step: 0, lines: [`${draft.vehicleYear} ${draft.vehicleMake} ${draft.vehicleModel}`, `${t(getSize(draft.sizeId).label)}, ${t('condition')}: ${t(draft.condition)}${draft.specialMaterials ? t(', delicate finishes noted') : ''}`, flags.length ? `${t('Noted:')} ${flags.join(', ')}` : ''] },
     { title: 'Detail', step: 1, lines: [service?.name ?? '', extras.length ? `${t('Enhancements:')} ${extras.join(', ')}` : t('No enhancements'), plan ? `${t('Routine Care interest:')} ${t(plan.short).toLowerCase()}${t(', planned together after this visit')}` : '', draft.concerns ? `${t('Notes:')} ${draft.concerns}` : ''] },
-    { title: 'When & where', step: 2, lines: [`${date}, ${t(slot?.label ?? '').toLowerCase()} (${t(slot?.time ?? '')})`, `${draft.addressLine}, ${draft.city} ${draft.zip}`, draft.accessNotes ? `${t('Access:')} ${draft.accessNotes}` : ''] },
+    { title: 'When & where', step: 2, lines: [`${t('Requested time:')} ${date}, ${t(slot?.label ?? '').toLowerCase()} (${t(slot?.time ?? '')})`, `${draft.addressLine}, ${draft.city} ${draft.zip}`, draft.accessNotes ? `${t('Access:')} ${draft.accessNotes}` : ''] },
     { title: 'Contact', step: 3, lines: [draft.name, draft.phone, draft.email, `${t('Prefers:')} ${t(draft.contactPreference)}`, draft.referredBy ? `${t('Referred by:')} ${draft.referredBy}` : ''] },
   ];
 
@@ -199,7 +199,7 @@ export function ReviewStep({ draft, goTo }: { draft: BookingDraft; goTo: (step: 
     <Translate>
     <div>
       <h2 className="mb-2 text-[30px] font-medium text-ivory sm:text-[34px]">Review your request</h2>
-      <p className="mb-8 text-[16px] text-mist">Check the details below. This is a booking request, not a confirmed appointment. We confirm your price and exact time before anything is booked.</p>
+      <p className="mb-8 text-[16px] text-mist">Check the details below. This is a booking request, not a confirmed appointment. We confirm your price and exact time before anything is booked. Extras require your approval before work begins.</p>
       <div className="grid gap-4">
         {sections.map((s) => (
           <div key={s.title} className="rounded-2xl border border-champagne-300/15 bg-ink/40 p-5">

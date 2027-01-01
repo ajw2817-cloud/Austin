@@ -1,4 +1,8 @@
 export const SPANISH_FINISH: Record<string, string> = {
+  'Requested time:': 'Horario solicitado:',
+  'Extras require your approval before work begins.': 'Los servicios adicionales requieren su aprobación antes de comenzar el trabajo.',
+  'Check the details below. This is a booking request, not a confirmed appointment. We confirm your price and exact time before anything is booked. Extras require your approval before work begins.': 'Revise los detalles. Esta es una solicitud, no una cita confirmada. Confirmamos el precio y el horario exacto antes de reservar. Los servicios adicionales requieren su aprobación antes de comenzar el trabajo.',
+  'Tell us the spot that matters most. Both owners check that spot and start the walk-around there. Include delicate surfaces or areas to avoid; suitable care is reviewed before work. Example: Please check sand under the rear seats in my SUV.': 'Díganos qué zona le importa más. Ambos propietarios la revisan y comienzan allí el recorrido con usted. Incluya superficies delicadas o zonas que debamos evitar; revisamos el cuidado adecuado antes de trabajar. Ejemplo: Revisen la arena debajo de los asientos traseros de mi SUV.',
   '0 visits · no earned tier yet. Fictional preview only.': '0 visitas · todavía sin nivel. Solo una vista ficticia.',
   'Fictional preview only · owner approval required.': 'Solo una vista ficticia · requiere aprobación de un propietario.',
   'Work & Reviews': 'Trabajos y opiniones',

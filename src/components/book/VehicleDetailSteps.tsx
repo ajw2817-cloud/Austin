@@ -208,7 +208,7 @@ export function DetailStep({ draft, update, errors }: StepProps) {
       </div>
 
       <div className="mt-8">
-        <Field label="What should we check twice?" htmlFor="concerns" hint="Tell us the spot that matters most. Both owners check that spot and start the walk-around there. Include delicate surfaces or areas to avoid; suitable care is reviewed before work.">
+        <Field label="What should we check twice?" htmlFor="concerns" hint="Tell us the spot that matters most. Both owners check that spot and start the walk-around there. Include delicate surfaces or areas to avoid; suitable care is reviewed before work. Example: Please check sand under the rear seats in my SUV.">
           <textarea id="concerns" rows={3} maxLength={1200} className="field resize-y" value={draft.concerns} onChange={(e) => update({ concerns: e.target.value })} />
         </Field>
       </div>

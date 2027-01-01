@@ -1,7 +1,7 @@
 import { Translate, useLanguage } from '@/lib/language';
 import { PHONE_TEL } from '@/data/catalog';
 import { Link } from '@/lib/router';
-import { Camera, MessageSquareQuote } from 'lucide-react';
+import { MessageSquareQuote } from 'lucide-react';
 import { Reveal, SectionHeading } from '@/components/ui/Reveal';
 import { useTestimonials } from '@/lib/siteContent';
 import TestimonialCarousel from '@/components/home/TestimonialCarousel';
@@ -41,6 +41,7 @@ export default function Proof() {
   const { language } = useLanguage();
   const reviews = useTestimonials();
   const hasReviews = !!reviews && reviews.length > 0;
+  const approvedPairs = CURATED_RESULT_PAIRS.filter(pair => pair.ownerApproved && pair.publicationPermissionVerified && pair.sameVehicleVisitVerified && pair.matchedFramingVerified);
 
   return (
     <section id="work-reviews" className="scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
@@ -58,45 +59,31 @@ export default function Proof() {
             intro="We are a new business, established in 2026, so we will not show reviews or photos that are not ours. Real customer reviews and before-and-after work will appear here as we earn them."
           />
         )}
-        <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <Reveal className="surface p-8 sm:p-10">
+          <HowWeEarn />
+        </Reveal>
+        <div className="mt-6 grid gap-6">
           {hasReviews ? (
             <Reveal>
               <TestimonialCarousel reviews={reviews} />
             </Reveal>
-          ) : (
-            <Reveal className="surface p-8 sm:p-10">
-              <HowWeEarn />
-            </Reveal>
-          )}
-          <Reveal delay={120} className="surface flex min-w-0 flex-col justify-center p-6 sm:p-8">
-            {CURATED_RESULT_PAIRS.length > 0 ? (
+          ) : null}
+          {approvedPairs.length > 0 && <Reveal delay={120} className="surface flex min-w-0 flex-col justify-center p-6 sm:p-8">
+            <Translate>
               <div className="space-y-8">
                 <h3 className="text-[26px] font-medium text-ivory">Before & after gallery</h3>
-                {CURATED_RESULT_PAIRS.map((pair) => <ImageComparison key={pair.id} pair={pair} />)}
+                {approvedPairs.map((pair) => <ImageComparison key={pair.id} pair={pair} />)}
               </div>
-            ) : (
-            <div className="flex flex-col items-center text-center">
-            <span className="flex h-16 w-16 items-center justify-center rounded-full border border-champagne-300/40 bg-champagne-300/10">
-              <Camera className="h-7 w-7 text-champagne-200" />
-            </span>
-            <h3 className="mt-6 text-[26px] font-medium text-ivory">Before & after gallery</h3>
-            <p className="mt-3 max-w-sm text-[16px] text-mist">
-              No approved before-and-after pairs to share yet. Only matched photos of the same vehicle and visit, shared with permission, will appear here.
-            </p>
-            </div>
-            )}
-          </Reveal>
+            </Translate>
+          </Reveal>}
         </div>
-        {(hasReviews || CURATED_RESULT_PAIRS.length > 0) && <div className="mt-6 flex justify-center"><Link to="/book" className="btn-primary">{language === 'es' ? 'Solicitar cita' : 'Request appointment'}</Link></div>}
-        {!hasReviews && CURATED_RESULT_PAIRS.length === 0 && <div id="public-proof" className="surface mt-6 p-6 text-center">
-          <p className="text-ivory">{language === 'es' ? 'Aún no hay contenido público aprobado.' : 'No approved public media yet.'}</p>
-          <p className="mt-2 text-sm text-mist">{language === 'es' ? 'Sin transmisión en directo ni grabación disponible.' : 'Offline · no replay available.'}</p>
+        <div id="public-proof" className="mt-6 text-center">
           <div className="mt-4 flex flex-wrap justify-center gap-4">
             <a href={PHONE_TEL} className="inline-flex min-h-11 items-center underline">{language === 'es' ? 'Llamar' : 'Call'}</a>
-            <Link to="/book" className="inline-flex min-h-11 items-center underline">{language === 'es' ? 'Solicitar cita' : 'Book'}</Link>
+            <Link to="/book" className="inline-flex min-h-11 items-center underline">{language === 'es' ? 'Solicitar cita' : 'Request appointment'}</Link>
             <a href="#private-feedback" className="inline-flex min-h-11 items-center underline">{language === 'es' ? 'Comentarios privados' : 'Private feedback'}</a>
           </div>
-        </div>}
+        </div>
         <ExperienceInvite />
       </div>
     </section>
